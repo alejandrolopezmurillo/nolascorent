@@ -40,6 +40,18 @@ class Tenant extends Model
         });
     }
 
+    public static function findByAccessKey(string|int $key): ?self
+    {
+        $clean = trim((string) $key);
+        if ($clean === '') {
+            return null;
+        }
+
+        return self::where('access_token', $clean)
+            ->orWhere('id', is_numeric($clean) ? (int) $clean : 0)
+            ->first();
+    }
+
     public function getFullNameAttribute(): string
     {
         return trim($this->first_name.' '.$this->last_name);

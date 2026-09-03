@@ -12,7 +12,7 @@ class EnsureTenantToken
     public function handle(Request $request, Closure $next): Response
     {
         $token = $request->route('token');
-        if (! $token || ! Tenant::where('access_token', $token)->exists()) {
+        if (! $token || ! Tenant::findByAccessKey($token)) {
             abort(404, 'Invalid tenant portal link.');
         }
 

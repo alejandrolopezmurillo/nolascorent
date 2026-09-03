@@ -11,7 +11,7 @@ class TenantPortalController extends Controller
 {
     public function show(string $token): View
     {
-        $tenant = Tenant::where('access_token', $token)->firstOrFail();
+        $tenant = Tenant::findByAccessKey($token) ?? abort(404);
 
         $leases = $tenant->leases()->with(['property', 'payments', 'documents', 'maintenanceRequests'])->get();
 

@@ -340,17 +340,17 @@
                         Consulta tu estado de cuenta, descarga tus contratos oficiales, revisa tus recibos y solicita mantenimiento directamente con tu enlace seguro y confidencial.
                     </p>
 
-                    <!-- Instant Tenant Token Input Box in Hero -->
+                    <!-- Instant Tenant Access Input Box in Hero (Login with Tenant ID) -->
                     <div class="card border-0 shadow-2xl mx-auto mb-4 p-3 p-md-4 text-start" style="max-width: 580px; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.25) !important;">
                         <div class="d-flex align-items-center gap-2 mb-2 text-white">
-                            <i class="fa-solid fa-key text-indigo-400"></i>
-                            <span class="fw-bold small text-uppercase tracking-wider" x-text="t('hero_token_label')">Acceso Directo para Inquilinos</span>
+                            <i class="fa-solid fa-id-card text-indigo-400"></i>
+                            <span class="fw-bold small text-uppercase tracking-wider" x-text="t('hero_token_label')">Ingreso al Portal con tu ID de Inquilino</span>
                         </div>
                         <form @submit.prevent="accessTenantPortal()" class="d-flex flex-column flex-sm-row gap-2">
                             <input type="text"
                                    x-model="tenantTokenInput"
                                    class="form-control font-monospace py-2.5 px-3 border-0 bg-white"
-                                   style="border-radius: 12px; font-size: 0.9rem;"
+                                   style="border-radius: 12px; font-size: 0.95rem;"
                                    required
                                    :placeholder="t('modal_token_placeholder')">
                             <button type="submit" class="btn-corp-primary py-2.5 px-4 text-nowrap" style="border-radius: 12px;">
@@ -358,14 +358,6 @@
                                 <span x-text="t('modal_token_submit')">Ingresar</span>
                             </button>
                         </form>
-                        @if($featuredLease && $featuredLease->tenant && $featuredLease->tenant->access_token)
-                            <div class="mt-2.5 pt-2 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
-                                <span class="text-slate-300 small" style="font-size: 0.76rem;">¿Probar acceso de inquilino de prueba?</span>
-                                <button type="button" @click="tenantTokenInput = '{{ $featuredLease->tenant->access_token }}'" class="btn btn-sm btn-outline-light py-0.5 px-2 rounded-pill" style="font-size: 0.72rem;">
-                                    Usar Token Demo
-                                </button>
-                            </div>
-                        @endif
                     </div>
 
                     <!-- Secondary CTAs -->
@@ -441,11 +433,11 @@
                 <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-3 max-w-4xl mx-auto">
                     <div class="text-md-start">
                         <h5 class="fw-bold text-dark mb-1" x-text="t('tenant_action_title')">¿Ya eres inquilino en alguna de nuestras propiedades?</h5>
-                        <p class="small text-muted mb-0" x-text="t('tenant_action_subtitle')">Ingresa con tu token asignado para ver tu vivienda, contrato y balance actual.</p>
+                        <p class="small text-muted mb-0" x-text="t('tenant_action_subtitle')">Ingresa con tu ID de inquilino para ver tu vivienda, contrato y balance actual.</p>
                     </div>
                     <button type="button" class="btn-corp-primary py-2.5 px-4 text-nowrap shadow-sm" data-bs-toggle="modal" data-bs-target="#tenantAccessModal">
-                        <i class="fa-solid fa-key me-2"></i>
-                        <span x-text="t('nav_tenant_token_btn')">Ingresar al Portal con Token</span>
+                        <i class="fa-solid fa-id-card me-2"></i>
+                        <span x-text="t('nav_tenant_token_btn')">Ingresar al Portal con tu ID</span>
                     </button>
                 </div>
             </div>
@@ -892,14 +884,14 @@
         </div>
     </div>
 
-    <!-- Tenant Access by Token Modal -->
+    <!-- Tenant Access by ID / Token Modal -->
     <div class="modal fade" id="tenantAccessModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content rounded-4 border-0 shadow-xl overflow-hidden">
                 <div class="modal-header border-0 py-3 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);">
                     <div class="d-flex align-items-center gap-2">
                         <div class="p-2 rounded-circle bg-white bg-opacity-10 text-emerald-400">
-                            <i class="fa-solid fa-key"></i>
+                            <i class="fa-solid fa-id-badge"></i>
                         </div>
                         <h5 class="modal-title fw-bold text-white mb-0" x-text="t('modal_token_title')">Acceso al Portal del Inquilino</h5>
                     </div>
@@ -907,21 +899,13 @@
                 </div>
                 <div class="modal-body p-4 bg-white">
                     <p class="text-muted small mb-3" x-text="t('modal_token_desc')">
-                        Ingresa tu token criptográfico único para acceder a tus contratos, recibos y solicitudes.
+                        Ingresa tu ID de Inquilino para consultar tu contrato, estado de cuenta, recibos y solicitudes de mantenimiento.
                     </p>
                     <form @submit.prevent="accessTenantPortal()">
                         <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark mb-1" x-text="t('modal_token_title')">Token de Acceso</label>
-                            <input type="text" x-model="tenantTokenInput" class="form-control font-monospace" style="border-radius: 10px; font-size: 0.85rem;" required :placeholder="t('modal_token_placeholder')">
+                            <label class="form-label small fw-bold text-dark mb-1" x-text="t('modal_token_input_label')">ID de Inquilino</label>
+                            <input type="text" x-model="tenantTokenInput" class="form-control font-monospace" style="border-radius: 10px; font-size: 0.95rem;" required :placeholder="t('modal_token_placeholder')">
                         </div>
-                        @if($featuredLease && $featuredLease->tenant && $featuredLease->tenant->access_token)
-                            <div class="p-2.5 rounded-3 bg-slate-50 border mb-3 d-flex justify-content-between align-items-center">
-                                <span class="small text-muted" style="font-size: 0.75rem;">Demostración: {{ Str::limit($featuredLease->tenant->first_name, 12) }}</span>
-                                <button type="button" @click="tenantTokenInput = '{{ $featuredLease->tenant->access_token }}'" class="btn btn-xs btn-outline-primary py-0.5 px-2 rounded-pill" style="font-size: 0.72rem;">
-                                    Usar Token Demo
-                                </button>
-                            </div>
-                        @endif
                         <div class="d-grid mt-4">
                             <button type="submit" class="btn-corp-primary py-2.5">
                                 <i class="fa-solid fa-arrow-right-to-bracket me-1.5"></i>
@@ -1038,19 +1022,20 @@
                 portal_feat_3_title: 'Mantenimiento y Reparaciones 24/7',
                 portal_feat_3_desc: 'Reporta cualquier daño o problema en tu vivienda con seguimiento del estado de reparación en tiempo real.',
                 tenant_action_title: '¿Ya eres inquilino en alguna de nuestras propiedades?',
-                tenant_action_subtitle: 'Ingresa con tu token asignado para ver tu vivienda, contrato y balance actual.',
+                tenant_action_subtitle: 'Ingresa con tu ID de inquilino para ver tu vivienda, contrato y balance actual.',
                 portal_welcome_tenant: 'Bienvenido/a,',
                 portal_current_rent: 'Renta Mensual Acordada',
                 portal_due_date: 'Próximo Vencimiento:',
                 portal_late_fee_policy: 'Política de Mora Estipulada:',
                 portal_no_active_lease: 'No hay contratos activos en este momento para la demostración.',
-                nav_tenant_token_btn: 'Ingresar al Portal con Token',
+                nav_tenant_token_btn: 'Ingresar al Portal con tu ID',
                 nav_tenant_token_btn_short: 'Mi Portal',
                 modal_token_title: 'Acceso al Portal del Inquilino',
-                modal_token_desc: 'Ingresa tu token criptográfico único para acceder a tus contratos, recibos y solicitudes.',
-                modal_token_placeholder: 'Pega tu token de acceso aquí...',
+                modal_token_desc: 'Ingresa tu ID de Inquilino para consultar tu contrato, estado de cuenta, recibos y solicitudes de mantenimiento.',
+                modal_token_input_label: 'ID de Inquilino',
+                modal_token_placeholder: 'Escribe tu ID de inquilino (ej: 1, 2, 3...)',
                 modal_token_submit: 'Ingresar al Portal',
-                modal_token_error: 'Por favor ingresa un token válido para continuar.',
+                modal_token_error: 'Por favor ingresa tu ID de inquilino válido para continuar.',
                 features_badge: 'BENEFICIOS PARA EL ARRENDATARIO',
                 features_title: 'Una Experiencia de Arrendamiento Moderna y Segura',
                 features_subtitle: 'Diseñado para que vivir en tu propiedad en arriendo sea simple, transparente y libre de estrés.',
@@ -1067,7 +1052,7 @@
                 feat_6_title: 'Acceso Móvil Instantáneo',
                 feat_6_desc: 'Optimizado para funcionar a la perfección en tu teléfono celular, tableta o computadora desde cualquier lugar.',
                 cta_banner_title: '¿Listo para acceder a tu información de arrendamiento?',
-                cta_banner_desc: 'Ingresa con tu enlace seguro o token único para consultar recibos, contrato y reportar solicitudes de mantenimiento.',
+                cta_banner_desc: 'Ingresa con tu ID de inquilino para consultar recibos, contrato y reportar solicitudes de mantenimiento.',
                 btn_start_free: 'Crear Cuenta Gratis',
                 footer_desc: 'Infraestructura de arrendamiento con portal seguro para inquilinos, contratos digitales verificados y atención directa de incidencias.',
                 footer_col_platform: 'Portal & Servicios',
@@ -1101,7 +1086,7 @@
                 hero_title_1: 'Your Home Online, Payments & Requests',
                 hero_title_2: 'Without Passwords or Complications.',
                 hero_subtitle: 'Check your balance, download official lease agreements, review receipts, and request maintenance directly with your secure, private access link.',
-                hero_token_label: 'Direct Tenant Access',
+                hero_token_label: 'Direct Tenant Access with your ID',
                 hero_cta_benefits: 'Tenant Benefits',
                 hero_cta_explore: 'Browse Available Homes',
                 hero_cta_portal: 'View Tenant Portal',
@@ -1130,7 +1115,7 @@
                 no_properties_found: 'No properties found matching your criteria in the database.',
                 portal_badge: 'TENANT EXPERIENCE',
                 portal_title_1: 'Self-Service Tenant Portal',
-                portal_desc: 'Everything you need for your tenancy in one place: check your official contract, review payment dates without surprise fees, and request maintenance in seconds without remembering passwords.',
+                portal_desc: 'Everything you need for your tenancy in one place: check your official contract, review payment dates without surprise fees, and request maintenance in seconds with your Tenant ID.',
                 portal_feat_1_title: 'Payment History & Receipts',
                 portal_feat_1_desc: 'Instant access to official payment receipts with complete itemized statements.',
                 portal_feat_2_title: 'Clear Timelines & Due Dates',
@@ -1138,24 +1123,25 @@
                 portal_feat_3_title: '24/7 Maintenance Requests',
                 portal_feat_3_desc: 'Report home issues and track repair status updates directly from your landlord in real time.',
                 tenant_action_title: 'Already a tenant in one of our properties?',
-                tenant_action_subtitle: 'Enter with your assigned token to see your unit, contract, and current balance.',
+                tenant_action_subtitle: 'Enter with your Tenant ID to see your unit, contract, and current balance.',
                 portal_welcome_tenant: 'Welcome,',
                 portal_current_rent: 'Agreed Monthly Rent',
                 portal_due_date: 'Next Due Date:',
                 portal_late_fee_policy: 'Contract Late Fee Policy:',
                 portal_no_active_lease: 'No active leases found for the demonstration at this moment.',
-                nav_tenant_token_btn: 'Access Portal with Token',
+                nav_tenant_token_btn: 'Access Portal with your ID',
                 nav_tenant_token_btn_short: 'My Portal',
                 modal_token_title: 'Tenant Portal Access',
-                modal_token_desc: 'Enter your unique cryptographic token to access leases, receipts, and requests.',
-                modal_token_placeholder: 'Paste your access token here...',
+                modal_token_desc: 'Enter your Tenant ID to access leases, receipts, and maintenance requests.',
+                modal_token_input_label: 'Tenant ID',
+                modal_token_placeholder: 'Type your Tenant ID (e.g. 1, 2, 3...)',
                 modal_token_submit: 'Access Portal',
-                modal_token_error: 'Please enter a valid token to proceed.',
+                modal_token_error: 'Please enter a valid Tenant ID to proceed.',
                 features_badge: 'TENANT ADVANTAGES',
                 features_title: 'A Modern, Transparent Rental Experience',
                 features_subtitle: 'Designed so renting your home is simple, clear, and stress-free.',
-                feat_1_title: 'Cryptographic Security',
-                feat_1_desc: 'Private direct access through an individual cryptographic token. No passwords to forget or account takeover risks.',
+                feat_1_title: 'Instant ID Access',
+                feat_1_desc: 'Private direct access through your Tenant ID. No complex passwords to remember.',
                 feat_2_title: 'Official PDF Documents',
                 feat_2_desc: 'Download your official tenancy agreement and detailed payment receipts whenever you need them.',
                 feat_3_title: 'Maintenance Dispatch',
@@ -1167,7 +1153,7 @@
                 feat_6_title: 'Instant Mobile Access',
                 feat_6_desc: 'Optimized to work flawlessly on your phone, tablet, or desktop anywhere, anytime.',
                 cta_banner_title: 'Ready to access your tenancy information?',
-                cta_banner_desc: 'Sign in with your secure link or token to view receipts, contracts, and submit maintenance tickets.',
+                cta_banner_desc: 'Sign in with your Tenant ID to view receipts, contracts, and submit maintenance tickets.',
                 btn_start_free: 'Create Free Account',
                 footer_desc: 'Tenancy management platform with secure self-service portals, verified digital contracts, and direct repair ticketing.',
                 footer_col_platform: 'Portal & Services',

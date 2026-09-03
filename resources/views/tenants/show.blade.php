@@ -53,16 +53,18 @@
                     </div>
 
                     <!-- Token Box -->
-                    <div class="p-3 bg-light rounded-3 border d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="p-3 bg-light rounded-3 border d-flex justify-content-between align-items-center flex-wrap gap-2" data-token="{{ $tenant->access_token }}">
                         <div class="small">
-                            <span class="text-muted d-block" style="font-size: 0.72rem;">Enlace Criptográfico al Portal Corporativo:</span>
-                            <span class="font-monospace fw-semibold text-indigo-600">{{ url('/tenant/'.$tenant->access_token) }}</span>
+                            <span class="text-muted d-block" style="font-size: 0.72rem;">ID de Acceso al Portal / Token:</span>
+                            <span class="fs-5 fw-bold text-dark me-2">#{{ $tenant->id }}</span>
+                            <span class="font-monospace fw-semibold text-indigo-600">{{ url('/tenant/'.$tenant->id) }}</span>
+                            <span class="d-none font-monospace">{{ $tenant->access_token }}</span>
                         </div>
                         <div class="d-flex align-items-center gap-2">
-                            <a href="{{ url('/tenant/'.$tenant->access_token) }}" target="_blank" class="btn btn-sm btn-outline-indigo rounded-pill px-3">
+                            <a href="{{ url('/tenant/'.$tenant->id) }}" target="_blank" class="btn btn-sm btn-outline-indigo rounded-pill px-3">
                                 <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Abrir Portal
                             </a>
-                            <button type="button" @click="navigator.clipboard.writeText('{{ url('/tenant/'.$tenant->access_token) }}'); copied = true; setTimeout(() => copied = false, 2000)" class="btn btn-sm btn-light border rounded-pill px-3">
+                            <button type="button" @click="navigator.clipboard.writeText('{{ url('/tenant/'.$tenant->id) }}'); copied = true; setTimeout(() => copied = false, 2000)" class="btn btn-sm btn-light border rounded-pill px-3">
                                 <i class="fa-regular" :class="copied ? 'fa-check text-success' : 'fa-copy text-muted'"></i>
                                 <span x-text="copied ? '¡Copiado!' : 'Copiar'">Copiar</span>
                             </button>

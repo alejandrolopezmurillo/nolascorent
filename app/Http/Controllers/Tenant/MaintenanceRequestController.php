@@ -13,7 +13,7 @@ class MaintenanceRequestController extends Controller
 {
     public function index(Request $request, string $token): View
     {
-        $tenant = Tenant::where('access_token', $token)->firstOrFail();
+        $tenant = Tenant::findByAccessKey($token) ?? abort(404);
         $requests = MaintenanceRequest::with(['property', 'lease'])
             ->where('tenant_id', $tenant->id)
             ->latest()
@@ -24,7 +24,7 @@ class MaintenanceRequestController extends Controller
 
     public function create(Request $request, string $token): View
     {
-        $tenant = Tenant::where('access_token', $token)->firstOrFail();
+        $tenant = Tenant::findByAccessKey($token) ?? abort(404);
         $leases = $tenant->leases()->with('property')->get();
 
         return view('tenant.maintenance.create', compact('tenant', 'leases'));
@@ -32,7 +32,7 @@ class MaintenanceRequestController extends Controller
 
     public function store(Request $request, string $token): RedirectResponse
     {
-        $tenant = Tenant::where('access_token', $token)->firstOrFail();
+        $tenant = Tenant::findByAccessKey($token) ?? abort(404);
 
         $validated = $request->validate([
             'property_id' => ['required', 'exists:properties,id'],
@@ -64,7 +64,7 @@ class MaintenanceRequestController extends Controller
 
     public function show(Request $request, string $token, MaintenanceRequest $maintenanceRequest): View
     {
-        $tenant = Tenant::where('access_token', $token)->firstOrFail();
+        $tenant = Tenant::findByAccessKey($token) ?? abort(404);
         if ($maintenanceRequest->tenant_id !== $tenant->id) {
             abort(403);
         }
