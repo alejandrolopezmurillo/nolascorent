@@ -1,201 +1,838 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="d-flex justify-content-between align-items-center">
-            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-                <i class="fa-solid fa-table-columns me-2"></i> Dashboard — Nolascorent
-            </h2>
-            <span class="small text-muted"><i class="fa-regular fa-clock me-1"></i><span id="dash-moment"></span></span>
-        </div>
-    </x-slot>
+    <div class="py-6" x-data="dashboardApp()">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-    <div class="py-6">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <!-- Filters (Select2 + jQuery UI) -->
-            <div class="card shadow-sm mb-4">
-                <div class="card-body">
-                    <div class="row g-3 align-items-end">
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold"><i class="fa-solid fa-filter me-1"></i> Filtrar por estado</label>
-                            <select class="form-select select2-dash" id="dash-filter">
-                                <option value="all">Todos</option>
-                                <option value="available">Available</option>
-                                <option value="occupied">Occupied</option>
-                                <option value="overdue">Overdue</option>
-                            </select>
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-2xs mb-4" role="alert">
+                    <i class="fa-solid fa-circle-check me-2"></i> {{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+            @if($errors->any())
+                <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-2xs mb-4" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i> {{ $errors->first() }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+
+            <!-- Executive Command Hero Banner -->
+            <div class="rounded-4 border shadow-sm p-4 p-md-5 mb-4 position-relative overflow-hidden"
+                 style="background: #ffffff !important; border-color: #e2e8f0 !important;">
+                <div class="position-absolute top-0 start-0 end-0" style="height: 4px; background: linear-gradient(90deg, #4f46e5 0%, #10b981 100%);"></div>
+
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-4 position-relative">
+                    <div>
+                        <div class="d-inline-flex align-items-center gap-2 mb-2 px-3 py-1 rounded-pill"
+                             style="background: #ecfdf5; border: 1px solid #a7f3d0;">
+                            <span class="live-dot"></span>
+                            <span class="fw-bold text-uppercase" style="font-size: 0.72rem; color: #000000 !important; letter-spacing: 0.05em;" x-text="t('dash_badge_live')">
+                                SISTEMA EN VIVO · PRODUCCIÓN
+                            </span>
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold"><i class="fa-regular fa-calendar me-1"></i> Rango</label>
-                            <input type="text" id="dash-date" class="form-control" placeholder="Elige fecha">
+                        <h1 class="heading-font fw-bold mb-1"
+                            style="font-size: 1.85rem; color: #0f172a !important; line-height: 1.2;">
+                            <i class="fa-solid fa-gauge-high me-2" style="color: #4f46e5 !important;"></i> Dashboard — Nolascorent
+                        </h1>
+                        <p class="mb-0 fw-medium"
+                           style="color: #475569 !important; font-size: 0.92rem; max-width: 650px;"
+                           x-text="t('dash_subtitle')">
+                            Centro de Control Ejecutivo Inmobiliario · Monitoreo y Conciliación en Tiempo Real
+                        </p>
+                    </div>
+
+                    <div class="d-flex flex-wrap flex-md-column align-items-start align-items-md-end gap-2 shrink-0">
+                        <div class="px-3 py-2 rounded-3 border d-flex align-items-center gap-2 shadow-2xs"
+                             style="background: #f8fafc; border-color: #e2e8f0; color: #000000 !important; font-size: 0.8rem; font-weight: 700;">
+                            <i class="fa-regular fa-clock" style="color: #4f46e5 !important;"></i>
+                            <span id="dash-moment" style="color: #000000 !important;"></span>
                         </div>
-                        <div class="col-md-4">
-                            <button class="btn btn-dark w-100" id="dash-apply"><i class="fa-solid fa-magnifying-glass me-1"></i> Aplicar (SweetAlert2)</button>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-pill fw-bold"
+                                  style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-size: 0.75rem;">
+                                <i class="fa-solid fa-door-open me-1 text-emerald-600"></i> {{ $occupied }} <span x-text="t('kpi_occ_short')" style="color: #000000 !important;">ocup.</span>
+                            </span>
+                            <span class="px-2.5 py-1 rounded-pill fw-bold"
+                                  style="background: #eef2ff; border: 1px solid #c7d2fe; color: #000000 !important; font-size: 0.75rem;">
+                                <i class="fa-solid fa-key me-1 text-indigo-600"></i> {{ $available }} <span x-text="t('kpi_avail_short')" style="color: #000000 !important;">disp.</span>
+                            </span>
+                            @php
+                                $occRate = $totalProperties > 0 ? (int)round(($occupied / $totalProperties) * 100) : 0;
+                            @endphp
+                            <span class="px-2.5 py-1 rounded-pill fw-bold"
+                                  style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #000000 !important; font-size: 0.75rem;">
+                                <i class="fa-solid fa-chart-pie me-1 text-indigo-500"></i> {{ $occRate }}%
+                            </span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- KPIs with Odometer + Animate.css -->
+            <!-- Conditional Maintenance Priority Alert Banner -->
+            @if(isset($openMaintenance) && $openMaintenance > 0)
+                <div class="rounded-4 border p-3 p-md-4 mb-4 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 shadow-2xs"
+                     style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-color: #fde68a !important;">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="w-10 h-10 rounded-circle bg-amber-500 text-white d-flex align-items-center justify-content-center shrink-0 shadow-sm" style="width: 42px; height: 42px;">
+                            <i class="fa-solid fa-screwdriver-wrench fa-lg"></i>
+                        </div>
+                        <div>
+                            <strong class="d-block text-dark" style="font-size: 0.95rem;">
+                                <span x-text="t('dash_maint_alert_title')">Atención Requerida</span>: {{ $openMaintenance }} <span x-text="t('dash_maint_alert_text')">solicitudes de mantenimiento abiertas o en proceso</span>.
+                            </strong>
+                            <span class="text-muted small">Atiende o asigna proveedores técnicos para evitar retrasos operativos en las propiedades.</span>
+                        </div>
+                    </div>
+                    <a href="{{ route('maintenance.index') }}" class="btn btn-dark btn-sm rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-2 shadow-2xs shrink-0">
+                        <span x-text="t('act_view_maintenance')">Mantenimiento</span> <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            @endif
+
+            <!-- Executive KPI Metric Cards (Odometer + Database Totals) -->
             <div class="row g-3 mb-4">
-                <div class="col-6 col-md-2">
-                    <div class="card border-0 shadow-sm text-center h-100 animate__animated animate__fadeInUp">
-                        <div class="card-body">
-                            <i class="fa-solid fa-building fa-2x text-primary mb-2"></i>
-                            <div id="odometer-props" class="odometer">0</div>
-                            <p class="small text-muted mb-0">Properties</p>
-                            <small class="text-muted">{{ $occupied }} occ · {{ $available }} avail</small>
+                <!-- Properties -->
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden">
+                        <div class="position-absolute top-0 start-0 end-0" style="height: 3px; background: #4f46e5;"></div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small fw-bold text-slate-500 uppercase tracking-wider" style="font-size: 0.72rem;" x-text="t('kpi_properties')">Propiedades</span>
+                            <div class="p-2 rounded-2 bg-indigo-50 text-indigo-600" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fa-solid fa-building text-sm"></i>
+                            </div>
                         </div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-2">
-                    <div class="card border-0 shadow-sm text-center h-100 animate__animated animate__fadeInUp" style="animation-delay:0.1s">
-                        <div class="card-body">
-                            <i class="fa-solid fa-file-contract fa-2x text-success mb-2"></i>
-                            <div id="odometer-leases" class="odometer">0</div>
-                            <p class="small text-muted mb-0">Active Leases</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-2">
-                    <div class="card border-0 shadow-sm text-center h-100 animate__animated animate__fadeInUp" style="animation-delay:0.2s">
-                        <div class="card-body">
-                            <i class="fa-solid fa-users fa-2x text-info mb-2"></i>
-                            <div id="odometer-tenants" class="odometer">0</div>
-                            <p class="small text-muted mb-0">Tenants</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-2">
-                    <div class="card border-0 shadow-sm text-center h-100 animate__animated animate__fadeInUp" style="animation-delay:0.3s">
-                        <div class="card-body">
-                            <i class="fa-solid fa-triangle-exclamation fa-2x text-danger mb-2"></i>
-                            <div id="odometer-overdue" class="odometer">0</div>
-                            <p class="small text-muted mb-0">Overdue</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-2">
-                    <div class="card border-0 shadow-sm text-center h-100 animate__animated animate__fadeInUp" style="animation-delay:0.4s">
-                        <div class="card-body">
-                            <i class="fa-solid fa-hourglass-half fa-2x text-warning mb-2"></i>
-                            <div id="odometer-pending" class="odometer">0</div>
-                            <p class="small text-muted mb-0">Pending</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-2">
-                    <div class="card border-0 shadow-sm text-center h-100 animate__animated animate__fadeInUp" style="animation-delay:0.5s">
-                        <div class="card-body">
-                            <i class="fa-solid fa-dollar-sign fa-2x text-success mb-2"></i>
-                            <div id="odometer-balance" class="odometer">0</div>
-                            <p class="small text-muted mb-0">Balance</p>
-                            <small class="text-muted">Due ${{ number_format($totalDue,2) }}</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Quick actions (Bootstrap) -->
-            <div class="d-flex flex-wrap gap-2 mb-4">
-                <a href="{{ route('properties.create') }}" class="btn btn-primary"><i class="fa-solid fa-plus me-1"></i> Property</a>
-                <a href="{{ route('tenants.create') }}" class="btn btn-success"><i class="fa-solid fa-user-plus me-1"></i> Tenant</a>
-                <a href="{{ route('leases.create') }}" class="btn btn-purple" style="background:#6f42c1;color:white"><i class="fa-solid fa-file-signature me-1"></i> Lease</a>
-                <a href="{{ route('payments.create') }}" class="btn btn-warning"><i class="fa-solid fa-money-bill me-1"></i> Payment</a>
-                <a href="{{ route('documents.create') }}" class="btn btn-dark"><i class="fa-solid fa-file-pdf me-1"></i> Doc</a>
-            </div>
-
-            <!-- Masonry Widgets -->
-            <div class="masonry-dash">
-                <div class="masonry-item-dash">
-                    <div class="card shadow-sm h-100">
-                        <div class="card-header bg-primary text-white"><i class="fa-solid fa-clock-rotate-left me-1"></i> Recent Payments (Slick)</div>
-                        <div class="card-body p-0">
-                            <div class="slick-payments p-3">
-                                @forelse($recentPayments as $p)
-                                    <div class="p-2"><div class="border rounded p-3"><p class="fw-semibold mb-1">#{{ $p->lease_id }} — {{ $p->lease->property->name ?? '' }}</p><p class="small mb-1">${{ number_format($p->amount,2) }} — <span class="badge {{ $p->status==='paid'?'bg-success':'bg-warning' }}">{{ $p->status }}</span></p><small class="text-muted">Due {{ $p->due_date->format('m/d/Y') }} — <span class="moment-from" data-date="{{ $p->due_date->toIsoString() }}"></span></small></div></div>
-                                @empty
-                                    <div class="p-4 text-center text-muted">No payments.</div>
-                                @endforelse
+                        <div>
+                            <div id="odometer-props" class="odometer text-slate-900 fs-3 mb-0">{{ $totalProperties }}</div>
+                            <div class="small text-muted mt-1" style="font-size: 0.75rem;">
+                                <span class="fw-semibold text-emerald-600">{{ $occupied }}</span> <span x-text="t('kpi_occ_short')">ocup.</span> •
+                                <span class="fw-semibold text-slate-600">{{ $available }}</span> <span x-text="t('kpi_avail_short')">disp.</span>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="masonry-item-dash">
-                    <div class="card shadow-sm h-100">
-                        <div class="card-header bg-success text-white"><i class="fa-solid fa-house me-1"></i> Recent Leases (Swiper)</div>
-                        <div class="card-body">
-                            <div class="swiper swiper-leases" style="height: 320px;">
-                                <div class="swiper-wrapper">
-                                    @forelse($recentLeases as $l)
-                                        <div class="swiper-slide"><div class="border rounded p-3 h-100"><h6 class="fw-bold">{{ $l->property->name ?? '-' }}</h6><p class="small mb-1"><i class="fa-solid fa-user me-1"></i>{{ $l->tenant->full_name ?? '-' }}</p><p class="small mb-1"><i class="fa-solid fa-dollar-sign me-1"></i>${{ number_format($l->monthly_rent,2) }}/mo</p><p class="small mb-1"><i class="fa-regular fa-calendar me-1"></i>{{ $l->start_date->format('m/d/Y') }} → {{ $l->end_date->format('m/d/Y') }}</p><span class="badge bg-dark">{{ $l->status }}</span><br><small class="text-muted moment-format" data-date="{{ $l->start_date->toIsoString() }}"></small></div></div>
+
+                <!-- Active Leases -->
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden">
+                        <div class="position-absolute top-0 start-0 end-0" style="height: 3px; background: #10b981;"></div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small fw-bold text-slate-500 uppercase tracking-wider" style="font-size: 0.72rem;" x-text="t('kpi_leases')">Contratos</span>
+                            <div class="p-2 rounded-2 bg-emerald-50 text-emerald-600" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fa-solid fa-file-signature text-sm"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <div id="odometer-leases" class="odometer text-slate-900 fs-3 mb-0">{{ $activeLeases }}</div>
+                            <div class="small text-emerald-700 fw-semibold mt-1" style="font-size: 0.75rem;">
+                                <i class="fa-solid fa-circle-check me-1"></i> <span x-text="t('kpi_active_contracts')">Vigentes</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tenants -->
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden">
+                        <div class="position-absolute top-0 start-0 end-0" style="height: 3px; background: #06b6d4;"></div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small fw-bold text-slate-500 uppercase tracking-wider" style="font-size: 0.72rem;" x-text="t('kpi_tenants')">Inquilinos</span>
+                            <div class="p-2 rounded-2 bg-cyan-50 text-cyan-600" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fa-solid fa-users text-sm"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <div id="odometer-tenants" class="odometer text-slate-900 fs-3 mb-0">{{ $tenants }}</div>
+                            <div class="small text-muted mt-1" style="font-size: 0.75rem;">
+                                <span x-text="t('kpi_token_access')">Tokens únicos</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total Revenue Collected -->
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden">
+                        <div class="position-absolute top-0 start-0 end-0" style="height: 3px; background: #059669;"></div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small fw-bold text-slate-500 uppercase tracking-wider" style="font-size: 0.72rem;" x-text="t('dash_kpi_revenue')">Recaudación Cobrada</span>
+                            <div class="p-2 rounded-2 bg-emerald-50 text-emerald-600" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fa-solid fa-money-bill-trend-up text-sm"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="heading-font fw-bold fs-4 text-emerald-700 mb-0">
+                                ${{ number_format($totalCollected ?? 0, 2) }}
+                            </div>
+                            <div class="small text-muted mt-1 text-truncate" style="font-size: 0.73rem;">
+                                <span x-text="t('dash_kpi_expected')">Canon Activo:</span> ${{ number_format($monthlyRevenueExpected ?? 0, 2) }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Overdue Payments -->
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden">
+                        <div class="position-absolute top-0 start-0 end-0" style="height: 3px; background: #ef4444;"></div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small fw-bold text-slate-500 uppercase tracking-wider" style="font-size: 0.72rem;" x-text="t('kpi_overdue')">Vencidos</span>
+                            <div class="p-2 rounded-2 bg-rose-50 text-rose-600" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <div id="odometer-overdue" class="odometer text-slate-900 fs-3 mb-0">{{ $overduePayments }}</div>
+                            <div class="small mt-1" style="font-size: 0.75rem;">
+                                @if($overduePayments > 0)
+                                    <span class="text-rose-600 fw-bold" x-text="t('kpi_action_required')">Acción requerida</span>
+                                @else
+                                    <span class="text-emerald-600 fw-semibold" x-text="t('kpi_all_current')">Cartera al día</span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total Balance / Due -->
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden">
+                        <div class="position-absolute top-0 start-0 end-0" style="height: 3px; background: #8b5cf6;"></div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small fw-bold text-slate-500 uppercase tracking-wider" style="font-size: 0.72rem;" x-text="t('kpi_balance')">Balance Total</span>
+                            <div class="p-2 rounded-2 bg-purple-50 text-purple-600" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fa-solid fa-wallet text-sm"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="heading-font fw-bold fs-4 text-slate-900 mb-0">
+                                ${{ number_format($totalBalance, 2) }}
+                            </div>
+                            <div class="small text-muted mt-1 text-truncate" style="font-size: 0.73rem;">
+                                <span x-text="t('kpi_due_label')">Exigible:</span> ${{ number_format($totalDue, 2) }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions Toolbar -->
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+                <a href="{{ route('properties.create') }}" class="btn btn-primary d-inline-flex align-items-center gap-2 py-2 px-3 fw-semibold small shadow-2xs" style="border-radius: 10px; background: #4f46e5; border-color: #4f46e5;">
+                    <i class="fa-solid fa-plus"></i> <span x-text="t('act_add_property')">+ Propiedad</span>
+                </a>
+                <a href="{{ route('tenants.create') }}" class="btn btn-success d-inline-flex align-items-center gap-2 py-2 px-3 fw-semibold small shadow-2xs" style="border-radius: 10px; background: #10b981; border-color: #10b981;">
+                    <i class="fa-solid fa-user-plus"></i> <span x-text="t('act_add_tenant')">+ Inquilino</span>
+                </a>
+                <a href="{{ route('leases.create') }}" class="btn text-white d-inline-flex align-items-center gap-2 py-2 px-3 fw-semibold small shadow-2xs" style="border-radius: 10px; background: #6366f1;">
+                    <i class="fa-solid fa-file-signature"></i> <span x-text="t('act_add_lease')">+ Contrato</span>
+                </a>
+                <a href="{{ route('payments.create') }}" class="btn text-white d-inline-flex align-items-center gap-2 py-2 px-3 fw-semibold small shadow-2xs" style="border-radius: 10px; background: #f59e0b;">
+                    <i class="fa-solid fa-money-bill-transfer"></i> <span x-text="t('act_add_payment')">+ Registrar Pago</span>
+                </a>
+                <a href="{{ route('reports.index') }}" class="btn text-white d-inline-flex align-items-center gap-2 py-2 px-3 fw-semibold small shadow-2xs" style="border-radius: 10px; background: #8b5cf6;">
+                    <i class="fa-solid fa-file-invoice"></i> <span x-text="t('act_add_report')">+ Reportes</span>
+                </a>
+                <button type="button" data-bs-toggle="modal" data-bs-target="#sendEmailModal" class="btn text-white d-inline-flex align-items-center gap-2 py-2 px-3 fw-semibold small shadow-2xs" style="border-radius: 10px; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); border: none;">
+                    <i class="fa-solid fa-paper-plane"></i> <span x-text="t('act_send_email')">Enviar Correo</span>
+                </button>
+                <a href="{{ route('documents.create') }}" class="btn btn-dark d-inline-flex align-items-center gap-2 py-2 px-3 fw-semibold small shadow-2xs" style="border-radius: 10px;">
+                    <i class="fa-solid fa-file-pdf"></i> <span x-text="t('act_add_doc')">+ Documento</span>
+                </a>
+                <a href="{{ route('maintenance.index') }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 py-2 px-3 fw-semibold small ms-auto shadow-2xs" style="border-radius: 10px;">
+                    <i class="fa-solid fa-screwdriver-wrench"></i> <span x-text="t('act_view_maintenance')">Mantenimiento</span>
+                    @if(isset($openMaintenance) && $openMaintenance > 0)
+                        <span class="badge rounded-pill bg-amber-500 text-dark fw-bold" style="font-size: 0.72rem;">{{ $openMaintenance }}</span>
+                    @endif
+                </a>
+            </div>
+
+            <!-- Filter & Search Toolbar (Real-time reactive + Select2 & jQuery UI) -->
+            <div class="bg-white rounded-4 border p-4 shadow-2xs mb-4">
+                <div class="row g-3 align-items-end">
+                    <div class="col-lg-4 col-md-5">
+                        <label class="form-label small fw-bold text-slate-700 mb-1">
+                            <i class="fa-solid fa-filter text-indigo-600 me-1"></i> <span x-text="t('dash_filter_status')">Filtrar por Estado</span>
+                        </label>
+                        <select class="form-select select2-dash" id="dash-filter" @change="statusFilter = $event.target.value">
+                            <option value="all" x-text="t('dash_status_all')">Todos los registros</option>
+                            <option value="paid" x-text="t('status_paid')">Pagados (Paid)</option>
+                            <option value="pending" x-text="t('status_pending')">Pendientes (Pending)</option>
+                            <option value="partial" x-text="t('status_partial')">Parciales (Partial)</option>
+                            <option value="overdue" x-text="t('dash_status_overdue')">Pagos Vencidos (Overdue)</option>
+                            <option value="available" x-text="t('dash_status_available')">Disponibles (Available)</option>
+                            <option value="occupied" x-text="t('dash_status_occupied')">Ocupadas (Occupied)</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-3 col-md-4">
+                        <label class="form-label small fw-bold text-slate-700 mb-1">
+                            <i class="fa-regular fa-calendar text-indigo-600 me-1"></i> <span x-text="t('dash_filter_date')">Rango de Fecha</span>
+                        </label>
+                        <input type="text" id="dash-date" class="form-control" style="border-radius: 10px;" :placeholder="t('dash_date_placeholder')">
+                    </div>
+                    <div class="col-lg-3 col-md-3">
+                        <label class="form-label small fw-bold text-slate-700 mb-1">
+                            <i class="fa-solid fa-magnifying-glass text-indigo-600 me-1"></i> Búsqueda Rápida
+                        </label>
+                        <input type="text" x-model="searchQuery" class="form-control" style="border-radius: 10px;" placeholder="Buscar inquilino o propiedad...">
+                    </div>
+                    <div class="col-lg-2 col-md-12">
+                        <button class="btn btn-dark w-100 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2 shadow-2xs" style="border-radius: 10px;" id="dash-apply">
+                            <i class="fa-solid fa-check"></i>
+                            <span x-text="t('dash_filter_apply')">Aplicar Filtros</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Executive Grid: Ledger & Active Leases -->
+            <div class="row g-4 mb-4">
+                <!-- Left Column: Recent Payments Ledger & Maintenance Tabs -->
+                <div class="col-lg-8">
+                    <div class="bg-white rounded-4 border shadow-2xs h-100 overflow-hidden d-flex flex-column">
+                        <!-- Card Header with Navigation Tabs -->
+                        <div class="p-3 px-4 border-bottom bg-light bg-opacity-50 d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <button type="button" @click="activeTab = 'payments'"
+                                        class="btn btn-sm rounded-pill px-3 py-1.5 fw-bold transition"
+                                        :class="activeTab === 'payments' ? 'btn-primary text-white shadow-2xs' : 'btn-light text-slate-700 border'"
+                                        style="font-size: 0.82rem;">
+                                    <i class="fa-solid fa-receipt me-1.5"></i>
+                                    <span x-text="t('dash_tab_payments')">Últimos Pagos (Ledger)</span>
+                                    <span class="badge bg-white text-dark ms-1 rounded-pill" style="font-size: 0.68rem;">{{ $recentPayments->count() }}</span>
+                                </button>
+                                <button type="button" @click="activeTab = 'maintenance'"
+                                        class="btn btn-sm rounded-pill px-3 py-1.5 fw-bold transition"
+                                        :class="activeTab === 'maintenance' ? 'btn-warning text-dark shadow-2xs' : 'btn-light text-slate-700 border'"
+                                        style="font-size: 0.82rem;">
+                                    <i class="fa-solid fa-screwdriver-wrench me-1.5"></i>
+                                    <span x-text="t('dash_tab_maintenance')">Incidencias Técnicas</span>
+                                    @if(isset($openMaintenance) && $openMaintenance > 0)
+                                        <span class="badge bg-danger text-white ms-1 rounded-pill" style="font-size: 0.68rem;">{{ $openMaintenance }}</span>
+                                    @endif
+                                </button>
+                            </div>
+                            <div>
+                                <a :href="activeTab === 'payments' ? '{{ route('payments.index') }}' : '{{ route('maintenance.index') }}'"
+                                   class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold small">
+                                    <span x-text="t('dash_view_all_payments')">Ver Todos</span> →
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Swipe Hint for Mobile -->
+                        <div class="table-mobile-hint">
+                            <i class="fa-solid fa-arrows-left-right text-indigo-500"></i>
+                            <span x-text="currentLang === 'es' ? 'Desliza horizontalmente para ver la tabla completa' : 'Swipe horizontally to view full table'">Desliza horizontalmente para ver la tabla completa</span>
+                        </div>
+
+                        <!-- TAB 1: Recent Payments Table -->
+                        <div class="table-responsive flex-grow-1" x-show="activeTab === 'payments'">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light text-muted uppercase small" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                                    <tr>
+                                        <th class="ps-4" x-text="t('tbl_property_lease')">Inmueble / Contrato</th>
+                                        <th x-text="t('tbl_tenant')">Arrendatario</th>
+                                        <th x-text="t('tbl_amount')">Monto</th>
+                                        <th x-text="t('tbl_status')">Estado</th>
+                                        <th x-text="t('tbl_due_date')">Vencimiento</th>
+                                        <th class="text-end pe-4" x-text="t('tbl_actions')">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse($recentPayments as $payment)
+                                        <tr x-show="filterPayment('{{ $payment->status }}', '{{ strtolower(($payment->lease->property->name ?? '').' '.($payment->lease->tenant->full_name ?? '')) }}')">
+                                            <td class="ps-4">
+                                                <div class="fw-bold text-dark text-truncate" style="max-width: 180px;">
+                                                    {{ $payment->lease->property->name ?? 'Contrato #'.$payment->lease_id }}
+                                                </div>
+                                                <div class="small text-muted">ID Contrato #{{ $payment->lease_id }}</div>
+                                            </td>
+                                            <td>
+                                                <div class="small fw-semibold text-dark">
+                                                    {{ $payment->lease->tenant->full_name ?? 'Inquilino General' }}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="fw-bold text-dark heading-font">
+                                                    ${{ number_format($payment->amount, 2) }}
+                                                </div>
+                                                @if($payment->late_fee_applied > 0)
+                                                    <div class="text-danger small" style="font-size: 0.72rem;">+${{ number_format($payment->late_fee_applied, 2) }} mora</div>
+                                                @endif
+                                            </td>
+                                            <td>
+                                                @if($payment->status === 'paid')
+                                                    <span class="badge rounded-pill px-2.5 py-1 small" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-weight: 700;">
+                                                        <i class="fa-solid fa-check me-1 text-emerald-600"></i> <span x-text="t('status_paid')" style="color: #000000 !important;">Pagado</span>
+                                                    </span>
+                                                @elseif($payment->status === 'partial')
+                                                    <span class="badge rounded-pill px-2.5 py-1 small" style="background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 700;">
+                                                        <i class="fa-solid fa-hourglass-half me-1 text-amber-600"></i> <span x-text="t('status_partial')" style="color: #000000 !important;">Parcial</span>
+                                                    </span>
+                                                @elseif($payment->status === 'overdue')
+                                                    <span class="badge rounded-pill px-2.5 py-1 small" style="background: #ffe4e6; border: 1px solid #fecdd3; color: #000000 !important; font-weight: 700;">
+                                                        <i class="fa-solid fa-circle-exclamation me-1 text-rose-600"></i> <span style="color: #000000 !important;">Vencido</span>
+                                                    </span>
+                                                @else
+                                                    <span class="badge rounded-pill px-2.5 py-1 small" style="background: #eef2ff; border: 1px solid #c7d2fe; color: #000000 !important; font-weight: 700;">
+                                                        <i class="fa-solid fa-clock me-1 text-indigo-600"></i> <span x-text="t('status_pending')" style="color: #000000 !important;">Pendiente</span>
+                                                    </span>
+                                                @endif
+                                            </td>
+                                            <td>
+                                                <div class="small text-dark">{{ $payment->due_date ? $payment->due_date->format('d M, Y') : '-' }}</div>
+                                                <div class="small text-muted moment-from" data-date="{{ $payment->due_date ? $payment->due_date->toIsoString() : '' }}"></div>
+                                            </td>
+                                            <td class="text-end pe-4">
+                                                <a href="{{ route('payments.show', $payment) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-muted hover:text-dark transition shadow-2xs" title="Ver Detalle">
+                                                    <i class="fa-solid fa-eye text-xs"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
                                     @empty
-                                        <div class="swiper-slide"><div class="p-4 text-center text-muted">No leases.</div></div>
+                                        <tr>
+                                            <td colspan="6" class="text-center py-5 text-muted">
+                                                <i class="fa-solid fa-receipt fa-2x mb-2 text-slate-300"></i>
+                                                <p class="mb-0 small" x-text="t('dash_no_payments')">No hay pagos registrados aún en el sistema.</p>
+                                            </td>
+                                        </tr>
                                     @endforelse
-                                </div>
-                                <div class="swiper-pagination"></div>
-                            </div>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- TAB 2: Recent Maintenance Tickets -->
+                        <div class="table-responsive flex-grow-1" x-show="activeTab === 'maintenance'" style="display: none;">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light text-muted uppercase small" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                                    <tr>
+                                        <th class="ps-4">Incidencia / Solicitud</th>
+                                        <th>Inmueble</th>
+                                        <th>Inquilino</th>
+                                        <th>Prioridad</th>
+                                        <th>Estado</th>
+                                        <th class="text-end pe-4">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if(isset($recentMaintenance) && $recentMaintenance->isNotEmpty())
+                                        @foreach($recentMaintenance as $ticket)
+                                            <tr>
+                                                <td class="ps-4">
+                                                    <div class="fw-bold text-dark text-truncate" style="max-width: 200px;">
+                                                        {{ $ticket->title }}
+                                                    </div>
+                                                    <div class="small text-muted text-truncate" style="max-width: 220px;">
+                                                        {{ Str::limit($ticket->description, 35) }}
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="small fw-semibold text-dark">
+                                                        {{ $ticket->property->name ?? 'Propiedad General' }}
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="small text-muted">
+                                                        {{ $ticket->tenant->full_name ?? 'Inquilino General' }}
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    @if($ticket->priority === 'emergency')
+                                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #ffe4e6; border: 1px solid #fecdd3; color: #000000 !important; font-weight: 700;">
+                                                            Emergencia
+                                                        </span>
+                                                    @elseif($ticket->priority === 'high')
+                                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #ffedd5; border: 1px solid #fed7aa; color: #000000 !important; font-weight: 700;">
+                                                            Alta
+                                                        </span>
+                                                    @elseif($ticket->priority === 'medium')
+                                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 700;">
+                                                            Media
+                                                        </span>
+                                                    @else
+                                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #000000 !important; font-weight: 700;">
+                                                            Baja
+                                                        </span>
+                                                    @endif
+                                                </td>
+                                                <td>
+                                                    @if($ticket->status === 'resolved' || $ticket->status === 'completed')
+                                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-weight: 700;">
+                                                            Resuelto
+                                                        </span>
+                                                    @elseif($ticket->status === 'in_progress')
+                                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #eef2ff; border: 1px solid #c7d2fe; color: #000000 !important; font-weight: 700;">
+                                                            En Proceso
+                                                        </span>
+                                                    @else
+                                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 700;">
+                                                            Pendiente
+                                                        </span>
+                                                    @endif
+                                                </td>
+                                                <td class="text-end pe-4">
+                                                    <a href="{{ route('maintenance.show', $ticket) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-muted hover:text-dark transition shadow-2xs" title="Ver Detalle">
+                                                        <i class="fa-solid fa-eye text-xs"></i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    @else
+                                        <tr>
+                                            <td colspan="6" class="text-center py-5 text-muted">
+                                                <i class="fa-solid fa-screwdriver-wrench fa-2x mb-2 text-slate-300"></i>
+                                                <p class="mb-0 small">No hay solicitudes de mantenimiento registradas.</p>
+                                            </td>
+                                        </tr>
+                                    @endif
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>
-                <div class="masonry-item-dash">
-                    <div class="card shadow-sm h-100">
-                        <div class="card-header bg-dark text-white"><i class="fa-solid fa-chart-simple me-1"></i> Quick Stats</div>
-                        <div class="card-body">
-                            <p class="small"><i class="fa-solid fa-building me-1"></i> Total Properties: <strong>{{ $totalProperties }}</strong></p>
-                            <p class="small"><i class="fa-solid fa-users me-1"></i> Tenants: <strong>{{ $tenants }}</strong></p>
-                            <p class="small"><i class="fa-solid fa-triangle-exclamation me-1"></i> Overdue: <strong>{{ $overduePayments }}</strong></p>
-                            <p class="small"><i class="fa-solid fa-dollar me-1"></i> Balance: <strong>${{ number_format($totalBalance,2) }}</strong></p>
-                            <button class="btn btn-sm btn-outline-dark w-100 mt-2" onclick="window.Swal.fire('Balance','Total Due ${{ number_format($totalDue,2) }} — Balance ${{ number_format($totalBalance,2) }}','info')">Ver detalle (SweetAlert2)</button>
+
+                <!-- Right Column: Portfolio Health & Recent Leases -->
+                <div class="col-lg-4">
+                    <!-- Portfolio Health Widget -->
+                    <div class="bg-white rounded-4 border shadow-2xs mb-4 p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="heading-font fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                                <i class="fa-solid fa-chart-pie text-purple-600"></i>
+                                <span x-text="t('dash_health_title')">Salud del Portafolio</span>
+                            </h5>
+                            <span class="badge rounded-pill px-2.5 py-1" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-weight: 700; font-size: 0.72rem;">
+                                {{ $occRate }}% Ocupación
+                            </span>
+                        </div>
+
+                        <!-- Occupancy Bar -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span class="text-muted" x-text="t('dash_occupancy_rate')">Tasa de Ocupación</span>
+                                <strong class="text-dark">{{ $occRate }}%</strong>
+                            </div>
+                            <div class="progress" style="height: 9px; border-radius: 9999px; background: #f1f5f9;">
+                                <div class="progress-bar" role="progressbar"
+                                     style="width: {{ $occRate }}%; background: linear-gradient(90deg, #10b981 0%, #059669 100%); border-radius: 9999px;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Summary financial rows -->
+                        <div class="d-flex flex-column gap-2 small text-muted pt-3 border-top">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span x-text="t('dash_stat_total_balance')">Balance Total Pendiente:</span>
+                                <strong class="text-dark fs-6">${{ number_format($totalBalance, 2) }}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span x-text="t('dash_stat_total_due')">Total Exigible en Cartera:</span>
+                                <strong class="text-slate-700">${{ number_format($totalDue, 2) }}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span x-text="t('dash_kpi_revenue')">Recaudación Cobrada:</span>
+                                <strong class="text-emerald-700">${{ number_format($totalCollected ?? 0, 2) }}</strong>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <a href="{{ route('payments.index') }}" class="btn btn-outline-dark rounded-3 fw-semibold small py-2 d-flex align-items-center justify-content-center gap-2 text-decoration-none shadow-2xs">
+                                <i class="fa-solid fa-calculator text-indigo-600"></i>
+                                <span x-text="t('dash_btn_audit')">Conciliación de Cartera</span>
+                            </a>
+                            <a href="{{ route('reports.index') }}" class="btn btn-light border rounded-3 fw-semibold small py-2 d-flex align-items-center justify-content-center gap-2 text-decoration-none shadow-2xs hover:bg-slate-100">
+                                <i class="fa-solid fa-file-pdf text-rose-500"></i>
+                                <span x-text="t('dash_btn_reports')">Centro de Reportes PDF/Excel</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Recent Leases Card -->
+                    <div class="bg-white rounded-4 border shadow-2xs p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="heading-font fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                                <i class="fa-solid fa-file-contract text-emerald-600"></i>
+                                <span x-text="t('dash_recent_leases_title')">Contratos Recientes</span>
+                            </h5>
+                            <a href="{{ route('leases.index') }}" class="small text-decoration-none text-indigo-600 fw-semibold" x-text="t('dash_view_all_leases')">
+                                Ver todos
+                            </a>
+                        </div>
+
+                        <div class="d-flex flex-column gap-3">
+                            @forelse($recentLeases as $lease)
+                                <div class="p-3 rounded-3 border bg-light bg-opacity-50">
+                                    <div class="d-flex justify-content-between align-items-start mb-1">
+                                        <div class="fw-bold text-dark small text-truncate" style="max-width: 160px;">
+                                            {{ $lease->property->name ?? 'Propiedad #'.$lease->property_id }}
+                                        </div>
+                                        <span class="badge rounded-pill small" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #000000 !important; font-weight: 700; font-size: 0.72rem;">
+                                            {{ ucfirst($lease->status) }}
+                                        </span>
+                                    </div>
+                                    <div class="small text-muted mb-2">
+                                        <i class="fa-solid fa-user me-1 text-slate-400"></i> {{ $lease->tenant->full_name ?? 'Inquilino' }}
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center pt-2 border-top border-slate-200 small">
+                                        <span class="fw-bold text-indigo-600">${{ number_format($lease->monthly_rent, 2) }}<span class="text-muted fw-normal">/mo</span></span>
+                                        <a href="{{ route('leases.show', $lease) }}" class="text-decoration-none text-muted hover:text-dark fw-semibold" style="font-size: 0.75rem;">
+                                            Detalle <i class="fa-solid fa-angle-right ms-0.5"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            @empty
+                                <div class="text-center py-4 text-muted small">
+                                    <p class="mb-0" x-text="t('dash_no_leases')">No hay contratos registrados aún.</p>
+                                </div>
+                            @endforelse
                         </div>
                     </div>
                 </div>
             </div>
+
+            <!-- Send Email Notification Modal -->
+            <div class="modal fade" id="sendEmailModal" tabindex="-1" aria-labelledby="sendEmailModalLabel" aria-hidden="true" data-bs-backdrop="static">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+                        <!-- Modal Header with Executive Gradient -->
+                        <div class="p-4 text-white position-relative" style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="w-10 h-10 rounded-3 bg-white bg-opacity-10 d-flex align-items-center justify-content-center text-sky-400">
+                                        <i class="fa-solid fa-paper-plane fa-lg"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="heading-font fw-bold mb-0 text-white" id="sendEmailModalLabel" x-text="t('dash_email_modal_title')">
+                                            Enviar Correo Electrónico
+                                        </h5>
+                                        <p class="small text-slate-300 mb-0" x-text="t('dash_email_modal_subtitle')">
+                                            Comunicación oficial y avisos automáticos a inquilinos
+                                        </p>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                        </div>
+
+                        <!-- Modal Body Form -->
+                        <form action="{{ route('dashboard.sendEmail') }}" method="POST" class="p-4 bg-light bg-opacity-25">
+                            @csrf
+
+                            <!-- Quick Template Pills -->
+                            <div class="mb-4">
+                                <label class="form-label small fw-bold text-muted text-uppercase tracking-wider" x-text="t('dash_email_template_label')">Plantilla Rápida</label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" @click="applyTemplate('reminder')"
+                                            class="btn btn-sm rounded-pill px-3 py-1 fw-semibold transition"
+                                            :class="templateType === 'reminder' ? 'btn-primary shadow-2xs' : 'btn-light border'">
+                                        <span x-text="t('dash_email_tpl_reminder')">⏰ Recordatorio Pago</span>
+                                    </button>
+                                    <button type="button" @click="applyTemplate('lease')"
+                                            class="btn btn-sm rounded-pill px-3 py-1 fw-semibold transition"
+                                            :class="templateType === 'lease' ? 'btn-primary shadow-2xs' : 'btn-light border'">
+                                        <span x-text="t('dash_email_tpl_lease')">📋 Renovación Contrato</span>
+                                    </button>
+                                    <button type="button" @click="applyTemplate('maintenance')"
+                                            class="btn btn-sm rounded-pill px-3 py-1 fw-semibold transition"
+                                            :class="templateType === 'maintenance' ? 'btn-primary shadow-2xs' : 'btn-light border'">
+                                        <span x-text="t('dash_email_tpl_maint')">🔧 Aviso Mantenimiento</span>
+                                    </button>
+                                    <button type="button" @click="applyTemplate('general')"
+                                            class="btn btn-sm rounded-pill px-3 py-1 fw-semibold transition"
+                                            :class="templateType === 'general' ? 'btn-primary shadow-2xs' : 'btn-light border'">
+                                        <span x-text="t('dash_email_tpl_custom')">✉️ Personalizado</span>
+                                    </button>
+                                </div>
+                                <input type="hidden" name="template_type" :value="templateType">
+                            </div>
+
+                            <!-- Recipient Options -->
+                            <div class="mb-3 p-3 rounded-3 border bg-white shadow-2xs">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <label class="form-label small fw-bold text-dark mb-0" x-text="t('dash_email_recipient_type')">Tipo de Destinatario</label>
+                                    <div class="d-flex gap-3 small">
+                                        <label class="d-flex align-items-center gap-1 cursor-pointer">
+                                            <input type="radio" name="recip_opt" value="tenant" x-model="recipientType" class="form-check-input mt-0">
+                                            <span x-text="t('dash_email_registered_tenant')">Inquilino Registrado</span>
+                                        </label>
+                                        <label class="d-flex align-items-center gap-1 cursor-pointer">
+                                            <input type="radio" name="recip_opt" value="custom" x-model="recipientType" class="form-check-input mt-0">
+                                            <span x-text="t('dash_email_custom_email')">Otro Correo</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Tenant Dropdown if registered tenant -->
+                                <div x-show="recipientType === 'tenant'" class="mb-3">
+                                    <select class="form-select rounded-3" @change="onTenantChange($event)">
+                                        <option value="" x-text="t('dash_email_select_tenant')">Seleccionar Inquilino...</option>
+                                        @foreach($tenantsList as $t)
+                                            <option value="{{ $t->email }}" data-name="{{ $t->full_name }}">
+                                                {{ $t->full_name }} ({{ $t->email }})
+                                                @if($t->leases->isNotEmpty())
+                                                    — {{ $t->leases->first()->property->name ?? 'Propiedad' }}
+                                                @endif
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <div class="row g-2">
+                                    <div class="col-md-6">
+                                        <label class="form-label small text-muted mb-1" x-text="t('dash_email_recipient_email')">Correo Electrónico *</label>
+                                        <input type="email" name="recipient_email" x-model="recipientEmail" required class="form-control rounded-3" placeholder="inquilino@ejemplo.com">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small text-muted mb-1" x-text="t('dash_email_recipient_name')">Nombre Completo</label>
+                                        <input type="text" name="recipient_name" x-model="recipientName" class="form-control rounded-3" placeholder="Nombre del inquilino o destinatario">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Subject Input -->
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold text-dark" x-text="t('dash_email_subject')">Asunto del Correo *</label>
+                                <input type="text" name="subject" x-model="subject" required class="form-control rounded-3" placeholder="Asunto oficial de la comunicación">
+                            </div>
+
+                            <!-- Message Body -->
+                            <div class="mb-4">
+                                <label class="form-label small fw-bold text-dark" x-text="t('dash_email_message')">Cuerpo del Mensaje *</label>
+                                <textarea name="message" x-model="message" rows="6" required class="form-control rounded-3" style="font-size: 0.9rem;" placeholder="Escriba el comunicado o mensaje detallado..."></textarea>
+                            </div>
+
+                            <!-- Modal Actions -->
+                            <div class="d-flex justify-content-end align-items-center gap-2 pt-2 border-top">
+                                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal" x-text="t('dash_email_btn_cancel')">
+                                    Cancelar
+                                </button>
+                                <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm" style="background: #4f46e5; border-color: #4f46e5;">
+                                    <i class="fa-solid fa-paper-plane me-1.5"></i> <span x-text="t('dash_email_btn_send')">Enviar Correo</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 
-    <style>
-        .masonry-dash { margin: 0 auto; }
-        .masonry-item-dash { width: 32%; margin-bottom: 16px; }
-        @media (max-width: 992px) { .masonry-item-dash { width: 48%; } }
-        @media (max-width: 576px) { .masonry-item-dash { width: 100%; } }
-    </style>
-
+    <!-- Dashboard Interactive Scripts -->
     <script>
-        document.addEventListener('DOMContentLoaded', function(){
-            if(window.moment){
-                const el = document.getElementById('dash-moment');
-                if(el) el.textContent = window.moment().format('LLLL');
-                document.querySelectorAll('.moment-from').forEach(e=>{
-                    e.textContent = window.moment(e.dataset.date).fromNow();
-                });
-                document.querySelectorAll('.moment-format').forEach(e=>{
-                    e.textContent = window.moment(e.dataset.date).format('MMM Do, YYYY');
-                });
-            }
-            if(window.$ && window.$.fn && window.$.fn.select2){
-                window.$('.select2-dash').select2({ width:'100%' });
-                window.$('#dash-date').datepicker({ dateFormat:'mm/dd/yy' });
-                window.$('#dash-apply').on('click', function(){
-                    const f = window.$('#dash-filter').val();
-                    const d = window.$('#dash-date').val();
-                    window.Swal.fire('Filtro aplicado', `Filtro: ${f} — Fecha: ${d||'cualquiera'}`, 'success');
-                });
-                window.$('.slick-payments').slick({ dots:true, slidesToShow:1, autoplay:true, autoplaySpeed:3000 });
-                if(window.Masonry){
-                    new window.Masonry('.masonry-dash', { itemSelector: '.masonry-item-dash', columnWidth: '.masonry-item-dash', percentPosition:true, gutter:16 });
+        function dashboardApp() {
+            return {
+                searchQuery: '',
+                statusFilter: 'all',
+                activeTab: 'payments',
+                recipientType: 'tenant',
+                recipientName: '',
+                recipientEmail: '',
+                templateType: 'reminder',
+                subject: '',
+                message: '',
+                init() {
+                    this.applyTemplate('reminder');
+                },
+                filterPayment(status, text) {
+                    if (this.statusFilter !== 'all' && this.statusFilter !== status) {
+                        return false;
+                    }
+                    if (this.searchQuery.trim() !== '') {
+                        const q = this.searchQuery.toLowerCase().trim();
+                        return text.includes(q);
+                    }
+                    return true;
+                },
+                onTenantChange(e) {
+                    const opt = e.target.options[e.target.selectedIndex];
+                    if (opt && opt.value) {
+                        this.recipientEmail = opt.value;
+                        this.recipientName = opt.dataset.name || '';
+                    } else {
+                        this.recipientEmail = '';
+                        this.recipientName = '';
+                    }
+                },
+                applyTemplate(type) {
+                    this.templateType = type;
+                    const lang = localStorage.getItem('nolascorent_lang') || 'es';
+                    const isEs = lang === 'es';
+
+                    if (type === 'reminder') {
+                        this.subject = isEs 
+                            ? 'Recordatorio de Pago de Renta — Nolascorent' 
+                            : 'Rent Payment Reminder — Nolascorent';
+                        this.message = isEs
+                            ? "Estimado(a) arrendatario(a),\n\nLe recordamos cordialmente la próxima fecha límite de pago correspondiente al canon de arrendamiento del inmueble. Agradecemos gestionar su abono oportunamente para mantener su cuenta al día y evitar recargos contractuales por mora.\n\nSi ya realizó su pago, por favor ignore este mensaje o adjúntenos el comprobante.\n\nCordialmente,\nAdministración Nolascorent"
+                            : "Dear Tenant,\n\nThis is a friendly reminder regarding your upcoming rent payment deadline for the property. Please ensure your payment is made on or before the due date to maintain your account in good standing and avoid contractual late fees.\n\nIf you have already submitted payment, please disregard this notice.\n\nBest regards,\nNolascorent Management";
+                    } else if (type === 'lease') {
+                        this.subject = isEs 
+                            ? 'Aviso de Renovación de Contrato de Arrendamiento' 
+                            : 'Lease Agreement Renewal Notice';
+                        this.message = isEs
+                            ? "Estimado(a) arrendatario(a),\n\nNos comunicamos con usted con relación a la proximidad del vencimiento de su contrato de arrendamiento. Nos complacería conversar con usted sobre las condiciones para su renovación por un nuevo período.\n\nPor favor contáctenos a la brevedad para coordinar la formalización de la respectiva adenda o contrato.\n\nAtentamente,\nAdministración Inmobiliaria"
+                            : "Dear Tenant,\n\nWe are writing to you regarding the upcoming expiration of your lease agreement. We would welcome the opportunity to discuss renewal terms for a new period.\n\nPlease contact our office at your convenience to coordinate renewal details.\n\nSincerely,\nProperty Management";
+                    } else if (type === 'maintenance') {
+                        this.subject = isEs 
+                            ? 'Notificación de Mantenimiento e Inspección Técnica' 
+                            : 'Scheduled Property Maintenance & Inspection Notice';
+                        this.message = isEs
+                            ? "Estimado(a) arrendatario(a),\n\nLe informamos que se ha programado una visita de mantenimiento e inspección técnica en el inmueble durante los próximos días. El personal técnico acudirá debidamente identificado.\n\nAgradecemos facilitar el acceso o notificarnos en caso de requerir coordinar un horario específico.\n\nGracias por su colaboración."
+                            : "Dear Tenant,\n\nPlease be advised that scheduled maintenance and technical inspection will be conducted at the property in the coming days. Technicians will be properly badged.\n\nPlease ensure access or notify us if a schedule adjustment is required.\n\nThank you for your cooperation.";
+                    } else {
+                        this.subject = '';
+                        this.message = '';
+                    }
                 }
+            };
+        }
+
+        document.addEventListener('DOMContentLoaded', function(){
+            // Live clock formatted via Moment.js
+            if (window.moment) {
+                const el = document.getElementById('dash-moment');
+                if (el) el.textContent = window.moment().format('LLLL');
+
+                const headerEl = document.getElementById('dash-moment-header');
+                if (headerEl) headerEl.textContent = window.moment().format('LT · ll');
+
+                document.querySelectorAll('.moment-from').forEach(e => {
+                    if (e.dataset.date) {
+                        e.textContent = window.moment(e.dataset.date).fromNow();
+                    }
+                });
             }
-            if(window.Swiper){
-                new window.Swiper('.swiper-leases', { loop:false, pagination:{ el:'.swiper-pagination', clickable:true }, slidesPerView:1 });
+
+            // Select2 + jQuery UI Datepicker initialization
+            if (window.$ && window.$.fn && window.$.fn.select2) {
+                window.$('.select2-dash').select2({ width: '100%' });
+                window.$('#dash-date').datepicker({ dateFormat: 'yy-mm-dd' });
+
+                window.$('#dash-apply').on('click', function(){
+                    const filter = window.$('#dash-filter').val();
+                    const date = window.$('#dash-date').val();
+                    if (window.Swal) {
+                        window.Swal.fire({
+                            icon: 'success',
+                            title: 'Filtro Aplicado',
+                            text: `Estado: ${filter} — Fecha: ${date || 'Todas'}`,
+                            confirmButtonColor: '#4f46e5',
+                            timer: 2000
+                        });
+                    }
+                });
             }
-            setTimeout(()=>{
-                const set = (id, val) => { const e=document.getElementById(id); if(e) e.innerHTML = val; };
-                set('odometer-props', {{ $totalProperties }});
-                set('odometer-leases', {{ $activeLeases }});
-                set('odometer-tenants', {{ $tenants }});
-                set('odometer-overdue', {{ $overduePayments }});
-                set('odometer-pending', {{ $pendingPayments }});
-                set('odometer-balance', {{ (int)$totalBalance }});
-            }, 400);
+
+            // Odometer animation
+            setTimeout(() => {
+                const set = (id, val) => {
+                    const e = document.getElementById(id);
+                    if (e) e.innerHTML = val;
+                };
+                set('odometer-props', {{ (int)$totalProperties }});
+                set('odometer-leases', {{ (int)$activeLeases }});
+                set('odometer-tenants', {{ (int)$tenants }});
+                set('odometer-overdue', {{ (int)$overduePayments }});
+                set('odometer-pending', {{ (int)$pendingPayments }});
+            }, 300);
         });
     </script>
 </x-app-layout>

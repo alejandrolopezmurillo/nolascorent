@@ -16,7 +16,11 @@ class MaintenanceRequestController extends Controller
             ->latest()
             ->paginate(20);
 
-        return view('maintenance.index', compact('requests'));
+        $totalCount = MaintenanceRequest::whereHas('property', fn ($q) => $q->where('user_id', $request->user()->id))->count();
+        $pendingCount = MaintenanceRequest::whereHas('property', fn ($q) => $q->where('user_id', $request->user()->id))->whereIn('status', ['open', 'in_progress'])->count();
+        $completedCount = MaintenanceRequest::whereHas('property', fn ($q) => $q->where('user_id', $request->user()->id))->whereIn('status', ['completed', 'closed'])->count();
+
+        return view('maintenance.index', compact('requests', 'totalCount', 'pendingCount', 'completedCount'));
     }
 
     public function show(Request $request, MaintenanceRequest $maintenanceRequest): View

@@ -1,0 +1,292 @@
+<x-app-layout>
+    <x-slot name="header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h2 class="heading-font fw-bold text-xl text-dark mb-0">
+                    <i class="fa-solid fa-chart-pie text-indigo-600 me-2"></i> <span x-text="t('reports_title')">Reportes Financieros y Operativos</span>
+                </h2>
+                <p class="text-muted small mb-0" x-text="t('reports_subtitle')">
+                    Compilación y exportación ejecutiva mensual, anual o por rango en formatos PDF y Excel
+                </p>
+            </div>
+            <div class="d-inline-flex align-items-center gap-2 bg-light px-3 py-1.5 rounded-pill border small">
+                <i class="fa-solid fa-language text-indigo-600"></i>
+                <span class="text-muted" style="font-size: 0.75rem;" x-text="currentLang === 'es' ? 'Exportación en Español activa' : 'English export active'">Exportación en Español activa</span>
+            </div>
+        </div>
+    </x-slot>
+
+    <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" x-data="{
+        periodType: 'monthly',
+        selectedMonth: '{{ $currentMonth }}',
+        selectedYear: '{{ $currentYear }}',
+        startDate: '{{ now()->startOfMonth()->format('Y-m-d') }}',
+        endDate: '{{ now()->endOfMonth()->format('Y-m-d') }}',
+        exportLang: localStorage.getItem('nolascorent_lang') || 'es',
+        submitExport(format) {
+            this.exportLang = localStorage.getItem('nolascorent_lang') || 'es';
+            document.getElementById('report_format').value = format;
+            document.getElementById('report_lang').value = this.exportLang;
+            document.getElementById('report_form').submit();
+        }
+    }">
+        @if(session('success'))
+            <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-2xs mb-4" role="alert">
+                <i class="fa-solid fa-circle-check me-2"></i> {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
+        <!-- Filter & Generator Console -->
+        <div class="bg-white rounded-4 border shadow-sm p-4 p-md-5 mb-5">
+            <h5 class="heading-font fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-sliders text-indigo-600"></i>
+                <span x-text="t('reports_config_title')">Consola de Generación de Reportes</span>
+            </h5>
+
+            <form id="report_form" method="POST" action="{{ route('reports.generate') }}">
+                @csrf
+                <input type="hidden" name="format" id="report_format" value="pdf">
+                <input type="hidden" name="language" id="report_lang" :value="exportLang">
+                <input type="hidden" name="period_type" :value="periodType">
+
+                <!-- Period Type Pill Selector -->
+                <div class="d-flex flex-wrap gap-2 mb-4 p-1.5 bg-light rounded-3 border d-inline-flex">
+                    <button type="button" @click="periodType = 'monthly'" class="btn btn-sm rounded-pill px-3 py-1.5 transition"
+                            :class="periodType === 'monthly' ? 'btn-primary shadow-2xs' : 'btn-light border-0 text-muted'"
+                            style="font-size: 0.8rem;">
+                        <i class="fa-regular fa-calendar me-1"></i> <span x-text="t('reports_type_monthly')">Reporte Mensual</span>
+                    </button>
+                    <button type="button" @click="periodType = 'yearly'" class="btn btn-sm rounded-pill px-3 py-1.5 transition"
+                            :class="periodType === 'yearly' ? 'btn-primary shadow-2xs' : 'btn-light border-0 text-muted'"
+                            style="font-size: 0.8rem;">
+                        <i class="fa-regular fa-calendar-days me-1"></i> <span x-text="t('reports_type_yearly')">Reporte Anual</span>
+                    </button>
+                    <button type="button" @click="periodType = 'custom'" class="btn btn-sm rounded-pill px-3 py-1.5 transition"
+                            :class="periodType === 'custom' ? 'btn-primary shadow-2xs' : 'btn-light border-0 text-muted'"
+                            style="font-size: 0.8rem;">
+                        <i class="fa-solid fa-clock-rotate-left me-1"></i> <span x-text="t('reports_type_custom')">Rango Específico</span>
+                    </button>
+                </div>
+
+                <!-- Dynamic Filter Controls -->
+                <div class="row g-3 align-items-end mb-4">
+                    <!-- Monthly Fields -->
+                    <template x-if="periodType === 'monthly'">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-dark" x-text="t('reports_lbl_month')">Mes a Evaluar</label>
+                            <select name="month" x-model="selectedMonth" class="form-select rounded-3">
+                                <option value="1">01 — Enero / January</option>
+                                <option value="2">02 — Febrero / February</option>
+                                <option value="3">03 — Marzo / March</option>
+                                <option value="4">04 — Abril / April</option>
+                                <option value="5">05 — Mayo / May</option>
+                                <option value="6">06 — Junio / June</option>
+                                <option value="7">07 — Julio / July</option>
+                                <option value="8">08 — Agosto / August</option>
+                                <option value="9">09 — Septiembre / September</option>
+                                <option value="10">10 — Octubre / October</option>
+                                <option value="11">11 — Noviembre / November</option>
+                                <option value="12">12 — Diciembre / December</option>
+                            </select>
+                        </div>
+                    </template>
+
+                    <!-- Year Field (for monthly or yearly) -->
+                    <template x-if="periodType === 'monthly' || periodType === 'yearly'">
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small text-dark" x-text="t('reports_lbl_year')">Año Fiscal</label>
+                            <select name="year" x-model="selectedYear" class="form-select rounded-3">
+                                @for($y = (int)date('Y') + 1; $y >= 2024; $y--)
+                                    <option value="{{ $y }}">{{ $y }}</option>
+                                @endfor
+                            </select>
+                        </div>
+                    </template>
+
+                    <!-- Custom Range Fields -->
+                    <template x-if="periodType === 'custom'">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-dark" x-text="t('reports_lbl_from')">Fecha Inicial</label>
+                            <input type="date" name="start_date" x-model="startDate" class="form-control rounded-3" required>
+                        </div>
+                    </template>
+
+                    <template x-if="periodType === 'custom'">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-dark" x-text="t('reports_lbl_to')">Fecha Final</label>
+                            <input type="date" name="end_date" x-model="endDate" class="form-control rounded-3" required>
+                        </div>
+                    </template>
+
+                    <!-- Export Buttons (PDF and Excel) -->
+                    <div class="col-md-5 d-flex gap-2">
+                        <button type="button" @click="submitExport('pdf')" class="btn text-white rounded-3 px-3 py-2 flex-grow-1 shadow-sm d-flex align-items-center justify-content-center gap-2"
+                                style="background: linear-gradient(135deg, #e11d48 0%, #be123c 100%); border: none;">
+                            <i class="fa-solid fa-file-pdf"></i>
+                            <span class="fw-semibold small" x-text="t('reports_btn_pdf')">Descargar PDF</span>
+                        </button>
+
+                        <button type="button" @click="submitExport('excel')" class="btn text-white rounded-3 px-3 py-2 flex-grow-1 shadow-sm d-flex align-items-center justify-content-center gap-2"
+                                style="background: linear-gradient(135deg, #059669 0%, #047857 100%); border: none;">
+                            <i class="fa-solid fa-file-excel"></i>
+                            <span class="fw-semibold small" x-text="t('reports_btn_excel')">Descargar Excel (.xls)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="small text-muted d-flex align-items-center gap-2 pt-2 border-top">
+                    <i class="fa-solid fa-circle-info text-indigo-500"></i>
+                    <span x-text="t('reports_lang_notice')">El reporte se descargará con la terminología y encabezados traducidos según el idioma activo seleccionado en la cabecera.</span>
+                </div>
+            </form>
+        </div>
+
+        <!-- Live Preview Cards (Current Month) -->
+        <div class="mb-5">
+            <h5 class="heading-font fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-chart-line text-emerald-600"></i>
+                <span x-text="t('reports_preview_title')">Resumen Consolidado del Mes Actual (Vista Previa)</span>
+            </h5>
+
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <div class="bg-white rounded-4 border p-3.5 shadow-2xs">
+                        <div class="text-muted small" style="font-size: 0.72rem;">TOTAL RECAUDADO</div>
+                        <div class="heading-font fw-bold fs-4 text-emerald-600">${{ number_format($previewData['finances']['totalCollected'], 2) }}</div>
+                        <div class="text-muted small" style="font-size: 0.7rem;">Cuotas cobradas</div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="bg-white rounded-4 border p-3.5 shadow-2xs">
+                        <div class="text-muted small" style="font-size: 0.72rem;">SALDO PENDIENTE</div>
+                        <div class="heading-font fw-bold fs-4 text-amber-600">${{ number_format($previewData['finances']['totalPending'], 2) }}</div>
+                        <div class="text-muted small" style="font-size: 0.7rem;">Por recaudar</div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="bg-white rounded-4 border p-3.5 shadow-2xs">
+                        <div class="text-muted small" style="font-size: 0.72rem;">TASA DE OCUPACIÓN</div>
+                        <div class="heading-font fw-bold fs-4 text-indigo-600">{{ $previewData['properties']['occupancyRate'] }}%</div>
+                        <div class="text-muted small" style="font-size: 0.7rem;">{{ $previewData['properties']['occupied'] }} de {{ $previewData['properties']['total'] }} unidades</div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="bg-white rounded-4 border p-3.5 shadow-2xs">
+                        <div class="text-muted small" style="font-size: 0.72rem;">CONTRATOS ACTIVOS</div>
+                        <div class="heading-font fw-bold fs-4 text-dark">{{ $previewData['leases']['activeCount'] }}</div>
+                        <div class="text-muted small" style="font-size: 0.7rem;">Arrendamientos vigentes</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Generated Reports History / Archive -->
+        <div class="bg-white rounded-4 border shadow-sm overflow-hidden mb-4">
+            <div class="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h5 class="heading-font fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i>
+                        <span x-text="t('reports_history_title')">Historial de Reportes Generados</span>
+                    </h5>
+                    <p class="text-muted small mb-0">Archivos compilados guardados en almacenamiento para consulta inmediata</p>
+                </div>
+            </div>
+
+            <div class="table-mobile-hint">
+                <i class="fa-solid fa-arrows-left-right text-indigo-500"></i>
+                <span x-text="currentLang === 'es' ? 'Desliza horizontalmente para ver la tabla completa' : 'Swipe horizontally to view full table'">Desliza horizontalmente para ver la tabla completa</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr class="text-muted text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                            <th class="ps-4">Reporte</th>
+                            <th>Período</th>
+                            <th>Formato</th>
+                            <th>Idioma</th>
+                            <th>Fecha Emisión</th>
+                            <th class="text-end pe-4">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($reports as $rpt)
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-bold text-dark heading-font small">{{ $rpt->title }}</div>
+                                    <div class="text-muted small" style="font-size: 0.7rem;">
+                                        @if(isset($rpt->summary['totalCollected']))
+                                            Cobrado: ${{ number_format($rpt->summary['totalCollected'], 2) }}
+                                        @endif
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-light text-dark border small text-capitalize">
+                                        {{ $rpt->period_type }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @if($rpt->format === 'pdf')
+                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #ffe4e6; border: 1px solid #fecdd3; color: #000000 !important; font-weight: 700;">
+                                            <i class="fa-solid fa-file-pdf text-rose-600 me-1"></i> PDF
+                                        </span>
+                                    @else
+                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-weight: 700;">
+                                            <i class="fa-solid fa-file-excel text-emerald-600 me-1"></i> Excel
+                                        </span>
+                                    @endif
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-light text-muted border text-uppercase" style="font-size: 0.7rem;">
+                                        {{ $rpt->language === 'es' ? '🇪🇸 ES' : '🇺🇸 EN' }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="small text-muted">{{ $rpt->created_at->format('d/m/Y H:i') }}</div>
+                                </td>
+
+                                <td class="text-end pe-4">
+                                    <div class="d-inline-flex gap-1">
+                                        <a href="{{ route('reports.download', $rpt) }}" class="btn btn-sm btn-light border rounded-pill px-3 shadow-2xs" style="font-size: 0.75rem;">
+                                            <i class="fa-solid fa-download me-1 text-indigo-600"></i> Descargar
+                                        </a>
+
+                                        <form method="POST" action="{{ route('reports.destroy', $rpt) }}" onsubmit="return confirm('¿Eliminar este reporte del historial?')" class="d-inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-light border rounded-pill px-2 text-danger shadow-2xs" title="Eliminar">
+                                                <i class="fa-solid fa-trash text-xs"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="text-center py-5 text-muted">
+                                    <i class="fa-solid fa-folder-open fa-2x mb-2 text-slate-300"></i>
+                                    <p class="mb-0 fw-semibold">No se han generado reportes históricos aún.</p>
+                                    <span class="small text-muted">Utiliza la consola superior para generar tu primer informe en PDF o Excel.</span>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if($reports->hasPages())
+                <div class="p-3 border-top">
+                    {{ $reports->links() }}
+                </div>
+            @endif
+        </div>
+    </div>
+</x-app-layout>

@@ -1,13 +1,124 @@
 <x-app-layout>
-    <x-slot name="header"><h2 class="font-semibold text-xl">Payment #{{ $payment->id }}</h2></x-slot>
-    <div class="py-6 max-w-3xl mx-auto sm:px-6 lg:px-8">
-        <div class="bg-white shadow sm:rounded-lg p-6">
-            <p><strong>Lease:</strong> #{{ $payment->lease_id }} — {{ $payment->lease->property->name ?? '' }} / {{ $payment->lease->tenant->full_name ?? '' }}</p>
-            <p><strong>Amount:</strong> ${{ number_format($payment->amount,2) }} | <strong>Status:</strong> {{ $payment->status }} | <strong>Late Fee:</strong> ${{ number_format($payment->late_fee_applied,2) }}</p>
-            <p><strong>Due:</strong> {{ $payment->due_date->format('m/d/Y') }} | <strong>Paid:</strong> {{ $payment->payment_date?->format('m/d/Y') ?? '-' }}</p>
-            <p><strong>Method:</strong> {{ $payment->method }}</p>
-            <p class="mt-2">{{ $payment->notes }}</p>
-            <div class="flex gap-2 mt-4"><a href="{{ route('payments.edit', $payment) }}" class="bg-blue-600 text-white px-4 py-2 rounded">Edit</a><a href="{{ route('payments.index') }}" class="border px-4 py-2 rounded">Back</a></div>
+    <x-slot name="header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h2 class="heading-font fw-bold text-xl text-dark mb-0">
+                    <i class="fa-solid fa-receipt text-emerald-600 me-2"></i> <span x-text="t('payments_show_title')">Comprobante de Pago</span> #{{ $payment->id }}
+                </h2>
+                <p class="text-muted small mb-0">{{ $payment->lease->property->name ?? 'Inmueble' }} · {{ $payment->lease->tenant->full_name ?? 'Inquilino' }}</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" onclick="window.print()" class="btn btn-sm btn-outline-dark rounded-pill px-3">
+                    <i class="fa-solid fa-print me-1"></i> Imprimir Comprobante
+                </button>
+                <a href="{{ route('payments.edit', $payment) }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #4f46e5; border-color: #4f46e5;">
+                    <i class="fa-solid fa-pen-to-square me-1"></i> <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
+                </a>
+                <a href="{{ route('payments.index') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                    <i class="fa-solid fa-arrow-left me-1"></i> <span x-text="currentLang === 'es' ? 'Volver' : 'Back'">Volver</span>
+                </a>
+            </div>
+        </div>
+    </x-slot>
+
+    <div class="py-6 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Official Voucher Card -->
+        <div class="bg-white rounded-4 border shadow-sm p-4 p-md-5">
+            <!-- Voucher Header -->
+            <div class="d-flex justify-content-between align-items-start border-bottom pb-4 mb-4 flex-wrap gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="w-12 h-12 rounded-3 bg-emerald-50 text-emerald-600 d-flex align-items-center justify-content-center fs-3">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </div>
+                    <div>
+                        <h4 class="heading-font fw-bold text-dark mb-0">NOLASCORENT ENTERPRISE</h4>
+                        <span class="text-muted small">Recibo Oficial de Recaudación Inmobiliaria</span>
+                    </div>
+                </div>
+
+                <div class="text-md-end">
+                    <span class="badge rounded-pill px-3 py-1.5 small text-uppercase" style="{{ $payment->status === 'paid' ? 'background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-weight: 700;' : ($payment->status === 'overdue' ? 'background: #fee2e2; border: 1px solid #fca5a5; color: #000000 !important; font-weight: 700;' : 'background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 700;') }}">
+                        {{ ucfirst($payment->status) }}
+                    </span>
+                    <div class="text-muted small mt-1 font-monospace">Ref: VCH-{{ str_pad($payment->id, 6, '0', STR_PAD_LEFT) }}</div>
+                </div>
+            </div>
+
+            <!-- Meta Data Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded-3 border h-100">
+                        <div class="text-muted small mb-1">Inmueble y Contrato:</div>
+                        <h6 class="fw-bold text-dark mb-1">{{ $payment->lease->property->name ?? 'Propiedad' }}</h6>
+                        <p class="text-muted small mb-2">{{ $payment->lease->property->address }}, {{ $payment->lease->property->city }}</p>
+                        <span class="badge bg-white text-indigo-700 border small">Contrato #{{ $payment->lease_id }}</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded-3 border h-100">
+                        <div class="text-muted small mb-1">Arrendatario / Titular:</div>
+                        <h6 class="fw-bold text-dark mb-1">{{ $payment->lease->tenant->full_name ?? 'Inquilino' }}</h6>
+                        <p class="text-muted small mb-1">{{ $payment->lease->tenant->email ?? '' }}</p>
+                        <p class="text-muted small mb-0">{{ $payment->lease->tenant->phone ?? '' }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Financial Settlement Breakdown Table -->
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                        <tr class="small text-muted text-uppercase">
+                            <th>Concepto</th>
+                            <th>Fecha Vencimiento</th>
+                            <th>Fecha Efectiva Pago</th>
+                            <th>Método</th>
+                            <th class="text-end">Importe</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <strong class="text-dark">Canon de Renta Mensual</strong>
+                                <div class="text-muted small" style="font-size: 0.72rem;">Período correspondiente al contrato #{{ $payment->lease_id }}</div>
+                            </td>
+                            <td>{{ $payment->due_date->format('d/m/Y') }}</td>
+                            <td>{{ $payment->payment_date ? $payment->payment_date->format('d/m/Y') : 'Pendiente' }}</td>
+                            <td>{{ $payment->method ?? 'Transferencia' }}</td>
+                            <td class="text-end fw-bold text-dark">${{ number_format($payment->amount, 2) }}</td>
+                        </tr>
+                        @if($payment->late_fee_applied > 0)
+                            <tr>
+                                <td colspan="4" class="text-danger fw-semibold">
+                                    <i class="fa-solid fa-triangle-exclamation me-1"></i> Recargo por Mora Contractual Liquidada
+                                </td>
+                                <td class="text-end fw-bold text-danger">${{ number_format($payment->late_fee_applied, 2) }}</td>
+                            </tr>
+                        @endif
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-light">
+                            <td colspan="4" class="text-end fw-bold fs-6 text-dark">Total Liquidado:</td>
+                            <td class="text-end fw-bold fs-5 text-emerald-600">${{ number_format($payment->amount + $payment->late_fee_applied, 2) }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            @if($payment->notes)
+                <div class="p-3 bg-light rounded-3 border mb-4">
+                    <span class="fw-bold small text-dark d-block mb-1">Notas y Observaciones:</span>
+                    <p class="text-muted small mb-0">{{ $payment->notes }}</p>
+                </div>
+            @endif
+
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top text-muted small">
+                <span>Registrado en sistema el {{ $payment->created_at->format('d/m/Y H:i') }}</span>
+                <a href="{{ route('leases.show', $payment->lease_id) }}" class="text-indigo-600 fw-semibold text-decoration-none">
+                    Ver contrato completo →
+                </a>
+            </div>
         </div>
     </div>
 </x-app-layout>

@@ -1,63 +1,79 @@
 <x-guest-layout>
-    <div class="text-center mb-4">
-        <h4 class="fw-bold"><i class="fa-solid fa-right-to-bracket me-2 text-primary"></i>Welcome back</h4>
-        <p class="text-muted small">jQuery 3.6.1 · Bootstrap 5 · Animate.css</p>
+    <div class="mb-4">
+        <h3 class="heading-font fw-bold text-dark fs-3 mb-1" x-text="t('login_title')">Iniciar Sesión</h3>
+        <p class="text-muted small mb-0" x-text="t('login_subtitle')">Acceso para administradores y propietarios.</p>
     </div>
 
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <x-auth-session-status class="mb-3" :status="session('status')" />
 
-    <form method="POST" action="{{ route('login') }}" id="login-form" class="needs-validation">
+    <form method="POST" action="{{ route('login') }}" id="login-form">
         @csrf
-        <div class="mb-3">
-            <label for="email" class="form-label fw-semibold"><i class="fa-solid fa-envelope me-1"></i> Email</label>
-            <input id="email" class="form-control @error('email') is-invalid @enderror" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" placeholder="you@example.com">
-            @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
+
+        <!-- Email Address -->
+        <div class="mb-3 input-group-corporate">
+            <label for="email" class="form-label small fw-bold text-dark mb-1">
+                <i class="fa-solid fa-envelope text-muted me-1"></i> <span x-text="t('login_email_label')">Correo Electrónico</span>
+            </label>
+            <input id="email" class="form-control @error('email') is-invalid @enderror"
+                   type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
+                   placeholder="admin@nolascorent.com">
+            @error('email')
+                <div class="invalid-feedback d-block small mt-1">{{ $message }}</div>
+            @enderror
         </div>
 
-        <div class="mb-3">
-            <label for="password" class="form-label fw-semibold"><i class="fa-solid fa-lock me-1"></i> Password</label>
-            <input id="password" class="form-control @error('password') is-invalid @enderror" type="password" name="password" required autocomplete="current-password" placeholder="••••••••">
-            @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        <!-- Password -->
+        <div class="mb-3 input-group-corporate">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <label for="password" class="form-label small fw-bold text-dark mb-0">
+                    <i class="fa-solid fa-lock text-muted me-1"></i> <span x-text="t('login_password_label')">Contraseña</span>
+                </label>
+                @if (Route::has('password.request'))
+                    <a class="small text-decoration-none text-indigo-600 fw-semibold" href="{{ route('password.request') }}" x-text="t('login_forgot_password')">
+                        ¿Olvidaste tu contraseña?
+                    </a>
+                @endif
+            </div>
+            <input id="password" class="form-control @error('password') is-invalid @enderror"
+                   type="password" name="password" required autocomplete="current-password"
+                   placeholder="••••••••">
+            @error('password')
+                <div class="invalid-feedback d-block small mt-1">{{ $message }}</div>
+            @enderror
         </div>
 
-        <div class="mb-3 form-check">
+        <!-- Remember Me -->
+        <div class="mb-4 form-check">
             <input id="remember_me" type="checkbox" class="form-check-input" name="remember">
-            <label for="remember_me" class="form-check-label">Remember me</label>
-            <span class="float-end small text-muted" id="login-moment"></span>
+            <label for="remember_me" class="form-check-label small text-muted user-select-none" x-text="t('login_remember_me')">
+                Recordarme en este dispositivo
+            </label>
         </div>
 
-        <div class="d-flex justify-content-between align-items-center">
-            @if (Route::has('password.request'))
-                <a class="small text-decoration-underline" href="{{ route('password.request') }}">Forgot your password?</a>
-            @endif
-            <button type="submit" class="btn btn-primary px-4 fw-semibold animate__animated animate__pulse"><i class="fa-solid fa-arrow-right-to-bracket me-1"></i> Log in</button>
-        </div>
+        <!-- Submit Button -->
+        <button type="submit" class="btn-corp-primary py-3 mb-3">
+            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+            <span x-text="t('login_submit_btn')">Ingresar al Dashboard</span>
+        </button>
     </form>
 
-    <div class="text-center mt-4">
-        <small class="text-muted">Select demo (Select2)</small>
-        <select class="form-select form-select-sm select2-login mt-1" style="width:100%">
-            <option>Landlord — gestión completa</option>
-            <option>Tenant — portal con single link</option>
-            <option>Demo — login rápido</option>
-        </select>
-    </div>
+    <!-- Register Link -->
+    @if (Route::has('register'))
+        <div class="text-center pt-3 border-top small text-muted">
+            <span x-text="t('login_no_account')">¿No tienes cuenta aún?</span>
+            <a href="{{ route('register') }}" class="fw-bold text-indigo-600 text-decoration-none ms-1" x-text="t('login_register_link')">
+                Regístrate aquí
+            </a>
+        </div>
+    @endif
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function(){
-            if(window.moment){
-                const el = document.getElementById('login-moment');
-                if(el) el.textContent = window.moment().format('h:mm a');
-            }
-            if(window.$ && window.$.fn && window.$.fn.select2){
-                window.$('.select2-login').select2({ width: '100%' });
-                window.$('#login-form').on('submit', function(e){
-                    // SweetAlert2 loading
-                    if(window.Swal){
-                        window.Swal.fire({ title: 'Ingresando...', timer: 800, didOpen: () => window.Swal.showLoading(), showConfirmButton:false });
-                    }
-                });
-            }
-        });
-    </script>
+    <!-- Tenant Portal Info Box -->
+    <div class="mt-4 p-3 rounded-3 bg-light border small text-muted">
+        <div class="d-flex gap-2 align-items-start">
+            <i class="fa-solid fa-circle-info text-indigo-600 mt-1"></i>
+            <span x-text="t('login_tenant_notice')">
+                ¿Eres inquilino? Accede mediante tu enlace seguro sin contraseña enviado por tu arrendador.
+            </span>
+        </div>
+    </div>
 </x-guest-layout>

@@ -1,11 +1,200 @@
 <x-app-layout>
-    <x-slot name="header"><div class="flex justify-between items-center"><h2 class="font-semibold text-xl">Leases</h2><a href="{{ route('leases.create') }}" class="bg-blue-600 text-white px-4 py-2 rounded">New Lease</a></div></x-slot>
-    <div class="py-6 max-w-7xl mx-auto sm:px-6 lg:px-8">
-        @if(session('success')) <div class="bg-green-100 border-green-400 text-green-700 px-4 py-3 rounded mb-4">{{ session('success') }}</div> @endif
-        <div class="bg-white shadow sm:rounded-lg p-6">
-            <table class="w-full text-sm"><thead><tr class="border-b"><th class="text-left py-2">Property</th><th class="text-left">Tenant</th><th class="text-left">Rent</th><th class="text-left">Period</th><th class="text-left">Late Fee</th><th class="text-left">Status</th><th></th></tr></thead><tbody>
-            @forelse($leases as $l)<tr class="border-b"><td class="py-2">{{ $l->property->name ?? '-' }}</td><td>{{ $l->tenant->full_name ?? '-' }}</td><td>${{ number_format($l->monthly_rent,2) }}</td><td>{{ $l->start_date->format('m/d/Y') }} → {{ $l->end_date->format('m/d/Y') }}</td><td>@if($l->late_fee_type==='none') None @elseif($l->late_fee_type==='fixed') ${{ $l->late_fee_amount }} @else {{ $l->late_fee_amount }}% @endif</td><td>{{ $l->status }}</td><td class="flex gap-2 py-2"><a href="{{ route('leases.show', $l) }}" class="text-blue-600">View</a><a href="{{ route('leases.edit', $l) }}" class="text-gray-600">Edit</a><form method="POST" action="{{ route('leases.destroy', $l) }}" onsubmit="return confirm('Delete?')">@csrf @method('DELETE')<button class="text-red-600">Delete</button></form></td></tr>@empty<tr><td colspan="7" class="py-4 text-center text-gray-500">No leases.</td></tr>@endforelse
-            </tbody></table><div class="mt-4">{{ $leases->links() }}</div>
+    <x-slot name="header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h2 class="heading-font fw-bold text-xl text-dark mb-0">
+                    <i class="fa-solid fa-file-contract text-indigo-600 me-2"></i> <span x-text="t('leases_title')">Contratos</span>
+                </h2>
+                <p class="text-muted small mb-0" x-text="t('leases_subtitle')">
+                    Administración de arrendamientos vigentes, vencimientos y recargos por mora
+                </p>
+            </div>
+            <a href="{{ route('leases.create') }}" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs" style="background: #4f46e5; border-color: #4f46e5;">
+                <i class="fa-solid fa-plus me-1"></i> <span x-text="t('leases_btn_new')">+ Nuevo Contrato</span>
+            </a>
+        </div>
+    </x-slot>
+
+    <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        @if(session('success'))
+            <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-2xs mb-4" role="alert">
+                <i class="fa-solid fa-circle-check me-2"></i> {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
+        <!-- Quick Leases KPI Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="bg-white rounded-4 border p-3 shadow-2xs d-flex align-items-center gap-3">
+                    <div class="w-12 h-12 rounded-3 bg-indigo-50 text-indigo-600 d-flex align-items-center justify-content-center fs-4">
+                        <i class="fa-solid fa-folder-tree"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small" style="font-size: 0.75rem;" x-text="t('leases_stat_total')">Total Contratos</div>
+                        <div class="heading-font fw-bold fs-4 text-dark">{{ $totalLeasesCount ?? $leases->total() }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="bg-white rounded-4 border p-3 shadow-2xs d-flex align-items-center gap-3">
+                    <div class="w-12 h-12 rounded-3 bg-emerald-50 text-emerald-600 d-flex align-items-center justify-content-center fs-4">
+                        <i class="fa-solid fa-file-circle-check"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small" style="font-size: 0.75rem;" x-text="t('leases_stat_active')">Vigentes</div>
+                        <div class="heading-font fw-bold fs-4 text-dark">{{ $activeLeasesCount ?? 0 }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="bg-white rounded-4 border p-3 shadow-2xs d-flex align-items-center gap-3">
+                    <div class="w-12 h-12 rounded-3 bg-slate-100 text-slate-700 d-flex align-items-center justify-content-center fs-4">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small" style="font-size: 0.75rem;" x-text="t('leases_stat_expired')">Vencidos / Otros</div>
+                        <div class="heading-font fw-bold fs-4 text-dark">{{ max(0, ($totalLeasesCount ?? 0) - ($activeLeasesCount ?? 0)) }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Leases Table -->
+        <div class="bg-white rounded-4 border shadow-sm overflow-hidden">
+            <div class="table-mobile-hint">
+                <i class="fa-solid fa-arrows-left-right text-indigo-500"></i>
+                <span x-text="currentLang === 'es' ? 'Desliza horizontalmente para ver la tabla completa' : 'Swipe horizontally to view full table'">Desliza horizontalmente para ver la tabla completa</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr class="text-muted text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                            <th class="ps-4" x-text="t('leases_tbl_property')">Inmueble</th>
+                            <th x-text="t('leases_tbl_tenant')">Arrendatario</th>
+                            <th x-text="t('leases_tbl_rent')">Canon Mensual</th>
+                            <th x-text="t('leases_tbl_period')">Vigencia</th>
+                            <th x-text="t('leases_tbl_late')">Cláusula de Mora</th>
+                            <th x-text="t('leases_tbl_status')">Estado</th>
+                            <th class="text-end pe-4" x-text="t('leases_tbl_actions')">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($leases as $l)
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center gap-3">
+                                        @if($l->property && $l->property->image_path)
+                                            <img src="{{ $l->property->image_url }}" alt="{{ $l->property->name }}" class="rounded-3 shadow-2xs border" style="width: 46px; height: 46px; object-fit: cover;">
+                                        @else
+                                            <div class="rounded-3 bg-light border d-flex align-items-center justify-content-center text-muted shrink-0" style="width: 46px; height: 46px;">
+                                                <i class="fa-solid fa-building text-indigo-400"></i>
+                                            </div>
+                                        @endif
+                                        <div>
+                                            <div class="fw-bold text-dark heading-font">{{ $l->property->name ?? '—' }}</div>
+                                            <div class="small text-muted" style="font-size: 0.72rem;">{{ $l->property->city ?? '' }} · ID #{{ $l->id }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    @if($l->tenant)
+                                        <div class="fw-semibold text-dark small">{{ $l->tenant->full_name }}</div>
+                                        <div class="small text-muted" style="font-size: 0.72rem;">{{ $l->tenant->email }}</div>
+                                    @else
+                                        <span class="text-muted small">—</span>
+                                    @endif
+                                </td>
+
+                                <td>
+                                    <div class="fw-bold text-dark">${{ number_format($l->monthly_rent, 2) }}</div>
+                                    <div class="small text-muted" style="font-size: 0.72rem;">/ mes</div>
+                                </td>
+
+                                <td>
+                                    <div class="small text-dark fw-medium">
+                                        {{ $l->start_date->format('d/m/Y') }} → {{ $l->end_date->format('d/m/Y') }}
+                                    </div>
+                                    <div class="small text-muted" style="font-size: 0.72rem;">
+                                        {{ (int) now()->diffInDays($l->end_date, false) > 0 ? (int) now()->diffInDays($l->end_date) . ' días restantes' : 'Contrato cumplido' }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    @if($l->late_fee_type === 'none')
+                                        <span class="badge bg-light text-muted border rounded-pill px-2 py-1 small">Sin recargo</span>
+                                    @elseif($l->late_fee_type === 'fixed')
+                                        <span class="badge bg-amber-50 text-amber-800 border border-amber-200 rounded-pill px-2 py-1 small">
+                                            ${{ $l->late_fee_amount }} fijos / {{ $l->grace_period_days }}d gracia
+                                        </span>
+                                    @else
+                                        <span class="badge bg-amber-50 text-amber-800 border border-amber-200 rounded-pill px-2 py-1 small">
+                                            {{ $l->late_fee_amount }}% / {{ $l->grace_period_days }}d gracia
+                                        </span>
+                                    @endif
+                                </td>
+
+                                <td>
+                                    @if($l->status === 'active')
+                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-weight: 700;">
+                                            <i class="fa-solid fa-circle-check me-1 text-emerald-600"></i> <span x-text="t('leases_status_active')">Vigente</span>
+                                        </span>
+                                    @elseif($l->status === 'expired')
+                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #fee2e2; border: 1px solid #fca5a5; color: #000000 !important; font-weight: 700;">
+                                            <i class="fa-solid fa-clock-rotate-left me-1 text-rose-600"></i> <span x-text="t('leases_status_expired')">Vencido</span>
+                                        </span>
+                                    @elseif($l->status === 'draft')
+                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 700;">
+                                            Borrador
+                                        </span>
+                                    @else
+                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #000000 !important; font-weight: 700;">
+                                            <span x-text="t('leases_status_terminated')">Finalizado</span>
+                                        </span>
+                                    @endif
+                                </td>
+
+                                <td class="text-end pe-4">
+                                    <div class="d-inline-flex gap-1">
+                                        <a href="{{ route('leases.show', $l) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs" title="Ver expediente">
+                                            <i class="fa-solid fa-eye text-xs"></i>
+                                        </a>
+                                        <a href="{{ route('leases.edit', $l) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-indigo-600 shadow-2xs" title="Editar">
+                                            <i class="fa-solid fa-pen text-xs"></i>
+                                        </a>
+                                        <form method="POST" action="{{ route('leases.destroy', $l) }}" onsubmit="return confirm('¿Confirmas eliminar este contrato?')" class="d-inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-danger shadow-2xs" title="Eliminar">
+                                                <i class="fa-solid fa-trash text-xs"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="text-center py-5 text-muted">
+                                    <i class="fa-solid fa-file-contract fa-2x mb-2 text-slate-300"></i>
+                                    <p class="mb-2 fw-semibold" x-text="t('leases_empty_title')">No hay contratos registrados aún.</p>
+                                    <a href="{{ route('leases.create') }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #4f46e5; border-color: #4f46e5;" x-text="t('leases_empty_btn')">
+                                        Crear Primer Contrato
+                                    </a>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if($leases->hasPages())
+                <div class="p-3 border-top">
+                    {{ $leases->links() }}
+                </div>
+            @endif
         </div>
     </div>
 </x-app-layout>

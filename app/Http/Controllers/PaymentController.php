@@ -19,7 +19,18 @@ class PaymentController extends Controller
             ->latest()
             ->paginate(20);
 
-        return view('payments.index', compact('payments'));
+        $totalCollected = Payment::whereHas('lease.property', fn ($q) => $q->where('user_id', $request->user()->id))
+            ->where('status', 'paid')
+            ->sum('amount');
+
+        $totalPending = Payment::whereHas('lease.property', fn ($q) => $q->where('user_id', $request->user()->id))
+            ->whereIn('status', ['pending', 'overdue'])
+            ->sum('amount');
+
+        $totalLateFees = Payment::whereHas('lease.property', fn ($q) => $q->where('user_id', $request->user()->id))
+            ->sum('late_fee_applied');
+
+        return view('payments.index', compact('payments', 'totalCollected', 'totalPending', 'totalLateFees'));
     }
 
     public function create(Request $request): View

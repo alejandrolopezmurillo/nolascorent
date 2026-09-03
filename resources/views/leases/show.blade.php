@@ -1,17 +1,192 @@
 <x-app-layout>
-    <x-slot name="header"><h2 class="font-semibold text-xl">Lease #{{ $lease->id }} — {{ $lease->property->name ?? '' }}</h2></x-slot>
-    <div class="py-6 max-w-5xl mx-auto sm:px-6 lg:px-8">
-        <div class="bg-white shadow sm:rounded-lg p-6 mb-6">
-            <p><strong>Property:</strong> {{ $lease->property->name }} — {{ $lease->property->address }}</p>
-            <p><strong>Tenant:</strong> {{ $lease->tenant->full_name }} ({{ $lease->tenant->email }}) — Portal: <a href="{{ url('/tenant/'.$lease->tenant->access_token) }}" class="text-blue-600 text-xs">{{ url('/tenant/'.$lease->tenant->access_token) }}</a></p>
-            <p><strong>Period:</strong> {{ $lease->start_date->format('m/d/Y') }} → {{ $lease->end_date->format('m/d/Y') }} | <strong>Rent:</strong> ${{ number_format($lease->monthly_rent,2) }} | <strong>Deposit:</strong> ${{ number_format($lease->security_deposit,2) }}</p>
-            <p><strong>Late Fee:</strong> @if($lease->late_fee_type==='none') None @elseif($lease->late_fee_type==='fixed') ${{ $lease->late_fee_amount }} after {{ $lease->grace_period_days }}d @else {{ $lease->late_fee_amount }}% after {{ $lease->grace_period_days }}d @endif | <strong>Status:</strong> {{ $lease->status }}</p>
-            <div class="flex gap-2 mt-4"><a href="{{ route('leases.edit', $lease) }}" class="bg-blue-600 text-white px-4 py-2 rounded">Edit</a><a href="{{ route('leases.index') }}" class="border px-4 py-2 rounded">Back</a></div>
+    <x-slot name="header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h2 class="heading-font fw-bold text-xl text-dark mb-0">
+                    <i class="fa-solid fa-file-contract text-indigo-600 me-2"></i> <span x-text="t('leases_show_title')">Expediente del Contrato</span> #{{ $lease->id }}
+                </h2>
+                <p class="text-muted small mb-0">{{ $lease->property->name ?? 'Inmueble' }} · {{ $lease->tenant->full_name ?? 'Inquilino' }}</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ route('leases.edit', $lease) }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #4f46e5; border-color: #4f46e5;">
+                    <i class="fa-solid fa-pen-to-square me-1"></i> <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
+                </a>
+                <a href="{{ route('leases.index') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                    <i class="fa-solid fa-arrow-left me-1"></i> <span x-text="currentLang === 'es' ? 'Volver' : 'Back'">Volver</span>
+                </a>
+            </div>
         </div>
-        <div class="grid md:grid-cols-3 gap-6">
-            <div class="bg-white shadow sm:rounded-lg p-6"><h3 class="font-semibold mb-3">Payments</h3>@forelse($lease->payments as $p)<div class="border p-2 rounded mb-2 text-sm"><p>${{ number_format($p->amount,2) }} — {{ $p->status }} — Due {{ $p->due_date->format('m/d/Y') }}</p></div>@empty<p class="text-gray-500 text-sm">No payments.</p>@endforelse<a href="{{ route('payments.create') }}" class="text-blue-600 text-sm">+ Payment</a></div>
-            <div class="bg-white shadow sm:rounded-lg p-6"><h3 class="font-semibold mb-3">Documents</h3>@forelse($lease->documents as $d)<div class="border p-2 rounded mb-2 text-sm"><p>{{ ucfirst($d->type) }} — {{ $d->created_at->format('m/d/Y') }}</p></div>@empty<p class="text-gray-500 text-sm">No docs.</p>@endforelse<a href="{{ route('documents.create') }}" class="text-blue-600 text-sm">Generate</a></div>
-            <div class="bg-white shadow sm:rounded-lg p-6"><h3 class="font-semibold mb-3">Maintenance</h3>@forelse($lease->maintenanceRequests as $r)<div class="border p-2 rounded mb-2 text-sm"><p>{{ $r->title }} — {{ $r->status }}</p></div>@empty<p class="text-gray-500 text-sm">No requests.</p>@endforelse</div>
+    </x-slot>
+
+    <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        @if(session('success'))
+            <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-2xs mb-4" role="alert">
+                <i class="fa-solid fa-circle-check me-2"></i> {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
+        <!-- Executive Lease Overview Card -->
+        <div class="bg-white rounded-4 border shadow-sm p-4 p-md-5 mb-5">
+            <div class="row align-items-center g-4">
+                <div class="col-md-auto">
+                    @if($lease->property && $lease->property->image_path)
+                        <img src="{{ $lease->property->image_url }}" alt="{{ $lease->property->name }}" class="rounded-4 border shadow-sm" style="width: 140px; height: 110px; object-fit: cover;">
+                    @else
+                        <div class="rounded-4 bg-light border d-flex align-items-center justify-content-center text-muted" style="width: 140px; height: 110px;">
+                            <i class="fa-solid fa-building text-indigo-400 fs-1"></i>
+                        </div>
+                    @endif
+                </div>
+
+                <div class="col-md">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                        <div>
+                            <h3 class="heading-font fw-bold text-dark mb-1">{{ $lease->property->name ?? 'Inmueble' }}</h3>
+                            <p class="text-muted small mb-0">
+                                <i class="fa-solid fa-location-dot text-indigo-500 me-1"></i>
+                                {{ $lease->property->address }}, {{ $lease->property->city }}
+                            </p>
+                        </div>
+                        <span class="badge rounded-pill px-3 py-1.5 small text-uppercase" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-weight: 700;">
+                            {{ ucfirst($lease->status) }}
+                        </span>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-3 text-muted small pt-2 border-top">
+                        <span>
+                            <strong class="text-dark">Arrendatario:</strong>
+                            <a href="{{ route('tenants.show', $lease->tenant) }}" class="text-indigo-600 fw-semibold text-decoration-none">
+                                {{ $lease->tenant->full_name }}
+                            </a>
+                        </span>
+                        <span>•</span>
+                        <span>
+                            <strong class="text-dark">Canon:</strong>
+                            <span class="text-dark fw-bold">${{ number_format($lease->monthly_rent, 2) }}</span> / mes
+                        </span>
+                        <span>•</span>
+                        <span>
+                            <strong class="text-dark">Depósito:</strong>
+                            ${{ number_format($lease->security_deposit, 2) }}
+                        </span>
+                        <span>•</span>
+                        <span>
+                            <strong class="text-dark">Vigencia:</strong>
+                            {{ $lease->start_date->format('d/m/Y') }} → {{ $lease->end_date->format('d/m/Y') }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3 Pillars: Payments, Documents, Maintenance -->
+        <div class="row g-4">
+            <!-- Payments Ledger -->
+            <div class="col-lg-5">
+                <div class="bg-white rounded-4 border shadow-2xs p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="heading-font fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-money-check-dollar text-emerald-600"></i>
+                            <span>Cuotas y Pagos</span>
+                        </h5>
+                        <a href="{{ route('payments.create') }}" class="btn btn-sm btn-outline-emerald rounded-pill px-2.5 py-0.5" style="font-size: 0.75rem;">
+                            + Registrar Pago
+                        </a>
+                    </div>
+
+                    <div class="d-flex flex-column gap-2">
+                        @forelse($lease->payments as $p)
+                            <div class="p-3 rounded-3 border bg-light bg-opacity-50">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-bold text-dark">${{ number_format($p->amount, 2) }}</span>
+                                    <span class="badge rounded-pill small" style="{{ $p->status === 'paid' ? 'background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-weight: 700;' : ($p->status === 'overdue' ? 'background: #fee2e2; border: 1px solid #fca5a5; color: #000000 !important; font-weight: 700;' : 'background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 700;') }}">
+                                        {{ ucfirst($p->status) }}
+                                    </span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center text-muted small" style="font-size: 0.75rem;">
+                                    <span>Vence: {{ $p->due_date->format('d/m/Y') }}</span>
+                                    <a href="{{ route('payments.show', $p) }}" class="text-indigo-600 fw-semibold text-decoration-none">
+                                        Ver recibo →
+                                    </a>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="text-center py-4 text-muted small">
+                                <i class="fa-solid fa-receipt fa-2x mb-2 text-slate-300"></i>
+                                <p class="mb-0">No hay pagos registrados para este contrato.</p>
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+
+            <!-- Documents -->
+            <div class="col-lg-4">
+                <div class="bg-white rounded-4 border shadow-2xs p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="heading-font fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-file-pdf text-rose-600"></i>
+                            <span>Documentos PDF</span>
+                        </h5>
+                        <a href="{{ route('documents.create') }}" class="btn btn-sm btn-outline-danger rounded-pill px-2.5 py-0.5" style="font-size: 0.75rem;">
+                            + Generar
+                        </a>
+                    </div>
+
+                    <div class="d-flex flex-column gap-2">
+                        @forelse($lease->documents as $d)
+                            <div class="p-3 rounded-3 border bg-light bg-opacity-50 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-bold text-dark small">{{ ucfirst($d->type) }}</div>
+                                    <div class="text-muted small" style="font-size: 0.72rem;">{{ $d->created_at->format('d/m/Y') }}</div>
+                                </div>
+                                <a href="{{ route('documents.download', $d) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 shadow-2xs" style="font-size: 0.75rem;">
+                                    <i class="fa-solid fa-download me-1 text-rose-600"></i> PDF
+                                </a>
+                            </div>
+                        @empty
+                            <div class="text-center py-4 text-muted small">
+                                <i class="fa-regular fa-folder-open fa-2x mb-2 text-slate-300"></i>
+                                <p class="mb-0">No se han emitido documentos para este contrato.</p>
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+
+            <!-- Maintenance -->
+            <div class="col-lg-3">
+                <div class="bg-white rounded-4 border shadow-2xs p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="heading-font fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-screwdriver-wrench text-amber-600"></i>
+                            <span>Mantenimiento</span>
+                        </h5>
+                    </div>
+
+                    <div class="d-flex flex-column gap-2">
+                        @forelse($lease->maintenanceRequests as $r)
+                            <div class="p-3 rounded-3 border bg-light bg-opacity-50">
+                                <div class="fw-bold text-dark small mb-1">{{ $r->title }}</div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge rounded-pill small" style="background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 700; font-size: 0.65rem;">
+                                        {{ ucfirst($r->status) }}
+                                    </span>
+                                    <a href="{{ route('maintenance.show', $r) }}" class="text-indigo-600 fw-semibold text-decoration-none small" style="font-size: 0.72rem;">
+                                        Ver →
+                                    </a>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="text-center py-4 text-muted small">
+                                <i class="fa-solid fa-clipboard-check fa-2x mb-2 text-emerald-300"></i>
+                                <p class="mb-0">Sin incidencias técnicas.</p>
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </x-app-layout>

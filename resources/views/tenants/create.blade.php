@@ -1,15 +1,71 @@
 <x-app-layout>
-    <x-slot name="header"><h2 class="font-semibold text-xl">New Tenant</h2></x-slot>
-    <div class="py-6 max-w-3xl mx-auto sm:px-6 lg:px-8">
-        <div class="bg-white shadow sm:rounded-lg p-6">
-            <form method="POST" action="{{ route('tenants.store') }}">@csrf
-                <div class="grid md:grid-cols-2 gap-4">
-                    <div><label class="block text-sm font-medium">First Name</label><input name="first_name" value="{{ old('first_name') }}" class="w-full border rounded p-2 mt-1" required>@error('first_name')<p class="text-red-600 text-sm">{{ $message }}</p>@enderror</div>
-                    <div><label class="block text-sm font-medium">Last Name</label><input name="last_name" value="{{ old('last_name') }}" class="w-full border rounded p-2 mt-1" required></div>
-                    <div><label class="block text-sm font-medium">Email</label><input type="email" name="email" value="{{ old('email') }}" class="w-full border rounded p-2 mt-1" required></div>
-                    <div><label class="block text-sm font-medium">Phone</label><input name="phone" value="{{ old('phone') }}" class="w-full border rounded p-2 mt-1"></div>
+    <x-slot name="header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="heading-font fw-bold text-xl text-dark mb-0">
+                    <i class="fa-solid fa-user-plus text-indigo-600 me-2"></i> <span x-text="currentLang === 'es' ? 'Nuevo Arrendatario' : 'New Tenant'">Nuevo Arrendatario</span>
+                </h2>
+                <p class="text-muted small mb-0" x-text="currentLang === 'es' ? 'Registra los datos del inquilino y genera automáticamente su portal con token criptográfico' : 'Register tenant profile and automatically generate cryptographic passwordless portal'">
+                    Registra los datos del inquilino y genera automáticamente su portal con token criptográfico
+                </p>
+            </div>
+            <a href="{{ route('tenants.index') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                <i class="fa-solid fa-arrow-left me-1"></i> <span x-text="currentLang === 'es' ? 'Volver' : 'Back'">Volver</span>
+            </a>
+        </div>
+    </x-slot>
+
+    <div class="py-6 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-4 border shadow-sm p-4 p-md-5">
+            <form method="POST" action="{{ route('tenants.store') }}">
+                @csrf
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-dark"><span x-text="currentLang === 'es' ? 'Nombre(s)' : 'First Name'">Nombre(s)</span> <span class="text-danger">*</span></label>
+                        <input name="first_name" value="{{ old('first_name') }}" class="form-control rounded-3 @error('first_name') is-invalid @enderror" :placeholder="currentLang === 'es' ? 'Ej: Carlos' : 'E.g., Charles'" required>
+                        @error('first_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-dark"><span x-text="currentLang === 'es' ? 'Apellido(s)' : 'Last Name'">Apellido(s)</span> <span class="text-danger">*</span></label>
+                        <input name="last_name" value="{{ old('last_name') }}" class="form-control rounded-3 @error('last_name') is-invalid @enderror" :placeholder="currentLang === 'es' ? 'Ej: Santana' : 'E.g., Santana'" required>
+                        @error('last_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-md-7">
+                        <label class="form-label fw-bold small text-dark"><span x-text="currentLang === 'es' ? 'Correo Electrónico' : 'Email Address'">Correo Electrónico</span> <span class="text-danger">*</span></label>
+                        <input type="email" name="email" value="{{ old('email') }}" class="form-control rounded-3 @error('email') is-invalid @enderror" placeholder="inquilino@ejemplo.com" required>
+                        @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-md-5">
+                        <label class="form-label fw-bold small text-dark"><span x-text="currentLang === 'es' ? 'Teléfono / WhatsApp' : 'Phone / WhatsApp'">Teléfono / WhatsApp</span></label>
+                        <input name="phone" value="{{ old('phone') }}" class="form-control rounded-3 @error('phone') is-invalid @enderror" placeholder="+1 (555) 000-0000">
+                        @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <!-- Informational Notice -->
+                    <div class="col-12">
+                        <div class="p-3 rounded-3 bg-indigo-50 border border-indigo-100 d-flex gap-3 align-items-start text-dark">
+                            <div class="w-8 h-8 rounded-circle bg-indigo-600 text-white d-flex align-items-center justify-content-center shrink-0 mt-0.5">
+                                <i class="fa-solid fa-shield-halved text-xs"></i>
+                            </div>
+                            <div class="small">
+                                <strong class="d-block mb-0.5" x-text="currentLang === 'es' ? 'Generación Automática de Token Seguro' : 'Automatic Cryptographic Token Generation'">Generación Automática de Token Seguro</strong>
+                                <span class="text-muted" x-text="currentLang === 'es' ? 'Al registrar al arrendatario se creará un token SHA-256 de 64 caracteres único para su portal sin contraseña.' : 'Upon creating the tenant, a unique 64-character SHA-256 token is minted for passwordless self-service access.'">
+                                    Al registrar al arrendatario se creará un token SHA-256 de 64 caracteres único para su portal sin contraseña.
+                                </span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="flex justify-end gap-2 mt-6"><a href="{{ route('tenants.index') }}" class="px-4 py-2 border rounded">Cancel</a><button class="bg-blue-600 text-white px-4 py-2 rounded">Create</button></div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <a href="{{ route('tenants.index') }}" class="btn btn-light border px-4 rounded-3" x-text="currentLang === 'es' ? 'Cancelar' : 'Cancel'">Cancelar</a>
+                    <button type="submit" class="btn btn-primary px-4 rounded-3" style="background: #4f46e5; border-color: #4f46e5;">
+                        <i class="fa-solid fa-check me-1"></i> <span x-text="currentLang === 'es' ? 'Registrar Inquilino' : 'Create Tenant'">Registrar Inquilino</span>
+                    </button>
+                </div>
             </form>
         </div>
     </div>

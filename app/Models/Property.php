@@ -25,8 +25,25 @@ class Property extends Model
         'bathrooms',
         'monthly_rent',
         'description',
+        'image_path',
         'status',
     ];
+
+    protected $appends = [
+        'image_url',
+    ];
+
+    /**
+     * Get the publicly accessible image URL.
+     */
+    public function getImageUrlAttribute(): ?string
+    {
+        if ($this->image_path) {
+            return asset('storage/'.$this->image_path);
+        }
+
+        return null;
+    }
 
     protected function casts(): array
     {

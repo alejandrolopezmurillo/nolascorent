@@ -17,10 +17,11 @@ class TenantController extends Controller
             ->latest()
             ->paginate(15);
 
-        // More accurate: get tenants linked to landlord via leases, plus orphan tenants created by landlord? For now show all tenants with leases for this landlord plus recent
         $tenants = Tenant::with(['leases.property'])->latest()->paginate(15);
+        $totalTenants = Tenant::count();
+        $activeTenantsCount = Tenant::whereHas('leases', fn ($q) => $q->where('status', 'active'))->count();
 
-        return view('tenants.index', compact('tenants'));
+        return view('tenants.index', compact('tenants', 'totalTenants', 'activeTenantsCount'));
     }
 
     public function create(): View

@@ -25,6 +25,7 @@ class PropertyFactory extends Factory
             'bathrooms' => fake()->numberBetween(1, 3),
             'monthly_rent' => fake()->randomFloat(2, 500, 5000),
             'description' => fake()->sentence(),
+            'image_path' => null,
             'status' => fake()->randomElement(['available', 'occupied', 'maintenance']),
         ];
     }

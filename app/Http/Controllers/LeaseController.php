@@ -18,7 +18,10 @@ class LeaseController extends Controller
             ->latest()
             ->paginate(15);
 
-        return view('leases.index', compact('leases'));
+        $totalLeasesCount = Lease::whereHas('property', fn ($q) => $q->where('user_id', $request->user()->id))->count();
+        $activeLeasesCount = Lease::whereHas('property', fn ($q) => $q->where('user_id', $request->user()->id))->where('status', 'active')->count();
+
+        return view('leases.index', compact('leases', 'totalLeasesCount', 'activeLeasesCount'));
     }
 
     public function create(Request $request): View

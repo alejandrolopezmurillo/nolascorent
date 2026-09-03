@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Property;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class PropertyController extends Controller
@@ -34,10 +35,17 @@ class PropertyController extends Controller
             'bathrooms' => ['nullable', 'integer', 'min:0'],
             'monthly_rent' => ['required', 'numeric', 'min:0'],
             'description' => ['nullable', 'string'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
             'status' => ['required', 'in:available,occupied,maintenance'],
         ]);
 
         $validated['user_id'] = $request->user()->id;
+
+        if ($request->hasFile('image')) {
+            $validated['image_path'] = $request->file('image')->store('properties', 'public');
+        }
+        unset($validated['image']);
+
         Property::create($validated);
 
         return redirect()->route('properties.index')->with('success', 'Property created.');
@@ -74,8 +82,24 @@ class PropertyController extends Controller
             'bathrooms' => ['nullable', 'integer', 'min:0'],
             'monthly_rent' => ['required', 'numeric', 'min:0'],
             'description' => ['nullable', 'string'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+            'remove_image' => ['nullable', 'boolean'],
             'status' => ['required', 'in:available,occupied,maintenance'],
         ]);
+
+        if ($request->boolean('remove_image')) {
+            if ($property->image_path && Storage::disk('public')->exists($property->image_path)) {
+                Storage::disk('public')->delete($property->image_path);
+            }
+            $validated['image_path'] = null;
+        } elseif ($request->hasFile('image')) {
+            if ($property->image_path && Storage::disk('public')->exists($property->image_path)) {
+                Storage::disk('public')->delete($property->image_path);
+            }
+            $validated['image_path'] = $request->file('image')->store('properties', 'public');
+        }
+
+        unset($validated['image'], $validated['remove_image']);
 
         $property->update($validated);
 
@@ -85,6 +109,10 @@ class PropertyController extends Controller
     public function destroy(Request $request, Property $property): RedirectResponse
     {
         $this->authorizeProperty($request, $property);
+
+        if ($property->image_path && Storage::disk('public')->exists($property->image_path)) {
+            Storage::disk('public')->delete($property->image_path);
+        }
 
         $property->delete();
 

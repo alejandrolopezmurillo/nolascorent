@@ -1,33 +1,126 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl">Properties</h2>
-            <a href="{{ route('properties.create') }}" class="bg-blue-600 text-white px-4 py-2 rounded">New Property</a>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h2 class="heading-font fw-bold text-xl text-dark mb-0">
+                    <i class="fa-solid fa-city text-indigo-600 me-2"></i> <span x-text="t('props_title')">Propiedades</span>
+                </h2>
+                <p class="text-muted small mb-0" x-text="t('props_subtitle')">Gestión de inmuebles, fotografías reales y asignaciones de contratos</p>
+            </div>
+            <a href="{{ route('properties.create') }}" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs" style="background: #4f46e5; border-color: #4f46e5;">
+                <i class="fa-solid fa-plus me-1"></i> <span x-text="t('props_btn_new')">+ Nueva Propiedad</span>
+            </a>
         </div>
     </x-slot>
-    <div class="py-6 max-w-7xl mx-auto sm:px-6 lg:px-8">
-        @if(session('success')) <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">{{ session('success') }}</div> @endif
-        <div class="bg-white shadow sm:rounded-lg p-6">
-            <table class="w-full text-sm">
-                <thead><tr class="border-b"><th class="text-left py-2">Name</th><th class="text-left">Address</th><th class="text-left">Type</th><th class="text-left">Rent</th><th class="text-left">Status</th><th></th></tr></thead>
-                <tbody>
-                @forelse($properties as $p)
-                    <tr class="border-b">
-                        <td class="py-2">{{ $p->name }}</td>
-                        <td>{{ $p->address }}, {{ $p->city }}</td>
-                        <td>{{ $p->property_type }}</td>
-                        <td>${{ number_format($p->monthly_rent,2) }}</td>
-                        <td>{{ $p->status }}</td>
-                        <td class="flex gap-2 py-2"><a href="{{ route('properties.show', $p) }}" class="text-blue-600">View</a><a href="{{ route('properties.edit', $p) }}" class="text-gray-600">Edit</a>
-                            <form method="POST" action="{{ route('properties.destroy', $p) }}" onsubmit="return confirm('Delete?')">@csrf @method('DELETE')<button class="text-red-600">Delete</button></form>
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="6" class="py-4 text-center text-gray-500">No properties.</td></tr>
-                @endforelse
-                </tbody>
-            </table>
-            <div class="mt-4">{{ $properties->links() }}</div>
+
+    <div class="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        @if(session('success'))
+            <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-2xs mb-4" role="alert">
+                <i class="fa-solid fa-circle-check me-2"></i> {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
+        <div class="bg-white rounded-4 border shadow-sm overflow-hidden">
+            <div class="table-mobile-hint">
+                <i class="fa-solid fa-arrows-left-right text-indigo-500"></i>
+                <span x-text="currentLang === 'es' ? 'Desliza horizontalmente para ver la tabla completa' : 'Swipe horizontally to view full table'">Desliza horizontalmente para ver la tabla completa</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr class="text-muted text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                            <th class="ps-4" style="width: 70px;" x-text="t('props_tbl_photo')">Foto</th>
+                            <th x-text="t('props_tbl_name')">Propiedad</th>
+                            <th x-text="t('props_tbl_location')">Ubicación</th>
+                            <th x-text="t('props_tbl_type')">Tipo</th>
+                            <th x-text="t('props_tbl_rent')">Renta</th>
+                            <th x-text="t('props_tbl_status')">Estado</th>
+                            <th class="text-end pe-4" x-text="t('props_tbl_actions')">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($properties as $p)
+                            <tr>
+                                <td class="ps-4">
+                                    @if($p->image_path)
+                                        <img src="{{ $p->image_url }}" alt="{{ $p->name }}" class="rounded-3 shadow-2xs border" style="width: 52px; height: 52px; object-fit: cover;">
+                                    @else
+                                        <div class="rounded-3 bg-light border d-flex align-items-center justify-content-center text-muted" style="width: 52px; height: 52px;">
+                                            <i class="fa-solid fa-building fs-5 text-indigo-400"></i>
+                                        </div>
+                                    @endif
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark heading-font">{{ $p->name }}</div>
+                                    <div class="small text-muted">ID #{{ $p->id }} • {{ $p->bedrooms ?? 0 }} <span x-text="t('kpi_occ_short') ? 'hab.' : 'hab.'">hab.</span> · {{ $p->bathrooms ?? 0 }} <span x-text="currentLang === 'es' ? 'baños' : 'baths'">baños</span></div>
+                                </td>
+                                <td>
+                                    <div class="small text-dark">{{ $p->address }}</div>
+                                    <div class="small text-muted">{{ $p->city }}, {{ $p->state }} {{ $p->zip }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-pill px-2.5 py-1 text-uppercase" style="font-size: 0.7rem;">
+                                        <span x-text="t('props_type_' + '{{ $p->property_type }}') || '{{ ucfirst($p->property_type) }}'">{{ ucfirst($p->property_type) }}</span>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark heading-font">${{ number_format($p->monthly_rent, 2) }}</div>
+                                    <div class="small text-muted" style="font-size: 0.72rem;" x-text="currentLang === 'es' ? 'mensual' : 'monthly'">mensual</div>
+                                </td>
+                                <td>
+                                    @if($p->status === 'available')
+                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-weight: 700;">
+                                            <i class="fa-solid fa-circle-check me-1 text-emerald-600"></i> <span x-text="t('props_status_avail')">Disponible</span>
+                                        </span>
+                                    @elseif($p->status === 'occupied')
+                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #000000 !important; font-weight: 700;">
+                                            <i class="fa-solid fa-user-check me-1 text-indigo-600"></i> <span x-text="t('props_status_occ')">Ocupada</span>
+                                        </span>
+                                    @else
+                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 700;">
+                                            <i class="fa-solid fa-wrench me-1 text-amber-600"></i> <span x-text="t('props_status_maint')">Mantenimiento</span>
+                                        </span>
+                                    @endif
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="d-inline-flex gap-1">
+                                        <a href="{{ route('properties.show', $p) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs" :title="currentLang === 'es' ? 'Ver detalle' : 'View details'">
+                                            <i class="fa-solid fa-eye text-xs"></i>
+                                        </a>
+                                        <a href="{{ route('properties.edit', $p) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-indigo-600 shadow-2xs" :title="currentLang === 'es' ? 'Editar' : 'Edit'">
+                                            <i class="fa-solid fa-pen text-xs"></i>
+                                        </a>
+                                        <form method="POST" action="{{ route('properties.destroy', $p) }}" onsubmit="return confirm('¿Confirmas eliminar esta propiedad? / Confirm deletion?')" class="d-inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-danger shadow-2xs" :title="currentLang === 'es' ? 'Eliminar' : 'Delete'">
+                                                <i class="fa-solid fa-trash text-xs"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="text-center py-5 text-muted">
+                                    <i class="fa-solid fa-city fa-2x mb-2 text-slate-300"></i>
+                                    <p class="mb-2 fw-semibold" x-text="t('props_empty_title')">No tienes propiedades registradas aún.</p>
+                                    <a href="{{ route('properties.create') }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #4f46e5; border-color: #4f46e5;" x-text="t('props_empty_btn')">
+                                        Registrar Primera Propiedad
+                                    </a>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if($properties->hasPages())
+                <div class="p-3 border-top">
+                    {{ $properties->links() }}
+                </div>
+            @endif
         </div>
     </div>
 </x-app-layout>
