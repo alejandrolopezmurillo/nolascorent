@@ -98,7 +98,7 @@
                     const el = document.getElementById('guest-moment');
                     if(el) el.textContent = window.moment().format('dddd, MMM Do — h:mm a');
                 }
-                if(window.$){
+                if(window.$ && window.$.fn && window.$.fn.select2){
                     // Select2
                     window.$('.select2-guest').select2({ width:'100%' });
                     // jQuery UI

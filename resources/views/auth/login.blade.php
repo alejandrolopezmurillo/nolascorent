@@ -49,7 +49,7 @@
                 const el = document.getElementById('login-moment');
                 if(el) el.textContent = window.moment().format('h:mm a');
             }
-            if(window.$){
+            if(window.$ && window.$.fn && window.$.fn.select2){
                 window.$('.select2-login').select2({ width: '100%' });
                 window.$('#login-form').on('submit', function(e){
                     // SweetAlert2 loading

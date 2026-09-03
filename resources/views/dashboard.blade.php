@@ -171,7 +171,7 @@
                     e.textContent = window.moment(e.dataset.date).format('MMM Do, YYYY');
                 });
             }
-            if(window.$){
+            if(window.$ && window.$.fn && window.$.fn.select2){
                 window.$('.select2-dash').select2({ width:'100%' });
                 window.$('#dash-date').datepicker({ dateFormat:'mm/dd/yy' });
                 window.$('#dash-apply').on('click', function(){

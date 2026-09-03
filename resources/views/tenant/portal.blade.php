@@ -133,7 +133,7 @@
                 document.querySelectorAll('.moment-format').forEach(e=> e.textContent = window.moment(e.dataset.date).format('MMM Do YYYY'));
                 document.querySelectorAll('.moment-from').forEach(e=> e.textContent = '('+window.moment(e.dataset.date).fromNow()+')');
             }
-            if(window.$){
+            if(window.$ && window.$.fn && window.$.fn.select2){
                 window.$('.select2-portal').select2({ width:'100%' });
                 window.$('#portal-date').datepicker({ dateFormat:'mm/dd/yy' });
                 window.$('.slick-portal-payments').slick({ dots:true, slidesToShow:1, autoplay:false });

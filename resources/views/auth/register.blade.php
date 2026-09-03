@@ -51,7 +51,7 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function(){
-            if(window.$){
+            if(window.$ && window.$.fn && window.$.fn.select2){
                 window.$('.select2-register').select2({ width:'100%' });
                 window.$('#movein-date').datepicker({
                     dateFormat: 'mm/dd/yy',

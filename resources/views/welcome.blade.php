@@ -328,7 +328,7 @@
                 document.getElementById('stats-moment').textContent = window.moment().format('LLL');
                 document.getElementById('portal-next-due').textContent = window.moment().add(1, 'month').format('MMMM Do, YYYY');
             }
-            if (window.$) {
+            if (window.$ && window.$.fn && window.$.fn.select2) {
                 window.$('.select2-filter').select2({ width: '100%' });
                 window.$('.select2-modal').select2({ dropdownParent: window.$('#contactModal'), width: '100%' });
                 window.$('#filter-date, #contact-date').datepicker({ dateFormat: 'mm/dd/yy', minDate: 0 });

@@ -8,7 +8,7 @@ import moment from 'moment';
 import Swiper from 'swiper';
 import Masonry from 'masonry-layout';
 import 'slick-carousel';
-import 'select2';
+import 'select2/dist/js/select2.full.js';
 import Odometer from 'odometer';
 import Swal from 'sweetalert2';
 import * as bootstrap from 'bootstrap';
