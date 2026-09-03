@@ -9,8 +9,11 @@ import Masonry from 'masonry-layout';
 import 'slick-carousel';
 import 'select2';
 import Odometer from 'odometer';
+import * as bootstrap from 'bootstrap';
 
 // CSS imports for libraries
+import 'bootstrap/dist/css/bootstrap.min.css';
+import 'animate.css/animate.min.css';
 import 'swiper/css';
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
@@ -24,6 +27,7 @@ window.moment = moment;
 window.Swiper = Swiper;
 window.Masonry = Masonry;
 window.Odometer = Odometer;
+window.bootstrap = bootstrap;
 
 window.Alpine = Alpine;
 
