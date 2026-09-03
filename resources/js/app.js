@@ -9,9 +9,11 @@ import Masonry from 'masonry-layout';
 import 'slick-carousel';
 import 'select2';
 import Odometer from 'odometer';
+import Swal from 'sweetalert2';
 import * as bootstrap from 'bootstrap';
 
 // CSS imports for libraries
+import 'sweetalert2/dist/sweetalert2.min.css';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'animate.css/animate.min.css';
@@ -28,6 +30,8 @@ window.moment = moment;
 window.Swiper = Swiper;
 window.Masonry = Masonry;
 window.Odometer = Odometer;
+window.Swal = Swal;
+window.Sweetalert2 = Swal;
 window.bootstrap = bootstrap;
 
 window.Alpine = Alpine;
