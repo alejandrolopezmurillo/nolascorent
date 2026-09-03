@@ -1,25 +1,35 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600 dark:text-gray-400">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
+    <div class="text-center mb-3">
+        <h5 class="fw-bold"><i class="fa-solid fa-key me-2 text-warning"></i>Forgot password</h5>
+        <p class="small text-muted">No problem — jQuery + Bootstrap + SweetAlert2</p>
     </div>
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <div class="mb-3 small text-muted">
+        Just let us know your email and we will email you a reset link.
+    </div>
 
-    <form method="POST" action="{{ route('password.email') }}">
+    <x-auth-session-status class="mb-3" :status="session('status')" />
+
+    <form method="POST" action="{{ route('password.email') }}" id="forgot-form">
         @csrf
-
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div class="mb-3">
+            <label for="email" class="form-label fw-semibold"><i class="fa-solid fa-envelope me-1"></i> Email</label>
+            <input id="email" class="form-control @error('email') is-invalid @enderror" type="email" name="email" value="{{ old('email') }}" required autofocus placeholder="you@example.com">
+            @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
+        <div class="d-flex justify-content-end">
+            <button class="btn btn-warning fw-semibold"><i class="fa-solid fa-paper-plane me-1"></i> Email Reset Link</button>
         </div>
     </form>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function(){
+            if(window.$){
+                $('#forgot-form').on('submit', function(){
+                    if(window.Swal) Swal.fire({ icon:'info', title:'Enviando...', text:'Revisa tu email', timer:2000, showConfirmButton:false });
+                });
+            }
+        });
+    </script>
 </x-guest-layout>

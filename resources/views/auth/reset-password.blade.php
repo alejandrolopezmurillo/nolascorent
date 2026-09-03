@@ -1,39 +1,38 @@
 <x-guest-layout>
+    <div class="text-center mb-3">
+        <h5 class="fw-bold"><i class="fa-solid fa-unlock me-2 text-primary"></i>Reset Password</h5>
+        <p class="small text-muted">Bootstrap · Animate · Moment</p>
+    </div>
+
     <form method="POST" action="{{ route('password.store') }}">
         @csrf
-
-        <!-- Password Reset Token -->
         <input type="hidden" name="token" value="{{ $request->route('token') }}">
-
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $request->email)" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div class="mb-3">
+            <label for="email" class="form-label fw-semibold">Email</label>
+            <input id="email" class="form-control @error('email') is-invalid @enderror" type="email" name="email" value="{{ old('email', $request->email) }}" required autofocus autocomplete="username">
+            @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div class="mb-3">
+            <label for="password" class="form-label fw-semibold">Password</label>
+            <input id="password" class="form-control @error('password') is-invalid @enderror" type="password" name="password" required autocomplete="new-password">
+            @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
-
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                                type="password"
-                                name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+        <div class="mb-3">
+            <label for="password_confirmation" class="form-label fw-semibold">Confirm Password</label>
+            <input id="password_confirmation" class="form-control" type="password" name="password_confirmation" required autocomplete="new-password">
+            @error('password_confirmation') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Reset Password') }}
-            </x-primary-button>
+        <div class="d-flex justify-content-end">
+            <button class="btn btn-primary"><i class="fa-solid fa-check me-1"></i> Reset Password</button>
         </div>
     </form>
+    <p class="small text-muted text-center mt-3"><i class="fa-regular fa-clock me-1"></i><span id="reset-moment"></span></p>
+    <script>
+        document.addEventListener('DOMContentLoaded', function(){
+            if(window.moment){
+                const el = document.getElementById('reset-moment');
+                if(el) el.textContent = moment().format('LLL');
+            }
+        });
+    </script>
 </x-guest-layout>
