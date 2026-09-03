@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Lease;
+use App\Models\Property;
+use App\Models\Tenant;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class LeaseController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $leases = Lease::with(['property', 'tenant'])
+            ->whereHas('property', fn ($q) => $q->where('user_id', $request->user()->id))
+            ->latest()
+            ->paginate(15);
+
+        return view('leases.index', compact('leases'));
+    }
+
+    public function create(Request $request): View
+    {
+        $properties = Property::where('user_id', $request->user()->id)->get();
+        $tenants = Tenant::all();
+
+        return view('leases.create', compact('properties', 'tenants'));
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'property_id' => ['required', 'exists:properties,id'],
+            'tenant_id' => ['required', 'exists:tenants,id'],
+            'start_date' => ['required', 'date'],
+            'end_date' => ['required', 'date', 'after:start_date'],
+            'monthly_rent' => ['required', 'numeric', 'min:0'],
+            'security_deposit' => ['nullable', 'numeric', 'min:0'],
+            'status' => ['required', 'in:draft,active,expired,terminated'],
+            'late_fee_type' => ['required', 'in:none,fixed,percentage'],
+            'late_fee_amount' => ['nullable', 'numeric', 'min:0'],
+            'grace_period_days' => ['required', 'integer', 'min:0'],
+            'next_due_date' => ['nullable', 'date'],
+        ]);
+
+        $property = Property::findOrFail($validated['property_id']);
+        if ($property->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        if ($validated['late_fee_type'] === 'none') {
+            $validated['late_fee_amount'] = null;
+        }
+
+        Lease::create($validated);
+
+        return redirect()->route('leases.index')->with('success', 'Lease created.');
+    }
+
+    public function show(Request $request, Lease $lease): View
+    {
+        $this->authorizeLease($request, $lease);
+        $lease->load(['property', 'tenant', 'payments', 'documents', 'maintenanceRequests']);
+
+        return view('leases.show', compact('lease'));
+    }
+
+    public function edit(Request $request, Lease $lease): View
+    {
+        $this->authorizeLease($request, $lease);
+        $properties = Property::where('user_id', $request->user()->id)->get();
+        $tenants = Tenant::all();
+
+        return view('leases.edit', compact('lease', 'properties', 'tenants'));
+    }
+
+    public function update(Request $request, Lease $lease): RedirectResponse
+    {
+        $this->authorizeLease($request, $lease);
+
+        $validated = $request->validate([
+            'property_id' => ['required', 'exists:properties,id'],
+            'tenant_id' => ['required', 'exists:tenants,id'],
+            'start_date' => ['required', 'date'],
+            'end_date' => ['required', 'date', 'after:start_date'],
+            'monthly_rent' => ['required', 'numeric', 'min:0'],
+            'security_deposit' => ['nullable', 'numeric', 'min:0'],
+            'status' => ['required', 'in:draft,active,expired,terminated'],
+            'late_fee_type' => ['required', 'in:none,fixed,percentage'],
+            'late_fee_amount' => ['nullable', 'numeric', 'min:0'],
+            'grace_period_days' => ['required', 'integer', 'min:0'],
+            'next_due_date' => ['nullable', 'date'],
+        ]);
+
+        if ($validated['late_fee_type'] === 'none') {
+            $validated['late_fee_amount'] = null;
+        }
+
+        $lease->update($validated);
+
+        return redirect()->route('leases.index')->with('success', 'Lease updated.');
+    }
+
+    public function destroy(Request $request, Lease $lease): RedirectResponse
+    {
+        $this->authorizeLease($request, $lease);
+        $lease->delete();
+
+        return redirect()->route('leases.index')->with('success', 'Lease deleted.');
+    }
+
+    private function authorizeLease(Request $request, Lease $lease): void
+    {
+        if ($lease->property->user_id !== $request->user()->id) {
+            abort(403);
+        }
+    }
+}

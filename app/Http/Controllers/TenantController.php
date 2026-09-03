@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Tenant;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class TenantController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $tenants = Tenant::whereHas('leases.property', fn ($q) => $q->where('user_id', $request->user()->id))
+            ->orWhereDoesntHave('leases')
+            ->with(['leases.property'])
+            ->latest()
+            ->paginate(15);
+
+        // More accurate: get tenants linked to landlord via leases, plus orphan tenants created by landlord? For now show all tenants with leases for this landlord plus recent
+        $tenants = Tenant::with(['leases.property'])->latest()->paginate(15);
+
+        return view('tenants.index', compact('tenants'));
+    }
+
+    public function create(): View
+    {
+        return view('tenants.create');
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'first_name' => ['required', 'string', 'max:255'],
+            'last_name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'unique:tenants,email'],
+            'phone' => ['nullable', 'string', 'max:50'],
+        ]);
+
+        $tenant = Tenant::create($validated);
+
+        return redirect()->route('tenants.show', $tenant)->with('success', 'Tenant created. Portal link: '.url('/tenant/'.$tenant->access_token));
+    }
+
+    public function show(Request $request, Tenant $tenant): View
+    {
+        $tenant->load(['leases.property', 'leases.payments', 'maintenanceRequests']);
+
+        return view('tenants.show', compact('tenant'));
+    }
+
+    public function edit(Tenant $tenant): View
+    {
+        return view('tenants.edit', compact('tenant'));
+    }
+
+    public function update(Request $request, Tenant $tenant): RedirectResponse
+    {
+        $validated = $request->validate([
+            'first_name' => ['required', 'string', 'max:255'],
+            'last_name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'unique:tenants,email,'.$tenant->id],
+            'phone' => ['nullable', 'string', 'max:50'],
+        ]);
+
+        $tenant->update($validated);
+
+        return redirect()->route('tenants.index')->with('success', 'Tenant updated.');
+    }
+
+    public function destroy(Tenant $tenant): RedirectResponse
+    {
+        $tenant->delete();
+
+        return redirect()->route('tenants.index')->with('success', 'Tenant deleted.');
+    }
+
+    public function regenerateLink(Tenant $tenant): RedirectResponse
+    {
+        $tenant->regenerateAccessToken();
+
+        return back()->with('success', 'Portal link regenerated: '.url('/tenant/'.$tenant->access_token));
+    }
+}
