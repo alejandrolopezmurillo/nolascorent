@@ -279,21 +279,27 @@
 
                 <!-- Desktop Navigation Links -->
                 <div class="d-none d-lg-flex align-items-center gap-4">
-                    <a href="#portfolio" class="text-decoration-none fw-semibold small" style="color: #475569;" x-text="t('nav_properties')">Propiedades</a>
                     <a href="#portal" class="text-decoration-none fw-semibold small" style="color: #475569;" x-text="t('nav_portal')">Portal Inquilino</a>
-                    <a href="#platform" class="text-decoration-none fw-semibold small" style="color: #475569;" x-text="t('nav_platform')">Plataforma</a>
+                    <a href="#portfolio" class="text-decoration-none fw-semibold small" style="color: #475569;" x-text="t('nav_properties')">Inmuebles</a>
+                    <a href="#platform" class="text-decoration-none fw-semibold small" style="color: #475569;" x-text="t('nav_benefits')">Beneficios</a>
                     <a href="#" data-bs-toggle="modal" data-bs-target="#contactModal" class="text-decoration-none fw-semibold small" style="color: #475569;" x-text="t('nav_contact')">Contacto</a>
                 </div>
 
                 <!-- Right Action Controls -->
                 <div class="d-flex align-items-center gap-3">
+                    <!-- Quick Tenant Token Access in Navbar -->
+                    <button type="button" class="btn btn-sm btn-outline-dark fw-bold rounded-pill px-3 py-1.5 d-none d-md-inline-flex align-items-center gap-1.5" data-bs-toggle="modal" data-bs-target="#tenantAccessModal">
+                        <i class="fa-solid fa-key text-indigo-600"></i>
+                        <span x-text="t('nav_tenant_token_btn_short')">Mi Portal</span>
+                    </button>
+
                     <!-- Bilingual Language Switcher -->
                     <div class="lang-toggle-btn" @click="toggleLanguage()" role="button" :title="lang === 'es' ? 'Switch to English' : 'Cambiar a Español'">
                         <span class="lang-option" :class="{ 'active': lang === 'es' }">ES</span>
                         <span class="lang-option" :class="{ 'active': lang === 'en' }">EN</span>
                     </div>
 
-                    <!-- Auth Controls -->
+                    <!-- Auth Controls (Discreet for Property Owners / Staff) -->
                     @if (Route::has('login'))
                         @auth
                             <a href="{{ url('/dashboard') }}" class="btn-corp-primary text-sm py-2 px-3">
@@ -301,14 +307,9 @@
                                 <span x-text="t('btn_dashboard')">Dashboard</span>
                             </a>
                         @else
-                            <a href="{{ route('login') }}" class="btn-corp-secondary text-sm py-2 px-3 d-none d-sm-inline-flex">
-                                <span x-text="t('btn_login')">Iniciar Sesión</span>
+                            <a href="{{ route('login') }}" class="btn btn-link text-decoration-none text-muted text-xs p-1" title="Acceso para propietarios y administradores">
+                                <i class="fa-solid fa-user-tie me-1"></i><span x-text="t('btn_landlord_login')">Propietarios</span>
                             </a>
-                            @if (Route::has('register'))
-                                <a href="{{ route('register') }}" class="btn-corp-primary text-sm py-2 px-3">
-                                    <span x-text="t('btn_register')">Comenzar</span>
-                                </a>
-                            @endif
                         @endauth
                     @endif
                 </div>
@@ -316,44 +317,140 @@
         </div>
     </nav>
 
-    <!-- Hero Section: Enterprise PropTech -->
-    <header class="hero-mesh py-5 border-bottom">
+    <!-- Hero Section: Focused on the Tenant Experience -->
+    <header id="hero" class="hero-mesh py-5 border-bottom">
         <div class="container py-5 my-2">
             <div class="row justify-content-center text-center">
                 <div class="col-lg-10 col-xl-9">
-                    <!-- Main Catchphrase -->
-                    <h1 class="heading-font fw-bolder mb-3 text-white" style="font-size: clamp(1.75rem, 3.2vw, 2.6rem); line-height: 1.15; letter-spacing: -0.025em; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);">
-                        <span x-text="t('hero_title_1')">Gestión Inmobiliaria Inteligente para</span><br>
+                    <!-- Secure Connection Badge -->
+                    <div class="py-1.5 px-3.5 rounded-pill border d-inline-flex align-items-center justify-content-center gap-2 shadow-sm mx-auto mb-3" style="background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-color: rgba(255, 255, 255, 0.2) !important;">
+                        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+                        <span class="small fw-semibold text-white tracking-wide" style="font-size: 0.8rem;" x-text="t('live_db_connected')">Portal del Inquilino · Conexión Segura</span>
+                    </div>
+
+                    <!-- Main Catchphrase for Tenants -->
+                    <h1 class="heading-font fw-bolder mb-3 text-white" style="font-size: clamp(1.85rem, 3.4vw, 2.75rem); line-height: 1.15; letter-spacing: -0.025em; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);">
+                        <span x-text="t('hero_title_1')">Tu Hogar en Línea, Pagos y Soporte</span><br>
                         <span class="text-white" style="color: #ffffff !important; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);" x-text="t('hero_title_2')">
-                            Portafolios Modernos.
+                            Sin Contraseñas ni Complicaciones.
                         </span>
                     </h1>
 
                     <p class="mb-4 mx-auto" style="font-size: 1.15rem; line-height: 1.6; max-width: 720px; color: #f1f5f9; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);" x-text="t('hero_subtitle')">
-                        Administra contratos vigentes, recargos por mora automáticos y cobros verificados. Conexión directa mediante enlace seguro para cada inquilino.
+                        Consulta tu estado de cuenta, descarga tus contratos oficiales, revisa tus recibos y solicita mantenimiento directamente con tu enlace seguro y confidencial.
                     </p>
 
-                    <!-- CTAs -->
-                    <div class="d-flex justify-content-center flex-wrap gap-3 mb-4">
-                        <a href="#portfolio" class="btn-corp-primary py-3 px-4 fs-6 shadow-lg">
-                            <i class="fa-solid fa-arrow-down"></i>
-                            <span x-text="t('hero_cta_explore')">Explorar Propiedades</span>
-                        </a>
-                        <a href="#portal" class="btn py-3 px-4 fs-6 fw-bold rounded-3 text-white border transition shadow-sm" style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); border-color: rgba(255, 255, 255, 0.35) !important;">
-                            <i class="fa-solid fa-link text-indigo-300 me-1"></i>
-                            <span x-text="t('hero_cta_portal')">Ver Portal Inquilino</span>
-                        </a>
+                    <!-- Instant Tenant Token Input Box in Hero -->
+                    <div class="card border-0 shadow-2xl mx-auto mb-4 p-3 p-md-4 text-start" style="max-width: 580px; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.25) !important;">
+                        <div class="d-flex align-items-center gap-2 mb-2 text-white">
+                            <i class="fa-solid fa-key text-indigo-400"></i>
+                            <span class="fw-bold small text-uppercase tracking-wider" x-text="t('hero_token_label')">Acceso Directo para Inquilinos</span>
+                        </div>
+                        <form @submit.prevent="accessTenantPortal()" class="d-flex flex-column flex-sm-row gap-2">
+                            <input type="text"
+                                   x-model="tenantTokenInput"
+                                   class="form-control font-monospace py-2.5 px-3 border-0 bg-white"
+                                   style="border-radius: 12px; font-size: 0.9rem;"
+                                   required
+                                   :placeholder="t('modal_token_placeholder')">
+                            <button type="submit" class="btn-corp-primary py-2.5 px-4 text-nowrap" style="border-radius: 12px;">
+                                <i class="fa-solid fa-arrow-right-to-bracket me-1"></i>
+                                <span x-text="t('modal_token_submit')">Ingresar</span>
+                            </button>
+                        </form>
+                        @if($featuredLease && $featuredLease->tenant && $featuredLease->tenant->access_token)
+                            <div class="mt-2.5 pt-2 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+                                <span class="text-slate-300 small" style="font-size: 0.76rem;">¿Probar acceso de inquilino de prueba?</span>
+                                <button type="button" @click="tenantTokenInput = '{{ $featuredLease->tenant->access_token }}'" class="btn btn-sm btn-outline-light py-0.5 px-2 rounded-pill" style="font-size: 0.72rem;">
+                                    Usar Token Demo
+                                </button>
+                            </div>
+                        @endif
                     </div>
 
-                    <!-- Secure Connection Badge -->
-                    <div class="py-2 px-3.5 rounded-pill border d-inline-flex align-items-center justify-content-center gap-2 shadow-sm mx-auto" style="background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-color: rgba(255, 255, 255, 0.2) !important;">
-                        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
-                        <span class="small fw-semibold text-white tracking-wide" style="font-size: 0.8rem;" x-text="t('live_db_connected')">Conexión Segura</span>
+                    <!-- Secondary CTAs -->
+                    <div class="d-flex justify-content-center flex-wrap gap-3">
+                        <a href="#portal" class="btn py-2.5 px-4 fs-6 fw-bold rounded-3 text-white border transition shadow-sm" style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); border-color: rgba(255, 255, 255, 0.35) !important;">
+                            <i class="fa-solid fa-circle-question text-indigo-300 me-1"></i>
+                            <span x-text="t('hero_cta_benefits')">Beneficios para Inquilinos</span>
+                        </a>
+                        <a href="#portfolio" class="btn py-2.5 px-4 fs-6 fw-bold rounded-3 text-white border transition shadow-sm" style="background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border-color: rgba(255, 255, 255, 0.25) !important;">
+                            <i class="fa-solid fa-building text-indigo-300 me-1"></i>
+                            <span x-text="t('hero_cta_explore')">Explorar Propiedades Disponibles</span>
+                        </a>
                     </div>
                 </div>
             </div>
         </div>
     </header>
+
+    <!-- Tenant Portal Showcase: Core Experience First -->
+    <section id="portal" class="py-5 bg-white border-bottom">
+        <div class="container py-4">
+            <div class="text-center max-w-3xl mx-auto mb-5">
+                <span class="corp-badge corp-badge-success mb-3" x-text="t('portal_badge')">EXPERIENCIA PARA INQUILINOS</span>
+                <h2 class="heading-font fw-bold fs-1 text-dark mb-3" style="letter-spacing: -0.03em;" x-text="t('portal_title_1')">
+                    Portal de Autoservicio del Inquilino
+                </h2>
+                <p class="text-muted fs-6 mb-0" x-text="t('portal_desc')">
+                    Todo lo que necesitas para tu arrendamiento en un solo lugar: consulta tu contrato oficial, revisa tus fechas de pago sin sorpresas de mora y solicita soporte de mantenimiento en segundos sin necesidad de recordar contraseñas.
+                </p>
+            </div>
+
+            <!-- Feature Pillar Cards Grid -->
+            <div class="row g-4 mb-5">
+                <div class="col-md-4">
+                    <div class="p-4 rounded-4 bg-light border h-100 d-flex flex-column transition hover-lift">
+                        <div class="p-3 rounded-3 bg-white text-indigo-600 shadow-xs mb-3 d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                            <i class="fa-solid fa-file-invoice-dollar fs-5"></i>
+                        </div>
+                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('portal_feat_1_title')">Historial de Pagos y Recibos</h4>
+                        <p class="small text-muted mb-0" x-text="t('portal_feat_1_desc')">
+                            Descarga comprobantes de pago emitidos al instante con registro formal y desglose de montos.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="p-4 rounded-4 bg-light border h-100 d-flex flex-column transition hover-lift">
+                        <div class="p-3 rounded-3 bg-white text-emerald-600 shadow-xs mb-3 d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                            <i class="fa-solid fa-calendar-check fs-5"></i>
+                        </div>
+                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('portal_feat_2_title')">Transparencia en Fechas y Fechas Límite</h4>
+                        <p class="small text-muted mb-0" x-text="t('portal_feat_2_desc')">
+                            Conoce tus días de gracia exactos y la política de tu contrato sin cobros ocultos ni sorpresas.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="p-4 rounded-4 bg-light border h-100 d-flex flex-column transition hover-lift">
+                        <div class="p-3 rounded-3 bg-white text-purple-600 shadow-xs mb-3 d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                            <i class="fa-solid fa-wrench fs-5"></i>
+                        </div>
+                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('portal_feat_3_title')">Mantenimiento y Reparaciones 24/7</h4>
+                        <p class="small text-muted mb-0" x-text="t('portal_feat_3_desc')">
+                            Reporta cualquier daño o problema en tu vivienda con seguimiento del estado de reparación en tiempo real.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Direct Quick Action Banner -->
+            <div class="p-4 rounded-4 border shadow-sm text-center" style="background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);">
+                <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-3 max-w-4xl mx-auto">
+                    <div class="text-md-start">
+                        <h5 class="fw-bold text-dark mb-1" x-text="t('tenant_action_title')">¿Ya eres inquilino en alguna de nuestras propiedades?</h5>
+                        <p class="small text-muted mb-0" x-text="t('tenant_action_subtitle')">Ingresa con tu token asignado para ver tu vivienda, contrato y balance actual.</p>
+                    </div>
+                    <button type="button" class="btn-corp-primary py-2.5 px-4 text-nowrap shadow-sm" data-bs-toggle="modal" data-bs-target="#tenantAccessModal">
+                        <i class="fa-solid fa-key me-2"></i>
+                        <span x-text="t('nav_tenant_token_btn')">Ingresar al Portal con Token</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <!-- Property Portfolio Section (Real Database Records & Live Filters) -->
     <section id="portfolio" class="py-5" style="background-color: #f8fafc;">
@@ -361,12 +458,12 @@
             <!-- Section Header -->
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-end mb-4 gap-3">
                 <div>
-                    <span class="corp-badge corp-badge-primary mb-2" x-text="t('portfolio_badge')">CATÁLOGO REAL</span>
+                    <span class="corp-badge corp-badge-primary mb-2" x-text="t('portfolio_badge')">CATÁLOGO REAL DISPONIBLE</span>
                     <h2 class="heading-font fw-bold fs-2 text-dark mb-1" x-text="t('portfolio_title')">
-                        Portafolio Inmobiliario
+                        Encuentra tu Próximo Hogar
                     </h2>
                     <p class="text-muted mb-0" x-text="t('portfolio_desc')">
-                        Inmuebles sincronizados directamente con los registros del sistema.
+                        Explora apartamentos, casas y oficinas disponibles para arrendar con contratos transparentes.
                     </p>
                 </div>
                 <div class="badge bg-white text-dark border p-2 px-3 rounded-pill fw-semibold shadow-xs">
@@ -529,78 +626,16 @@
         </div>
     </section>
 
-    <!-- Tenant Portal Showcase (Passwordless Single Link from Database) -->
-    <section id="portal" class="py-5 bg-white border-top border-bottom">
-        <div class="container py-4">
-            <div class="text-center max-w-3xl mx-auto mb-5">
-                <span class="corp-badge corp-badge-success mb-3" x-text="t('portal_badge')">ACCESO SEGURO SIN PASSWORD</span>
-                <h2 class="heading-font fw-bold fs-1 text-dark mb-3" style="letter-spacing: -0.03em;" x-text="t('portal_title_1')">
-                    Portal de Inquilinos
-                </h2>
-                <p class="text-muted fs-6 mb-0" x-text="t('portal_desc')">
-                    Elimina fricciones de contraseñas olvidadas. Cada inquilino registrado en la base de datos recibe un enlace criptográfico único para consultar estados de cuenta, liquidar rentas y radicar solicitudes de soporte técnico.
-                </p>
-            </div>
-
-            <!-- Feature Pillar Cards Grid -->
-            <div class="row g-4 mb-5">
-                <div class="col-md-4">
-                    <div class="p-4 rounded-4 bg-light border h-100 d-flex flex-column transition hover-lift">
-                        <div class="p-3 rounded-3 bg-white text-indigo-600 shadow-xs mb-3 d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
-                            <i class="fa-solid fa-key fs-5"></i>
-                        </div>
-                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('portal_feat_1_title')">Cero Contraseñas, Máxima Seguridad</h4>
-                        <p class="small text-muted mb-0" x-text="t('portal_feat_1_desc')">
-                            Token criptográfico SHA-256 único por arrendatario con aislamiento total de datos.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="col-md-4">
-                    <div class="p-4 rounded-4 bg-light border h-100 d-flex flex-column transition hover-lift">
-                        <div class="p-3 rounded-3 bg-white text-emerald-600 shadow-xs mb-3 d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
-                            <i class="fa-solid fa-calculator fs-5"></i>
-                        </div>
-                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('portal_feat_2_title')">Cálculo Automático de Recargos por Mora</h4>
-                        <p class="small text-muted mb-0" x-text="t('portal_feat_2_desc')">
-                            Evaluación exacta según los días de gracia y porcentajes estipulados contractualmente.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="col-md-4">
-                    <div class="p-4 rounded-4 bg-light border h-100 d-flex flex-column transition hover-lift">
-                        <div class="p-3 rounded-3 bg-white text-purple-600 shadow-xs mb-3 d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
-                            <i class="fa-solid fa-screwdriver-wrench fs-5"></i>
-                        </div>
-                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('portal_feat_3_title')">Solicitudes de Mantenimiento</h4>
-                        <p class="small text-muted mb-0" x-text="t('portal_feat_3_desc')">
-                            Radicación directa de incidencias técnicas con seguimiento de estado y resolución en tiempo real.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Direct Modal Trigger -->
-            <div class="text-center">
-                <button type="button" class="btn-corp-primary py-3 px-4 fs-6 shadow-sm" data-bs-toggle="modal" data-bs-target="#tenantAccessModal">
-                    <i class="fa-solid fa-key me-2"></i>
-                    <span x-text="t('nav_tenant_token_btn')">Ingresar al Portal con Token</span>
-                </button>
-            </div>
-        </div>
-    </section>
-
-    <!-- Enterprise Features Grid -->
+    <!-- Tenant Experience Features Grid -->
     <section id="platform" class="py-5" style="background-color: #f8fafc;">
         <div class="container py-4">
             <div class="text-center max-w-2xl mx-auto mb-5">
-                <span class="corp-badge corp-badge-primary mb-2" x-text="t('features_badge')">ARQUITECTURA EMPRESARIAL</span>
+                <span class="corp-badge corp-badge-primary mb-2" x-text="t('features_badge')">BENEFICIOS PARA EL ARRENDATARIO</span>
                 <h2 class="heading-font fw-bold fs-2 text-dark" x-text="t('features_title')">
-                    Potencia para Gestores Inmobiliarios y Arrendadores
+                    Una Experiencia de Arrendamiento Moderna y Segura
                 </h2>
                 <p class="text-muted" x-text="t('features_subtitle')">
-                    Diseñado para eliminar tareas manuales y garantizar trazabilidad en cada cobro.
+                    Diseñado para que vivir en tu propiedad en arriendo sea simple, transparente y libre de estrés.
                 </p>
             </div>
 
@@ -608,11 +643,11 @@
                 <div class="col-lg-4 col-md-6">
                     <div class="kpi-card h-100 p-4">
                         <div class="rounded-3 p-3 bg-indigo-50 text-indigo-600 d-inline-flex fs-4 mb-3">
-                            <i class="fa-solid fa-scale-balanced"></i>
+                            <i class="fa-solid fa-shield-halved"></i>
                         </div>
-                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('feat_1_title')">Motor de Recargos por Contrato</h4>
+                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('feat_1_title')">Seguridad Criptográfica</h4>
                         <p class="text-muted small mb-0" x-text="t('feat_1_desc')">
-                            Configuración independiente por contrato: cargos fijos o porcentuales con días de gracia personalizables.
+                            Acceso directo y privado a través de un token criptográfico único. Sin contraseñas que olvidar ni riesgos de robo de credenciales.
                         </p>
                     </div>
                 </div>
@@ -622,9 +657,9 @@
                         <div class="rounded-3 p-3 bg-emerald-50 text-emerald-600 d-inline-flex fs-4 mb-3">
                             <i class="fa-solid fa-file-pdf"></i>
                         </div>
-                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('feat_2_title')">Generación Oficial de Documentos en PDF</h4>
+                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('feat_2_title')">Documentos Oficiales en PDF</h4>
                         <p class="text-muted small mb-0" x-text="t('feat_2_desc')">
-                            Contratos de arrendamiento, adendas legales y comprobantes de pago generados en tiempo real con validez formal.
+                            Descarga tu contrato de arrendamiento oficial y comprobantes de pago detallados cuando los necesites con validez formal.
                         </p>
                     </div>
                 </div>
@@ -634,9 +669,9 @@
                         <div class="rounded-3 p-3 bg-purple-50 text-purple-600 d-inline-flex fs-4 mb-3">
                             <i class="fa-solid fa-toolbox"></i>
                         </div>
-                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('feat_3_title')">Gestión de Incidencias y Mantenimiento</h4>
+                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('feat_3_title')">Reportes de Mantenimiento</h4>
                         <p class="text-muted small mb-0" x-text="t('feat_3_desc')">
-                            Flujo centralizado para registrar solicitudes de inquilinos, clasificar urgencias y dar seguimiento a reparaciones.
+                            Radica tickets de soporte para reparaciones urgentes o rutinarias con actualizaciones directas de tu arrendador.
                         </p>
                     </div>
                 </div>
@@ -646,9 +681,9 @@
                         <div class="rounded-3 p-3 bg-amber-50 text-amber-600 d-inline-flex fs-4 mb-3">
                             <i class="fa-solid fa-bell"></i>
                         </div>
-                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('feat_4_title')">Recordatorios Automatizados</h4>
+                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('feat_4_title')">Avisos y Fechas Claras</h4>
                         <p class="text-muted small mb-0" x-text="t('feat_4_desc')">
-                            Notificaciones oportunas a inquilinos antes de vencimiento y avisos automáticos tras la aplicación de recargos.
+                            Recordatorios oportunos sobre fechas de pago, confirmación de recibos aplicados y reglas transparentes de días de gracia.
                         </p>
                     </div>
                 </div>
@@ -656,11 +691,11 @@
                 <div class="col-lg-4 col-md-6">
                     <div class="kpi-card h-100 p-4">
                         <div class="rounded-3 p-3 bg-cyan-50 text-cyan-600 d-inline-flex fs-4 mb-3">
-                            <i class="fa-solid fa-shield-halved"></i>
+                            <i class="fa-solid fa-receipt"></i>
                         </div>
-                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('feat_5_title')">Seguridad y Respaldo</h4>
+                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('feat_5_title')">Transparencia de Saldo</h4>
                         <p class="text-muted small mb-0" x-text="t('feat_5_desc')">
-                            Arquitectura protegida con tokenización de accesos, roles de usuario y cifrado de datos sensibles.
+                            Visualiza tu balance contable en tiempo real, abonos realizados y saldos al centavo sin sorpresas.
                         </p>
                     </div>
                 </div>
@@ -668,11 +703,11 @@
                 <div class="col-lg-4 col-md-6">
                     <div class="kpi-card h-100 p-4">
                         <div class="rounded-3 p-3 bg-rose-50 text-rose-600 d-inline-flex fs-4 mb-3">
-                            <i class="fa-solid fa-chart-line"></i>
+                            <i class="fa-solid fa-mobile-screen-button"></i>
                         </div>
-                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('feat_6_title')">Auditoría Financiera y Ledger</h4>
+                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('feat_6_title')">Acceso Móvil Instantáneo</h4>
                         <p class="text-muted small mb-0" x-text="t('feat_6_desc')">
-                            Conciliación de pagos parciales, saldos pendientes y métricas de rendimiento por propiedad y portafolio global.
+                            Optimizado para funcionar a la perfección en tu teléfono celular, tableta o computadora desde cualquier lugar.
                         </p>
                     </div>
                 </div>
@@ -680,21 +715,23 @@
         </div>
     </section>
 
-    </section>
-
-    <!-- Corporate CTA Banner -->
+    <!-- Tenant Dedicated CTA Banner -->
     <section class="py-5" style="background: linear-gradient(135deg, #090d16 0%, #1e1b4b 100%); color: #ffffff;">
         <div class="container py-4 text-center">
             <h2 class="heading-font fw-bold fs-1 mb-3" x-text="t('cta_banner_title')">
-                Comienza a gestionar tu portafolio de manera profesional
+                ¿Listo para acceder a tu información de arrendamiento?
             </h2>
             <p class="text-slate-300 fs-5 max-w-2xl mx-auto mb-4" x-text="t('cta_banner_desc')">
-                Únete a la plataforma que automatiza contratos, rentas y solicitudes de mantenimiento con rigor corporativo.
+                Ingresa con tu enlace seguro o token único para consultar recibos, contrato y reportar solicitudes de mantenimiento.
             </p>
             <div class="d-flex justify-content-center gap-3 flex-wrap">
-                <a href="{{ route('register') }}" class="btn-corp-primary py-3 px-4 fs-6">
-                    <i class="fa-solid fa-rocket"></i>
-                    <span x-text="t('btn_start_free')">Crear Cuenta Gratis</span>
+                <button type="button" class="btn-corp-primary py-3 px-4 fs-6 shadow-lg" data-bs-toggle="modal" data-bs-target="#tenantAccessModal">
+                    <i class="fa-solid fa-key me-2"></i>
+                    <span x-text="t('nav_tenant_token_btn')">Ingresar al Portal con Token</span>
+                </button>
+                <a href="#portfolio" class="btn py-3 px-4 fs-6 fw-bold rounded-3 text-white border transition shadow-sm" style="background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(10px); border-color: rgba(255, 255, 255, 0.3) !important;">
+                    <i class="fa-solid fa-building me-1"></i>
+                    <span x-text="t('hero_cta_explore')">Ver Inmuebles</span>
                 </a>
             </div>
         </div>
@@ -758,21 +795,27 @@
                 </a>
             </div>
             <div class="col">
+                <a href="#portal" class="d-flex flex-column align-items-center justify-content-center py-1 text-decoration-none text-white fw-bold transition">
+                    <i class="fa-solid fa-key mb-1 text-emerald-400" style="font-size: 1.05rem;"></i>
+                    <span class="text-white" style="font-size: 0.65rem;" x-text="lang === 'es' ? 'Mi Portal' : 'Portal'">Mi Portal</span>
+                </a>
+            </div>
+            <div class="col">
                 <a href="#portfolio" class="d-flex flex-column align-items-center justify-content-center py-1 text-decoration-none text-slate-400 hover:text-white transition">
                     <i class="fa-solid fa-building mb-1 text-slate-400" style="font-size: 1.05rem;"></i>
-                    <span class="text-slate-400" style="font-size: 0.65rem;" x-text="lang === 'es' ? 'Inmuebles' : 'Properties'">Inmuebles</span>
+                    <span class="text-slate-400" style="font-size: 0.65rem;" x-text="lang === 'es' ? 'Inmuebles' : 'Homes'">Inmuebles</span>
                 </a>
             </div>
             <div class="col">
                 <a href="#platform" class="d-flex flex-column align-items-center justify-content-center py-1 text-decoration-none text-slate-400 hover:text-white transition">
-                    <i class="fa-solid fa-layer-group mb-1 text-slate-400" style="font-size: 1.05rem;"></i>
-                    <span class="text-slate-400" style="font-size: 0.65rem;" x-text="lang === 'es' ? 'Funciones' : 'Features'">Funciones</span>
+                    <i class="fa-solid fa-shield-halved mb-1 text-slate-400" style="font-size: 1.05rem;"></i>
+                    <span class="text-slate-400" style="font-size: 0.65rem;" x-text="lang === 'es' ? 'Beneficios' : 'Benefits'">Beneficios</span>
                 </a>
             </div>
             <div class="col">
-                <a href="#portal" class="d-flex flex-column align-items-center justify-content-center py-1 text-decoration-none text-slate-400 hover:text-white transition">
-                    <i class="fa-solid fa-key mb-1 text-slate-400" style="font-size: 1.05rem;"></i>
-                    <span class="text-slate-400" style="font-size: 0.65rem;" x-text="lang === 'es' ? 'Inquilino' : 'Tenant'">Inquilino</span>
+                <a href="#" data-bs-toggle="modal" data-bs-target="#contactModal" class="d-flex flex-column align-items-center justify-content-center py-1 text-decoration-none text-slate-400 hover:text-white transition">
+                    <i class="fa-solid fa-envelope mb-1 text-slate-400" style="font-size: 1.05rem;"></i>
+                    <span class="text-slate-400" style="font-size: 0.65rem;" x-text="lang === 'es' ? 'Contacto' : 'Contact'">Contacto</span>
                 </a>
             </div>
             <div class="col">
@@ -782,9 +825,9 @@
                         <span class="text-indigo-400" style="font-size: 0.65rem;">Dashboard</span>
                     </a>
                 @else
-                    <a href="{{ route('login') }}" class="d-flex flex-column align-items-center justify-content-center py-1 text-decoration-none text-indigo-400 fw-bold transition">
-                        <i class="fa-solid fa-arrow-right-to-bracket mb-1 text-indigo-400" style="font-size: 1.05rem;"></i>
-                        <span class="text-indigo-400" style="font-size: 0.65rem;" x-text="lang === 'es' ? 'Ingresar' : 'Login'">Ingresar</span>
+                    <a href="{{ route('login') }}" class="d-flex flex-column align-items-center justify-content-center py-1 text-decoration-none text-slate-400 hover:text-white transition">
+                        <i class="fa-solid fa-user-tie mb-1 text-slate-400" style="font-size: 1.05rem;"></i>
+                        <span class="text-slate-400" style="font-size: 0.65rem;" x-text="lang === 'es' ? 'Gestor' : 'Landlord'">Gestor</span>
                     </a>
                 @endauth
             </div>
@@ -946,25 +989,29 @@
     <script>
         const i18nData = {
             es: {
-                nav_properties: 'Propiedades',
+                nav_properties: 'Inmuebles',
                 nav_portal: 'Portal Inquilino',
-                nav_platform: 'Plataforma',
+                nav_benefits: 'Beneficios',
+                nav_platform: 'Beneficios',
                 nav_contact: 'Contacto',
                 btn_dashboard: 'Dashboard',
                 btn_login: 'Iniciar Sesión',
+                btn_landlord_login: 'Propietarios',
                 btn_register: 'Comenzar',
-                hero_title_1: 'Gestión Inmobiliaria Inteligente para',
-                hero_title_2: 'Portafolios Modernos.',
-                hero_subtitle: 'Administra contratos vigentes, recargos por mora automáticos y cobros verificados. Conexión directa mediante enlace seguro para cada inquilino.',
-                hero_cta_explore: 'Explorar Propiedades',
+                hero_title_1: 'Tu Hogar en Línea, Pagos y Soporte',
+                hero_title_2: 'Sin Contraseñas ni Complicaciones.',
+                hero_subtitle: 'Consulta tu estado de cuenta, descarga tus contratos oficiales, revisa tus recibos y solicita mantenimiento directamente con tu enlace seguro y confidencial.',
+                hero_token_label: 'Acceso Directo para Inquilinos',
+                hero_cta_benefits: 'Beneficios para Inquilinos',
+                hero_cta_explore: 'Explorar Propiedades Disponibles',
                 hero_cta_portal: 'Ver Portal Inquilino',
-                live_db_connected: 'Conexión Segura',
+                live_db_connected: 'Portal del Inquilino · Conexión Segura',
                 stat_props: 'Propiedades',
                 stat_leases: 'Contratos',
                 stat_occupied: 'Ocupado',
-                portfolio_badge: 'CATÁLOGO REAL',
-                portfolio_title: 'Portafolio Inmobiliario',
-                portfolio_desc: 'Inmuebles sincronizados directamente con los registros del sistema.',
+                portfolio_badge: 'CATÁLOGO REAL DISPONIBLE',
+                portfolio_title: 'Encuentra tu Próximo Hogar',
+                portfolio_desc: 'Explora apartamentos, casas y oficinas disponibles para arrendar con contratos transparentes.',
                 units_registered: 'unidades registradas',
                 filter_city: 'Ciudad',
                 filter_all_cities: 'Todas las ciudades',
@@ -981,83 +1028,90 @@
                 ready_to_lease: 'Listo para arrendar',
                 view_property_details: 'Ver Información Completa',
                 no_properties_found: 'No se encontraron propiedades en la base de datos.',
-                portal_badge: 'ACCESO SEGURO SIN PASSWORD',
-                portal_title_1: 'Portal de Inquilinos',
-                portal_desc: 'Elimina fricciones de contraseñas olvidadas. Cada inquilino registrado en la base de datos recibe un enlace criptográfico único para consultar estados de cuenta, liquidar rentas y radicar solicitudes de soporte técnico.',
-                portal_feat_1_title: 'Cero Contraseñas, Máxima Seguridad',
-                portal_feat_1_desc: 'Token criptográfico SHA-256 único por arrendatario.',
-                portal_feat_2_title: 'Cálculo Automático de Recargos por Mora',
-                portal_feat_2_desc: 'Evaluación exacta según los días de gracia estipulados en su contrato.',
-                portal_feat_3_title: 'Solicitudes de Mantenimiento',
-                portal_feat_3_desc: 'Radicación directa de incidencias con seguimiento de estado en vivo.',
+                portal_badge: 'EXPERIENCIA PARA INQUILINOS',
+                portal_title_1: 'Portal de Autoservicio del Inquilino',
+                portal_desc: 'Todo lo que necesitas para tu arrendamiento en un solo lugar: consulta tu contrato oficial, revisa tus fechas de pago sin sorpresas de mora y solicita soporte de mantenimiento en segundos sin necesidad de recordar contraseñas.',
+                portal_feat_1_title: 'Historial de Pagos y Recibos',
+                portal_feat_1_desc: 'Descarga comprobantes de pago emitidos al instante con registro formal y desglose de montos.',
+                portal_feat_2_title: 'Transparencia en Fechas y Fechas Límite',
+                portal_feat_2_desc: 'Conoce tus días de gracia exactos y la política de tu contrato sin cobros ocultos ni sorpresas.',
+                portal_feat_3_title: 'Mantenimiento y Reparaciones 24/7',
+                portal_feat_3_desc: 'Reporta cualquier daño o problema en tu vivienda con seguimiento del estado de reparación en tiempo real.',
+                tenant_action_title: '¿Ya eres inquilino en alguna de nuestras propiedades?',
+                tenant_action_subtitle: 'Ingresa con tu token asignado para ver tu vivienda, contrato y balance actual.',
                 portal_welcome_tenant: 'Bienvenido/a,',
                 portal_current_rent: 'Renta Mensual Acordada',
                 portal_due_date: 'Próximo Vencimiento:',
                 portal_late_fee_policy: 'Política de Mora Estipulada:',
                 portal_no_active_lease: 'No hay contratos activos en este momento para la demostración.',
                 nav_tenant_token_btn: 'Ingresar al Portal con Token',
+                nav_tenant_token_btn_short: 'Mi Portal',
                 modal_token_title: 'Acceso al Portal del Inquilino',
                 modal_token_desc: 'Ingresa tu token criptográfico único para acceder a tus contratos, recibos y solicitudes.',
                 modal_token_placeholder: 'Pega tu token de acceso aquí...',
                 modal_token_submit: 'Ingresar al Portal',
                 modal_token_error: 'Por favor ingresa un token válido para continuar.',
-                features_badge: 'ARQUITECTURA EMPRESARIAL',
-                features_title: 'Potencia para Gestores Inmobiliarios y Arrendadores',
-                features_subtitle: 'Diseñado para eliminar tareas manuales y garantizar trazabilidad en cada cobro.',
-                feat_1_title: 'Motor de Recargos por Contrato',
-                feat_1_desc: 'Configuración independiente por contrato: cargos fijos o porcentuales con días de gracia personalizables.',
-                feat_2_title: 'Generación Oficial de Documentos en PDF',
-                feat_2_desc: 'Contratos de arrendamiento, adendas legales y comprobantes de pago generados en tiempo real con validez formal.',
-                feat_3_title: 'Gestión de Incidencias y Mantenimiento',
-                feat_3_desc: 'Flujo centralizado para registrar solicitudes de inquilinos, clasificar urgencias y dar seguimiento a reparaciones.',
-                feat_4_title: 'Recordatorios Automatizados',
-                feat_4_desc: 'Notificaciones oportunas a inquilinos antes de vencimiento y avisos automáticos tras la aplicación de recargos.',
-                feat_5_title: 'Seguridad y Respaldo',
-                feat_5_desc: 'Arquitectura protegida con tokenización de accesos, roles de usuario y cifrado de datos sensibles.',
-                feat_6_title: 'Auditoría Financiera y Ledger',
-                feat_6_desc: 'Conciliación de pagos parciales, saldos pendientes y métricas de rendimiento por propiedad y portafolio global.',
-                cta_banner_title: 'Comienza a gestionar tu portafolio de manera profesional',
-                cta_banner_desc: 'Únete a la plataforma que automatiza contratos, rentas y solicitudes de mantenimiento con rigor corporativo.',
+                features_badge: 'BENEFICIOS PARA EL ARRENDATARIO',
+                features_title: 'Una Experiencia de Arrendamiento Moderna y Segura',
+                features_subtitle: 'Diseñado para que vivir en tu propiedad en arriendo sea simple, transparente y libre de estrés.',
+                feat_1_title: 'Seguridad Criptográfica',
+                feat_1_desc: 'Acceso directo y privado a través de un token criptográfico único. Sin contraseñas que olvidar ni riesgos de robo de credenciales.',
+                feat_2_title: 'Documentos Oficiales en PDF',
+                feat_2_desc: 'Descarga tu contrato de arrendamiento oficial y comprobantes de pago detallados cuando los necesites con validez formal.',
+                feat_3_title: 'Reportes de Mantenimiento',
+                feat_3_desc: 'Radica tickets de soporte para reparaciones urgentes o rutinarias con actualizaciones directas de tu arrendador.',
+                feat_4_title: 'Avisos y Fechas Claras',
+                feat_4_desc: 'Recordatorios oportunos sobre fechas de pago, confirmación de recibos aplicados y reglas transparentes de días de gracia.',
+                feat_5_title: 'Transparencia de Saldo',
+                feat_5_desc: 'Visualiza tu balance contable en tiempo real, abonos realizados y saldos al centavo sin sorpresas.',
+                feat_6_title: 'Acceso Móvil Instantáneo',
+                feat_6_desc: 'Optimizado para funcionar a la perfección en tu teléfono celular, tableta o computadora desde cualquier lugar.',
+                cta_banner_title: '¿Listo para acceder a tu información de arrendamiento?',
+                cta_banner_desc: 'Ingresa con tu enlace seguro o token único para consultar recibos, contrato y reportar solicitudes de mantenimiento.',
                 btn_start_free: 'Crear Cuenta Gratis',
-                footer_desc: 'Infraestructura empresarial de gestión de arrendamientos, liquidación de rentas con recargos por mora automatizados y portal seguro para arrendatarios.',
-                footer_col_platform: 'Plataforma',
+                footer_desc: 'Infraestructura de arrendamiento con portal seguro para inquilinos, contratos digitales verificados y atención directa de incidencias.',
+                footer_col_platform: 'Portal & Servicios',
                 all_rights_reserved: 'Todos los derechos reservados.',
                 modal_rent: 'Renta',
                 modal_close: 'Cerrar',
                 modal_inquire: 'Contactar para Arrendar',
-                modal_contact_title: 'Contacto Corporativo',
-                modal_contact_desc: 'Agenda una demostración personalizada de la plataforma Nolascorent para tu portafolio de propiedades.',
+                modal_contact_title: 'Atención al Arrendatario y Contacto',
+                modal_contact_desc: 'Ponte en contacto con nuestro equipo de gestión inmobiliaria para consultar por una vivienda o resolver inquietudes.',
                 form_name: 'Nombre Completo',
                 form_name_placeholder: 'Juan Pérez',
-                form_email: 'Correo Corporativo',
-                form_preferred_date: 'Fecha Preferida para Reunión',
-                form_portfolio_size: 'Tamaño de Portafolio',
-                form_submit: 'Solicitar Información',
+                form_email: 'Correo Electrónico',
+                form_preferred_date: 'Fecha Preferida de Mudanza / Visita',
+                form_portfolio_size: 'Tipo de Propiedad Deseada',
+                form_submit: 'Enviar Mensaje',
                 alert_payment_title: 'Simulación de Pago Exitosa',
-                alert_payment_text: 'El motor de BalanceCalculator acreditó el pago y actualizó el saldo del contrato.',
-                alert_contact_title: 'Solicitud Recibida',
-                alert_contact_text: 'Un asesor corporativo de Nolascorent se pondrá en contacto a la brevedad.'
+                alert_payment_text: 'El motor acreditó el pago y actualizó el saldo del contrato.',
+                alert_contact_title: 'Mensaje Recibido',
+                alert_contact_text: 'Un asesor se pondrá en contacto contigo a la brevedad.'
             },
             en: {
                 nav_properties: 'Properties',
                 nav_portal: 'Tenant Portal',
-                nav_platform: 'Platform',
+                nav_benefits: 'Benefits',
+                nav_platform: 'Benefits',
                 nav_contact: 'Contact',
                 btn_dashboard: 'Dashboard',
                 btn_login: 'Log in',
+                btn_landlord_login: 'Property Managers',
                 btn_register: 'Get Started',
-                hero_title_1: 'Intelligent Property Management for',
-                hero_title_2: 'Modern Portfolios.',
-                hero_subtitle: 'Manage active leases, per-contract automated late fees, and verified rent collections. Instant single-link portal with cryptographic security for every tenant.',
-                hero_cta_explore: 'Explore Portfolio',
+                hero_title_1: 'Your Home Online, Payments & Requests',
+                hero_title_2: 'Without Passwords or Complications.',
+                hero_subtitle: 'Check your balance, download official lease agreements, review receipts, and request maintenance directly with your secure, private access link.',
+                hero_token_label: 'Direct Tenant Access',
+                hero_cta_benefits: 'Tenant Benefits',
+                hero_cta_explore: 'Browse Available Homes',
                 hero_cta_portal: 'View Tenant Portal',
-                live_db_connected: 'Secure Connection',
+                live_db_connected: 'Tenant Portal · Secure Connection',
                 stat_props: 'Properties',
                 stat_leases: 'Leases',
                 stat_occupied: 'Occupied',
-                portfolio_badge: 'LIVE PORTFOLIO',
-                portfolio_title: 'Real Estate Portfolio',
-                portfolio_desc: 'Units synchronized directly from the database registry.',
+                portfolio_badge: 'LIVE HOMES AVAILABLE',
+                portfolio_title: 'Find Your Next Home',
+                portfolio_desc: 'Browse apartments, houses, and commercial spaces ready for lease with clear terms.',
                 units_registered: 'registered units',
                 filter_city: 'City',
                 filter_all_cities: 'All cities',
@@ -1074,62 +1128,65 @@
                 ready_to_lease: 'Ready for lease',
                 view_property_details: 'View Full Specs',
                 no_properties_found: 'No properties found matching your criteria in the database.',
-                portal_badge: 'SECURE PASSWORDLESS ACCESS',
-                portal_title_1: 'Tenant Portal',
-                portal_desc: 'Eliminate forgotten password headaches. Every tenant in the database gets a cryptographic access link to check real balances, download official PDF contracts, and log maintenance tickets.',
-                portal_feat_1_title: 'Zero Passwords, Enterprise Security',
-                portal_feat_1_desc: 'Unique SHA-256 cryptographic token per tenant.',
-                portal_feat_2_title: 'Automated Late Fee Calculation',
-                portal_feat_2_desc: 'Per-lease grace period and percentage or flat late fee policies.',
-                portal_feat_3_title: 'Maintenance Dispatch System',
-                portal_feat_3_desc: 'Direct maintenance request filing with live dispatch tracking.',
+                portal_badge: 'TENANT EXPERIENCE',
+                portal_title_1: 'Self-Service Tenant Portal',
+                portal_desc: 'Everything you need for your tenancy in one place: check your official contract, review payment dates without surprise fees, and request maintenance in seconds without remembering passwords.',
+                portal_feat_1_title: 'Payment History & Receipts',
+                portal_feat_1_desc: 'Instant access to official payment receipts with complete itemized statements.',
+                portal_feat_2_title: 'Clear Timelines & Due Dates',
+                portal_feat_2_desc: 'Know your exact grace periods and lease terms without hidden costs or surprises.',
+                portal_feat_3_title: '24/7 Maintenance Requests',
+                portal_feat_3_desc: 'Report home issues and track repair status updates directly from your landlord in real time.',
+                tenant_action_title: 'Already a tenant in one of our properties?',
+                tenant_action_subtitle: 'Enter with your assigned token to see your unit, contract, and current balance.',
                 portal_welcome_tenant: 'Welcome,',
                 portal_current_rent: 'Agreed Monthly Rent',
                 portal_due_date: 'Next Due Date:',
                 portal_late_fee_policy: 'Contract Late Fee Policy:',
                 portal_no_active_lease: 'No active leases found for the demonstration at this moment.',
                 nav_tenant_token_btn: 'Access Portal with Token',
+                nav_tenant_token_btn_short: 'My Portal',
                 modal_token_title: 'Tenant Portal Access',
                 modal_token_desc: 'Enter your unique cryptographic token to access leases, receipts, and requests.',
                 modal_token_placeholder: 'Paste your access token here...',
                 modal_token_submit: 'Access Portal',
                 modal_token_error: 'Please enter a valid token to proceed.',
-                features_badge: 'ENTERPRISE ARCHITECTURE',
-                features_title: 'Built for High-Growth Landlords and Property Managers',
-                features_subtitle: 'Designed to eliminate manual overhead and ensure auditability across all leases.',
-                feat_1_title: 'Per-Contract Late Fee Engine',
-                feat_1_desc: 'Individual terms: fixed or percentage late fees with customizable grace periods.',
-                feat_2_title: 'Official PDF Contract & Receipt Engine',
-                feat_2_desc: 'Automated standard lease agreements, addendums, and rent payment receipts.',
-                feat_3_title: 'Maintenance Dispatch Workflow',
-                feat_3_desc: 'Centralized ticketing for tenant repair requests, priority tiers, and vendor coordination.',
-                feat_4_title: 'Automated Event Reminders',
-                feat_4_desc: 'Timely reminders before rent due dates and automatic notices when late fees trigger.',
-                feat_5_title: 'Security & Access Auditing',
-                feat_5_desc: 'Hardened access tokenization, tenant segregation, and protected endpoints.',
-                feat_6_title: 'Financial Ledger & Auditing',
-                feat_6_desc: 'Partial payment support, past-due tracking, and consolidated portfolio cashflow metrics.',
-                cta_banner_title: 'Start Managing Your Real Estate Portfolio Like an Enterprise',
-                cta_banner_desc: 'Join the platform that automates leases, payments, and tenant workflows with corporate precision.',
+                features_badge: 'TENANT ADVANTAGES',
+                features_title: 'A Modern, Transparent Rental Experience',
+                features_subtitle: 'Designed so renting your home is simple, clear, and stress-free.',
+                feat_1_title: 'Cryptographic Security',
+                feat_1_desc: 'Private direct access through an individual cryptographic token. No passwords to forget or account takeover risks.',
+                feat_2_title: 'Official PDF Documents',
+                feat_2_desc: 'Download your official tenancy agreement and detailed payment receipts whenever you need them.',
+                feat_3_title: 'Maintenance Dispatch',
+                feat_3_desc: 'Submit repair requests quickly and get real-time status updates from management.',
+                feat_4_title: 'Clear Notices & Deadlines',
+                feat_4_desc: 'Timely reminders before payment dates and clear grace period visibility.',
+                feat_5_title: 'Balance Transparency',
+                feat_5_desc: 'View your real-time financial ledger, credits applied, and outstanding amounts down to the penny.',
+                feat_6_title: 'Instant Mobile Access',
+                feat_6_desc: 'Optimized to work flawlessly on your phone, tablet, or desktop anywhere, anytime.',
+                cta_banner_title: 'Ready to access your tenancy information?',
+                cta_banner_desc: 'Sign in with your secure link or token to view receipts, contracts, and submit maintenance tickets.',
                 btn_start_free: 'Create Free Account',
-                footer_desc: 'Enterprise property management infrastructure with per-lease automated fee calculations, digital contracts, and secure passwordless tenant portals.',
-                footer_col_platform: 'Platform',
+                footer_desc: 'Tenancy management platform with secure self-service portals, verified digital contracts, and direct repair ticketing.',
+                footer_col_platform: 'Portal & Services',
                 all_rights_reserved: 'All rights reserved.',
                 modal_rent: 'Rent',
                 modal_close: 'Close',
                 modal_inquire: 'Inquire to Lease',
-                modal_contact_title: 'Corporate Consultation',
-                modal_contact_desc: 'Schedule a personalized demonstration of Nolascorent for your real estate portfolio.',
+                modal_contact_title: 'Tenant Help & Inquiries',
+                modal_contact_desc: 'Contact our management team to inquire about an available home or request assistance.',
                 form_name: 'Full Name',
                 form_name_placeholder: 'John Doe',
-                form_email: 'Corporate Email',
-                form_preferred_date: 'Preferred Meeting Date',
-                form_portfolio_size: 'Portfolio Size',
-                form_submit: 'Request Consultation',
+                form_email: 'Email Address',
+                form_preferred_date: 'Preferred Move-in / Tour Date',
+                form_portfolio_size: 'Interested Property Type',
+                form_submit: 'Send Inquiry',
                 alert_payment_title: 'Payment Simulation Completed',
-                alert_payment_text: 'The BalanceCalculator engine credited the simulated payment and updated the lease ledger.',
-                alert_contact_title: 'Consultation Request Sent',
-                alert_contact_text: 'A Nolascorent corporate representative will reach out to you shortly.'
+                alert_payment_text: 'The payment was recorded and the lease ledger updated.',
+                alert_contact_title: 'Inquiry Sent',
+                alert_contact_text: 'Our team will get back to you shortly.'
             }
         };
 
