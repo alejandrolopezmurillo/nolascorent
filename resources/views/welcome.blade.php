@@ -328,14 +328,6 @@
                         <span class="small fw-semibold text-white tracking-wide" style="font-size: 0.8rem;" x-text="t('live_db_connected')">Portal del Inquilino · Conexión Segura</span>
                     </div>
 
-                    <!-- Main Catchphrase for Tenants -->
-                    <h1 class="heading-font fw-bolder mb-3 text-white" style="font-size: clamp(1.85rem, 3.4vw, 2.75rem); line-height: 1.15; letter-spacing: -0.025em; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);">
-                        <span x-text="t('hero_title_1')">Tu Hogar en Línea, Pagos y Soporte</span><br>
-                        <span class="text-white" style="color: #ffffff !important; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);" x-text="t('hero_title_2')">
-                            Sin Contraseñas ni Complicaciones.
-                        </span>
-                    </h1>
-
                     <p class="mb-4 mx-auto" style="font-size: 1.15rem; line-height: 1.6; max-width: 720px; color: #f1f5f9; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);" x-text="t('hero_subtitle')">
                         Consulta tu estado de cuenta, descarga tus contratos oficiales, revisa tus recibos y solicita mantenimiento directamente con tu enlace seguro y confidencial.
                     </p>
