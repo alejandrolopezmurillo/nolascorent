@@ -47,14 +47,14 @@
         document.addEventListener('DOMContentLoaded', function(){
             if(window.moment){
                 const el = document.getElementById('login-moment');
-                if(el) el.textContent = moment().format('h:mm a');
+                if(el) el.textContent = window.moment().format('h:mm a');
             }
             if(window.$){
-                $('.select2-login').select2({ width: '100%' });
-                $('#login-form').on('submit', function(e){
+                window.$('.select2-login').select2({ width: '100%' });
+                window.$('#login-form').on('submit', function(e){
                     // SweetAlert2 loading
                     if(window.Swal){
-                        Swal.fire({ title: 'Ingresando...', timer: 800, didOpen: () => Swal.showLoading(), showConfirmButton:false });
+                        window.Swal.fire({ title: 'Ingresando...', timer: 800, didOpen: () => window.Swal.showLoading(), showConfirmButton:false });
                     }
                 });
             }

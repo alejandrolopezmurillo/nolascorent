@@ -126,7 +126,7 @@
                                 <div class="flat-card p-4">
                                     <div class="d-flex justify-content-between mb-3"><span class="fw-bold"><i class="fa-solid fa-user me-2"></i>John Doe</span><span class="badge rounded-pill" style="background:#eef2ff; color:var(--primary);">Balance $1,575</span></div>
                                     <div class="p-3 mb-2" style="background:#f8fafc; border-radius:12px;"><div class="d-flex justify-content-between small"><span>Rent Due</span><span class="fw-bold">$1,500</span></div><div class="d-flex justify-content-between small"><span>Late fee (fixed $75)</span><span class="fw-bold text-danger">+$75</span></div></div>
-                                    <button class="btn btn-sm w-100" style="background:var(--ink); color:white; border-radius:999px;" onclick="Swal.fire('Pago','Balance actualizado via BalanceCalculator','success')">Simular pago</button>
+                                    <button class="btn btn-sm w-100" style="background:var(--ink); color:white; border-radius:999px;" onclick="window.Swal.fire('Pago','Balance actualizado via BalanceCalculator','success')">Simular pago</button>
                                 </div>
                             </div>
                         </div>
@@ -235,7 +235,7 @@
             <span class="flat-badge">MASONRY.JS · 2D FLAT</span>
         </div>
         <div class="masonry-grid">
-            <div class="masonry-item"><div class="flat-card overflow-hidden"><img src="https://picsum.photos/400/300?random=1" style="height:180px; object-fit:cover; width:100%;"><div class="p-3"><div class="fw-bold">Sunset Apartments 101</div><div class="small" style="color:var(--muted);">2 bed · 1 bath · $1,500/mo · New Orleans</div><button class="flat-btn-ghost w-100 mt-3 py-2" onclick="Swal.fire('Interesado?','Contacta al landlord','info')">Ver</button></div></div></div>
+            <div class="masonry-item"><div class="flat-card overflow-hidden"><img src="https://picsum.photos/400/300?random=1" style="height:180px; object-fit:cover; width:100%;"><div class="p-3"><div class="fw-bold">Sunset Apartments 101</div><div class="small" style="color:var(--muted);">2 bed · 1 bath · $1,500/mo · New Orleans</div><button class="flat-btn-ghost w-100 mt-3 py-2" onclick="window.Swal.fire('Interesado?','Contacta al landlord','info')">Ver</button></div></div></div>
             <div class="masonry-item"><div class="flat-card overflow-hidden"><img src="https://picsum.photos/400/500?random=2" style="height:240px; object-fit:cover; width:100%;"><div class="p-3"><div class="fw-bold">Lakeside House</div><div class="small" style="color:var(--muted);">4 bed · 3 bath · $3,200/mo · Baton Rouge</div></div></div></div>
             <div class="masonry-item"><div class="flat-card overflow-hidden"><img src="https://picsum.photos/400/350?random=3" style="height:200px; object-fit:cover; width:100%;"><div class="p-3"><div class="fw-bold">Downtown Condo</div><div class="small" style="color:var(--muted);">1 bed · 1 bath · $1,100/mo · Metairie</div></div></div></div>
             <div class="masonry-item"><div class="flat-card overflow-hidden"><img src="https://picsum.photos/400/400?random=4" style="height:210px; object-fit:cover; width:100%;"><div class="p-3"><div class="fw-bold">Commercial Loft</div><div class="small" style="color:var(--muted);">Open · $2,800/mo · Warehouse</div></div></div></div>
@@ -280,7 +280,7 @@
                         <div class="p-4">
                             <div class="d-flex justify-content-between small p-3" style="background:var(--bg); border-radius:12px;"><span>Balance</span><span class="fw-bold text-danger">$1,575.00</span></div>
                             <div class="small mt-2" style="color:var(--muted);">Próximo: <span id="portal-next-due"></span></div>
-                            <button class="flat-btn-primary w-100 mt-3" onclick="Swal.fire({icon:'success', title:'Pago registrado', text:'Balance actualizado via BalanceCalculator'})">Simular pago</button>
+                            <button class="flat-btn-primary w-100 mt-3" onclick="window.Swal.fire({icon:'success', title:'Pago registrado', text:'Balance actualizado via BalanceCalculator'})">Simular pago</button>
                         </div>
                     </div>
                 </div>
@@ -314,7 +314,7 @@
                 </div>
                 <div class="modal-footer" style="border-top:1.5px solid #e2e8f0;">
                     <button type="button" class="btn" style="border-radius:999px; border:1.5px solid #e2e8f0;" data-bs-dismiss="modal">Cerrar</button>
-                    <button type="button" class="flat-btn-primary" onclick="Swal.fire('Enviado','Te contactamos pronto','success')">Enviar</button>
+                    <button type="button" class="flat-btn-primary" onclick="window.Swal.fire('Enviado','Te contactamos pronto','success')">Enviar</button>
                 </div>
             </div>
         </div>
@@ -323,25 +323,25 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             if (window.moment) {
-                document.getElementById('hero-date').textContent = moment().format('dddd, MMMM Do YYYY');
-                document.getElementById('hero-moment').textContent = moment().fromNow() + ' — v2.11.1';
-                document.getElementById('stats-moment').textContent = moment().format('LLL');
-                document.getElementById('portal-next-due').textContent = moment().add(1, 'month').format('MMMM Do, YYYY');
+                document.getElementById('hero-date').textContent = window.moment().format('dddd, MMMM Do YYYY');
+                document.getElementById('hero-moment').textContent = window.moment().fromNow() + ' — v2.11.1';
+                document.getElementById('stats-moment').textContent = window.moment().format('LLL');
+                document.getElementById('portal-next-due').textContent = window.moment().add(1, 'month').format('MMMM Do, YYYY');
             }
             if (window.$) {
-                $('.select2-filter').select2({ width: '100%' });
-                $('.select2-modal').select2({ dropdownParent: $('#contactModal'), width: '100%' });
-                $('#filter-date, #contact-date').datepicker({ dateFormat: 'mm/dd/yy', minDate: 0 });
-                $('.slick-testimonials').slick({ dots: true, autoplay: true, autoplaySpeed: 3000, slidesToShow: 2, responsive: [{ breakpoint: 768, settings: { slidesToShow: 1 }}] });
-                if (window.Masonry) { new Masonry('.masonry-grid', { itemSelector: '.masonry-item', columnWidth: '.masonry-item', percentPosition: true, gutter: 20 }); }
-                $('#btn-search').on('click', function() {
-                    const type = $('#filter-type').val() || 'todos';
-                    const city = $('#filter-city').val() || 'todas';
-                    Swal.fire('Filtro 2D', `Tipo: ${type} — Ciudad: ${city} — Fecha: ${$('#filter-date').val()||'cualquiera'}`, 'info');
+                window.$('.select2-filter').select2({ width: '100%' });
+                window.$('.select2-modal').select2({ dropdownParent: window.$('#contactModal'), width: '100%' });
+                window.$('#filter-date, #contact-date').datepicker({ dateFormat: 'mm/dd/yy', minDate: 0 });
+                window.$('.slick-testimonials').slick({ dots: true, autoplay: true, autoplaySpeed: 3000, slidesToShow: 2, responsive: [{ breakpoint: 768, settings: { slidesToShow: 1 }}] });
+                if (window.Masonry) { new window.Masonry('.masonry-grid', { itemSelector: '.masonry-item', columnWidth: '.masonry-item', percentPosition: true, gutter: 20 }); }
+                window.$('#btn-search').on('click', function() {
+                    const type = window.$('#filter-type').val() || 'todos';
+                    const city = window.$('#filter-city').val() || 'todas';
+                    window.Swal.fire('Filtro 2D', `Tipo: ${type} — Ciudad: ${city} — Fecha: ${window.$('#filter-date').val()||'cualquiera'}`, 'info');
                 });
             }
             if (window.Swiper) {
-                new Swiper('.hero-swiper', { loop: true, pagination: { el: '.swiper-pagination', clickable: true }, navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' }, autoplay: { delay: 4000 } });
+                new window.Swiper('.hero-swiper', { loop: true, pagination: { el: '.swiper-pagination', clickable: true }, navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' }, autoplay: { delay: 4000 } });
             }
             setTimeout(() => {
                 const set = (id, val) => { const el = document.getElementById(id); if(el) el.innerHTML = val; };

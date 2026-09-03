@@ -1,5 +1,6 @@
 
 
+import './jquery-init.js';
 import Alpine from 'alpinejs';
 import $ from 'jquery';
 import 'jquery-ui';
@@ -26,13 +27,21 @@ import 'jquery-ui/themes/base/all.css';
 
 // Expose globals for legacy code / inline scripts
 window.$ = window.jQuery = $;
+globalThis.$ = globalThis.jQuery = $;
 window.moment = moment;
+globalThis.moment = moment;
 window.Swiper = Swiper;
+globalThis.Swiper = Swiper;
 window.Masonry = Masonry;
+globalThis.Masonry = Masonry;
 window.Odometer = Odometer;
+globalThis.Odometer = Odometer;
 window.Swal = Swal;
+globalThis.Swal = Swal;
 window.Sweetalert2 = Swal;
+globalThis.Sweetalert2 = Swal;
 window.bootstrap = bootstrap;
+globalThis.bootstrap = bootstrap;
 
 window.Alpine = Alpine;
 

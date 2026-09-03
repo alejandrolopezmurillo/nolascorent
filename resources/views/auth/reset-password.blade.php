@@ -31,7 +31,7 @@
         document.addEventListener('DOMContentLoaded', function(){
             if(window.moment){
                 const el = document.getElementById('reset-moment');
-                if(el) el.textContent = moment().format('LLL');
+                if(el) el.textContent = window.moment().format('LLL');
             }
         });
     </script>

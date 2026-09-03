@@ -26,8 +26,8 @@
     <script>
         document.addEventListener('DOMContentLoaded', function(){
             if(window.$){
-                $('#forgot-form').on('submit', function(){
-                    if(window.Swal) Swal.fire({ icon:'info', title:'Enviando...', text:'Revisa tu email', timer:2000, showConfirmButton:false });
+                window.$('#forgot-form').on('submit', function(){
+                    if(window.Swal) window.Swal.fire({ icon:'info', title:'Enviando...', text:'Revisa tu email', timer:2000, showConfirmButton:false });
                 });
             }
         });

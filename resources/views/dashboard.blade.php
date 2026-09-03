@@ -144,7 +144,7 @@
                             <p class="small"><i class="fa-solid fa-users me-1"></i> Tenants: <strong>{{ $tenants }}</strong></p>
                             <p class="small"><i class="fa-solid fa-triangle-exclamation me-1"></i> Overdue: <strong>{{ $overduePayments }}</strong></p>
                             <p class="small"><i class="fa-solid fa-dollar me-1"></i> Balance: <strong>${{ number_format($totalBalance,2) }}</strong></p>
-                            <button class="btn btn-sm btn-outline-dark w-100 mt-2" onclick="Swal.fire('Balance','Total Due ${{ number_format($totalDue,2) }} — Balance ${{ number_format($totalBalance,2) }}','info')">Ver detalle (SweetAlert2)</button>
+                            <button class="btn btn-sm btn-outline-dark w-100 mt-2" onclick="window.Swal.fire('Balance','Total Due ${{ number_format($totalDue,2) }} — Balance ${{ number_format($totalBalance,2) }}','info')">Ver detalle (SweetAlert2)</button>
                         </div>
                     </div>
                 </div>
@@ -163,29 +163,29 @@
         document.addEventListener('DOMContentLoaded', function(){
             if(window.moment){
                 const el = document.getElementById('dash-moment');
-                if(el) el.textContent = moment().format('LLLL');
+                if(el) el.textContent = window.moment().format('LLLL');
                 document.querySelectorAll('.moment-from').forEach(e=>{
-                    e.textContent = moment(e.dataset.date).fromNow();
+                    e.textContent = window.moment(e.dataset.date).fromNow();
                 });
                 document.querySelectorAll('.moment-format').forEach(e=>{
-                    e.textContent = moment(e.dataset.date).format('MMM Do, YYYY');
+                    e.textContent = window.moment(e.dataset.date).format('MMM Do, YYYY');
                 });
             }
             if(window.$){
-                $('.select2-dash').select2({ width:'100%' });
-                $('#dash-date').datepicker({ dateFormat:'mm/dd/yy' });
-                $('#dash-apply').on('click', function(){
-                    const f = $('#dash-filter').val();
-                    const d = $('#dash-date').val();
-                    Swal.fire('Filtro aplicado', `Filtro: ${f} — Fecha: ${d||'cualquiera'}`, 'success');
+                window.$('.select2-dash').select2({ width:'100%' });
+                window.$('#dash-date').datepicker({ dateFormat:'mm/dd/yy' });
+                window.$('#dash-apply').on('click', function(){
+                    const f = window.$('#dash-filter').val();
+                    const d = window.$('#dash-date').val();
+                    window.Swal.fire('Filtro aplicado', `Filtro: ${f} — Fecha: ${d||'cualquiera'}`, 'success');
                 });
-                $('.slick-payments').slick({ dots:true, slidesToShow:1, autoplay:true, autoplaySpeed:3000 });
+                window.$('.slick-payments').slick({ dots:true, slidesToShow:1, autoplay:true, autoplaySpeed:3000 });
                 if(window.Masonry){
-                    new Masonry('.masonry-dash', { itemSelector: '.masonry-item-dash', columnWidth: '.masonry-item-dash', percentPosition:true, gutter:16 });
+                    new window.Masonry('.masonry-dash', { itemSelector: '.masonry-item-dash', columnWidth: '.masonry-item-dash', percentPosition:true, gutter:16 });
                 }
             }
             if(window.Swiper){
-                new Swiper('.swiper-leases', { loop:false, pagination:{ el:'.swiper-pagination', clickable:true }, slidesPerView:1 });
+                new window.Swiper('.swiper-leases', { loop:false, pagination:{ el:'.swiper-pagination', clickable:true }, slidesPerView:1 });
             }
             setTimeout(()=>{
                 const set = (id, val) => { const e=document.getElementById(id); if(e) e.innerHTML = val; };

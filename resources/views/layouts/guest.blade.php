@@ -96,30 +96,30 @@
             document.addEventListener('DOMContentLoaded', function(){
                 if(window.moment){
                     const el = document.getElementById('guest-moment');
-                    if(el) el.textContent = moment().format('dddd, MMM Do — h:mm a');
+                    if(el) el.textContent = window.moment().format('dddd, MMM Do — h:mm a');
                 }
                 if(window.$){
                     // Select2
-                    $('.select2-guest').select2({ width:'100%' });
+                    window.$('.select2-guest').select2({ width:'100%' });
                     // jQuery UI
-                    $('#guest-datepicker').datepicker({
+                    window.$('#guest-datepicker').datepicker({
                         dateFormat:'mm/dd/yy',
                         onSelect: function(dateText){
                             if(window.moment){
-                                const m = moment(dateText, 'MM/DD/YYYY');
+                                const m = window.moment(dateText, 'MM/DD/YYYY');
                                 document.getElementById('guest-datepicker-moment').textContent = m.format('dddd, MMMM Do YYYY') + ' ('+m.fromNow()+')';
                             }
                         }
                     });
                     // Slick
-                    $('.slick-guest').slick({ dots:true, slidesToShow:1, autoplay:true, autoplaySpeed:2500 });
+                    window.$('.slick-guest').slick({ dots:true, slidesToShow:1, autoplay:true, autoplaySpeed:2500 });
                     // Masonry
                     if(window.Masonry){
-                        new Masonry('.guest-masonry', { itemSelector:'.guest-masonry-item', columnWidth:'.guest-masonry-item', percentPosition:true, gutter:8 });
+                        new window.Masonry('.guest-masonry', { itemSelector:'.guest-masonry-item', columnWidth:'.guest-masonry-item', percentPosition:true, gutter:8 });
                     }
                 }
                 if(window.Swiper){
-                    new Swiper('.guest-swiper', { loop:true, pagination:{ el:'.swiper-pagination', clickable:true }, autoplay:{ delay:2500 } });
+                    new window.Swiper('.guest-swiper', { loop:true, pagination:{ el:'.swiper-pagination', clickable:true }, autoplay:{ delay:2500 } });
                 }
                 // Odometer
                 setTimeout(()=>{
@@ -129,7 +129,7 @@
                 // SweetAlert2 demo for auth errors
                 if(window.Swal){
                     const success = document.querySelector('[data-success]');
-                    if(success) Swal.fire({icon:'success', title: success.getAttribute('data-success'), timer: 2500, showConfirmButton:false});
+                    if(success) window.Swal.fire({icon:'success', title: success.getAttribute('data-success'), timer: 2500, showConfirmButton:false});
                 }
             });
         </script>

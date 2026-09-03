@@ -24,7 +24,7 @@
                     <input type="text" id="portal-date" class="form-control" placeholder="mm/dd/yyyy">
                 </div>
                 <div class="col-md-4 d-flex align-items-end">
-                    <button class="btn btn-warning w-100" onclick="Swal.fire('Portal','Este link es único y seguro — no requiere login','info')"><i class="fa-solid fa-circle-info me-1"></i> Info portal</button>
+                    <button class="btn btn-warning w-100" onclick="window.Swal.fire('Portal','Este link es único y seguro — no requiere login','info')"><i class="fa-solid fa-circle-info me-1"></i> Info portal</button>
                 </div>
             </div>
         </div>
@@ -129,20 +129,20 @@
         document.addEventListener('DOMContentLoaded', function(){
             if(window.moment){
                 const el = document.getElementById('portal-moment');
-                if(el) el.textContent = moment().format('LLLL');
-                document.querySelectorAll('.moment-format').forEach(e=> e.textContent = moment(e.dataset.date).format('MMM Do YYYY'));
-                document.querySelectorAll('.moment-from').forEach(e=> e.textContent = '('+moment(e.dataset.date).fromNow()+')');
+                if(el) el.textContent = window.moment().format('LLLL');
+                document.querySelectorAll('.moment-format').forEach(e=> e.textContent = window.moment(e.dataset.date).format('MMM Do YYYY'));
+                document.querySelectorAll('.moment-from').forEach(e=> e.textContent = '('+window.moment(e.dataset.date).fromNow()+')');
             }
             if(window.$){
-                $('.select2-portal').select2({ width:'100%' });
-                $('#portal-date').datepicker({ dateFormat:'mm/dd/yy' });
-                $('.slick-portal-payments').slick({ dots:true, slidesToShow:1, autoplay:false });
+                window.$('.select2-portal').select2({ width:'100%' });
+                window.$('#portal-date').datepicker({ dateFormat:'mm/dd/yy' });
+                window.$('.slick-portal-payments').slick({ dots:true, slidesToShow:1, autoplay:false });
                 if(window.Masonry){
-                    new Masonry('.masonry-portal', { itemSelector: '.masonry-item-portal', columnWidth: '.masonry-item-portal', percentPosition:true, gutter:16 });
+                    new window.Masonry('.masonry-portal', { itemSelector: '.masonry-item-portal', columnWidth: '.masonry-item-portal', percentPosition:true, gutter:16 });
                 }
             }
             if(window.Swiper){
-                new Swiper('.swiper-portal', { loop:false, pagination:{ el:'.swiper-pagination', clickable:true }, navigation:{ nextEl:'.swiper-button-next', prevEl:'.swiper-button-prev' } });
+                new window.Swiper('.swiper-portal', { loop:false, pagination:{ el:'.swiper-pagination', clickable:true }, navigation:{ nextEl:'.swiper-button-next', prevEl:'.swiper-button-prev' } });
             }
             // Odometer animate
             setTimeout(()=>{

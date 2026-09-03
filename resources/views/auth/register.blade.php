@@ -52,19 +52,19 @@
     <script>
         document.addEventListener('DOMContentLoaded', function(){
             if(window.$){
-                $('.select2-register').select2({ width:'100%' });
-                $('#movein-date').datepicker({
+                window.$('.select2-register').select2({ width:'100%' });
+                window.$('#movein-date').datepicker({
                     dateFormat: 'mm/dd/yy',
                     minDate: 0,
                     onSelect: function(dateText){
                         if(window.moment){
-                            const m = moment(dateText, 'MM/DD/YYYY');
+                            const m = window.moment(dateText, 'MM/DD/YYYY');
                             document.getElementById('movein-moment').textContent = 'Seleccionado: ' + m.format('dddd, MMMM Do YYYY') + ' (' + m.fromNow() + ')';
                         }
                     }
                 });
-                $('#register-form').on('submit', function(){
-                    if(window.Swal) Swal.fire({ icon:'success', title:'Creando cuenta', text:'Bienvenido a Nolascorent', timer:1500, showConfirmButton:false });
+                window.$('#register-form').on('submit', function(){
+                    if(window.Swal) window.Swal.fire({ icon:'success', title:'Creando cuenta', text:'Bienvenido a Nolascorent', timer:1500, showConfirmButton:false });
                 });
             }
         });
