@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\PropertyFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Property extends Model
+{
+    /** @use HasFactory<PropertyFactory> */
+    use HasFactory;
+
+    protected $fillable = [
+        'user_id',
+        'name',
+        'address',
+        'city',
+        'state',
+        'zip',
+        'property_type',
+        'bedrooms',
+        'bathrooms',
+        'monthly_rent',
+        'description',
+        'status',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'monthly_rent' => 'decimal:2',
+            'bedrooms' => 'integer',
+            'bathrooms' => 'integer',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<User, Property>
+     */
+    public function landlord(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * @return HasMany<Lease, Property>
+     */
+    public function leases(): HasMany
+    {
+        return $this->hasMany(Lease::class);
+    }
+
+    /**
+     * @return HasMany<MaintenanceRequest, Property>
+     */
+    public function maintenanceRequests(): HasMany
+    {
+        return $this->hasMany(MaintenanceRequest::class);
+    }
+}

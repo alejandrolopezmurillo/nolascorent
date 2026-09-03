@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\TenantFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
+
+class Tenant extends Model
+{
+    /** @use HasFactory<TenantFactory> */
+    use HasFactory;
+
+    protected $fillable = [
+        'first_name',
+        'last_name',
+        'email',
+        'phone',
+        'access_token',
+    ];
+
+    protected $hidden = [
+        'access_token',
+    ];
+
+    protected function casts(): array
+    {
+        return [];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Tenant $tenant): void {
+            if (empty($tenant->access_token)) {
+                $tenant->access_token = Str::random(64);
+            }
+        });
+    }
+
+    public function getFullNameAttribute(): string
+    {
+        return trim($this->first_name.' '.$this->last_name);
+    }
+
+    /**
+     * @return HasMany<Lease, Tenant>
+     */
+    public function leases(): HasMany
+    {
+        return $this->hasMany(Lease::class);
+    }
+
+    /**
+     * @return HasMany<MaintenanceRequest, Tenant>
+     */
+    public function maintenanceRequests(): HasMany
+    {
+        return $this->hasMany(MaintenanceRequest::class);
+    }
+
+    public function regenerateAccessToken(): string
+    {
+        $this->access_token = Str::random(64);
+        $this->save();
+
+        return $this->access_token;
+    }
+}
