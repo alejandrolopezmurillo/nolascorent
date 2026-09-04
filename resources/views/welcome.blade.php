@@ -811,39 +811,66 @@
         </div>
     </footer>
 
-    <!-- Fixed Mobile App-Style Bottom Dock for Landing Page -->
-    <nav class="d-lg-none fixed-bottom border-top text-white shadow-lg mobile-dock-nav"
+    <!-- Mobile App-Style Fixed Bottom Dock for Landing Page -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 text-white shadow-2xl transition-all"
+         style="background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-color: rgba(255, 255, 255, 0.12) !important; padding-bottom: env(safe-area-inset-bottom, 6px);"
          aria-label="Navegación Móvil Landing">
-        <div class="mobile-dock-grid">
-            <a href="#hero" class="mobile-dock-item text-slate-400 hover:text-white">
-                <i class="fa-solid fa-house text-slate-400"></i>
-                <span class="text-slate-400" x-text="lang === 'es' ? 'Inicio' : 'Home'">Inicio</span>
+        <div class="grid grid-cols-6 h-16 items-center px-1" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); height: 62px; align-items: center; width: 100%;">
+            <!-- 1. Inicio -->
+            <a href="#hero"
+               class="flex flex-col items-center justify-center py-1 text-decoration-none transition relative text-slate-400 hover:text-slate-200"
+               style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; min-width: 0;">
+                <i class="fa-solid fa-house mb-0.5 text-slate-400" style="font-size: 1.1rem;"></i>
+                <span class="text-[10px] text-slate-400 tracking-tight leading-tight truncate w-full text-center px-0.5" style="font-size: 10px;" x-text="lang === 'es' ? 'Inicio' : 'Home'">Inicio</span>
             </a>
-            <a href="#portal" class="mobile-dock-item text-white fw-bold">
-                <i class="fa-solid fa-key text-emerald-400"></i>
-                <span class="text-white" x-text="lang === 'es' ? 'Mi Portal' : 'Portal'">Mi Portal</span>
+
+            <!-- 2. Mi Portal -->
+            <a href="#portal"
+               class="flex flex-col items-center justify-center py-1 text-decoration-none transition relative text-white font-bold"
+               style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; min-width: 0;">
+                <i class="fa-solid fa-key mb-0.5 text-emerald-400" style="font-size: 1.1rem;"></i>
+                <span class="text-[10px] text-white font-bold tracking-tight leading-tight truncate w-full text-center px-0.5" style="font-size: 10px;" x-text="lang === 'es' ? 'Mi Portal' : 'Portal'">Mi Portal</span>
             </a>
-            <a href="#portfolio" class="mobile-dock-item text-slate-400 hover:text-white">
-                <i class="fa-solid fa-building text-slate-400"></i>
-                <span class="text-slate-400" x-text="lang === 'es' ? 'Inmuebles' : 'Homes'">Inmuebles</span>
+
+            <!-- 3. Inmuebles -->
+            <a href="#portfolio"
+               class="flex flex-col items-center justify-center py-1 text-decoration-none transition relative text-slate-400 hover:text-slate-200"
+               style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; min-width: 0;">
+                <i class="fa-solid fa-building mb-0.5 text-slate-400" style="font-size: 1.1rem;"></i>
+                <span class="text-[10px] text-slate-400 tracking-tight leading-tight truncate w-full text-center px-0.5" style="font-size: 10px;" x-text="lang === 'es' ? 'Inmuebles' : 'Homes'">Inmuebles</span>
             </a>
-            <a href="#platform" class="mobile-dock-item text-slate-400 hover:text-white">
-                <i class="fa-solid fa-shield-halved text-slate-400"></i>
-                <span class="text-slate-400" x-text="lang === 'es' ? 'Beneficios' : 'Benefits'">Beneficios</span>
+
+            <!-- 4. Beneficios -->
+            <a href="#platform"
+               class="flex flex-col items-center justify-center py-1 text-decoration-none transition relative text-slate-400 hover:text-slate-200"
+               style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; min-width: 0;">
+                <i class="fa-solid fa-shield-halved mb-0.5 text-slate-400" style="font-size: 1.1rem;"></i>
+                <span class="text-[10px] text-slate-400 tracking-tight leading-tight truncate w-full text-center px-0.5" style="font-size: 10px;" x-text="lang === 'es' ? 'Beneficios' : 'Benefits'">Beneficios</span>
             </a>
-            <a href="#" data-bs-toggle="modal" data-bs-target="#contactModal" class="mobile-dock-item text-slate-400 hover:text-white">
-                <i class="fa-solid fa-envelope text-slate-400"></i>
-                <span class="text-slate-400" x-text="lang === 'es' ? 'Contacto' : 'Contact'">Contacto</span>
+
+            <!-- 5. Contacto -->
+            <a href="#"
+               data-bs-toggle="modal" data-bs-target="#contactModal"
+               class="flex flex-col items-center justify-center py-1 text-decoration-none transition relative text-slate-400 hover:text-slate-200"
+               style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; min-width: 0;">
+                <i class="fa-solid fa-envelope mb-0.5 text-slate-400" style="font-size: 1.1rem;"></i>
+                <span class="text-[10px] text-slate-400 tracking-tight leading-tight truncate w-full text-center px-0.5" style="font-size: 10px;" x-text="lang === 'es' ? 'Contacto' : 'Contact'">Contacto</span>
             </a>
+
+            <!-- 6. Gestor / Dashboard -->
             @auth
-                <a href="{{ route('dashboard') }}" class="mobile-dock-item text-indigo-400 fw-bold">
-                    <i class="fa-solid fa-gauge-high text-indigo-400"></i>
-                    <span class="text-indigo-400">Dashboard</span>
+                <a href="{{ route('dashboard') }}"
+                   class="flex flex-col items-center justify-center py-1 text-decoration-none transition relative text-indigo-400 font-bold"
+                   style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; min-width: 0;">
+                    <i class="fa-solid fa-gauge-high mb-0.5 text-indigo-400" style="font-size: 1.1rem;"></i>
+                    <span class="text-[10px] text-indigo-400 font-bold tracking-tight leading-tight truncate w-full text-center px-0.5" style="font-size: 10px;">Dashboard</span>
                 </a>
             @else
-                <a href="{{ route('login') }}" class="mobile-dock-item text-slate-400 hover:text-white">
-                    <i class="fa-solid fa-user-tie text-slate-400"></i>
-                    <span class="text-slate-400" x-text="lang === 'es' ? 'Gestor' : 'Landlord'">Gestor</span>
+                <a href="{{ route('login') }}"
+                   class="flex flex-col items-center justify-center py-1 text-decoration-none transition relative text-slate-400 hover:text-slate-200"
+                   style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; min-width: 0;">
+                    <i class="fa-solid fa-user-tie mb-0.5 text-slate-400" style="font-size: 1.1rem;"></i>
+                    <span class="text-[10px] text-slate-400 tracking-tight leading-tight truncate w-full text-center px-0.5" style="font-size: 10px;" x-text="lang === 'es' ? 'Gestor' : 'Landlord'">Gestor</span>
                 </a>
             @endauth
         </div>
