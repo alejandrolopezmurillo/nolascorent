@@ -52,28 +52,40 @@
                         <span class="text-slate-500">Registrado el {{ $tenant->created_at->format('d/m/Y') }}</span>
                     </div>
 
-                    <!-- Token Box -->
-                    <div class="p-3 bg-light rounded-3 border d-flex justify-content-between align-items-center flex-wrap gap-2" data-token="{{ $tenant->access_token }}">
-                        <div class="small">
-                            <span class="text-muted d-block" style="font-size: 0.72rem;">ID de Acceso al Portal / Token:</span>
-                            <span class="fs-5 fw-bold text-dark me-2">#{{ $tenant->id }}</span>
-                            <span class="font-monospace fw-semibold text-indigo-600">{{ url('/tenant/'.$tenant->id) }}</span>
-                            <span class="d-none font-monospace">{{ $tenant->access_token }}</span>
+                    <!-- Credentials Box -->
+                    <div class="rounded-3 overflow-hidden" style="border: 1px solid #a7f3d0;">
+                        <!-- Header -->
+                        <div class="px-3 py-2 d-flex justify-content-between align-items-center" style="background: #f0fdf4; border-bottom: 1px solid #a7f3d0;">
+                            <span class="small fw-bold" style="color: #065f46;">
+                                <i class="fa-solid fa-id-badge me-1" style="color: #10b981;"></i>
+                                Credenciales de Acceso al Portal
+                            </span>
+                            <span class="rounded-pill px-2 py-0.5 fw-bold" style="background: #10b981; color: #fff; font-size: 0.65rem; letter-spacing: 0.05em;">USUARIO = CONTRASEÑA</span>
                         </div>
-                        <div class="d-flex align-items-center gap-2">
-                            <a href="{{ url('/tenant/'.$tenant->id) }}" target="_blank" class="btn btn-sm btn-outline-indigo rounded-pill px-3">
-                                <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Abrir Portal
-                            </a>
-                            <button type="button" @click="navigator.clipboard.writeText('{{ url('/tenant/'.$tenant->id) }}'); copied = true; setTimeout(() => copied = false, 2000)" class="btn btn-sm btn-light border rounded-pill px-3">
-                                <i class="fa-regular" :class="copied ? 'fa-check text-success' : 'fa-copy text-muted'"></i>
-                                <span x-text="copied ? '¡Copiado!' : 'Copiar'">Copiar</span>
-                            </button>
-                            <form method="POST" action="{{ route('tenants.regenerate', $tenant) }}" onsubmit="return confirm('¿Regenerar enlace? El enlace anterior quedará invalidado.')" class="d-inline">
-                                @csrf
-                                <button type="submit" class="btn btn-sm btn-light border text-muted rounded-pill px-2.5" title="Regenerar Token">
-                                    <i class="fa-solid fa-rotate text-xs"></i>
+                        <!-- ID Display -->
+                        <div class="p-3 bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div>
+                                <div class="text-muted" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px;">ID de Inquilino (usuario y contraseña)</div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="fw-bold font-monospace" style="font-size: 1.6rem; color: #0f172a; letter-spacing: -0.02em;">#{{ $tenant->id }}</span>
+                                    <span class="text-muted small">→</span>
+                                    <span class="small text-indigo-600 fw-semibold font-monospace">{{ url('/tenant/'.$tenant->id) }}</span>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <a href="{{ url('/tenant/'.$tenant->id) }}" target="_blank"
+                                   class="btn btn-sm rounded-pill px-3 fw-semibold text-white"
+                                   style="background: #4f46e5; border: none; font-size: 0.78rem;">
+                                    <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Abrir Portal
+                                </a>
+                                <button type="button"
+                                        @click="navigator.clipboard.writeText('{{ $tenant->id }}'); copied = true; setTimeout(() => copied = false, 2000)"
+                                        class="btn btn-sm rounded-pill px-3 fw-semibold"
+                                        style="background: #f1f5f9; border: 1px solid #e2e8f0; font-size: 0.78rem;">
+                                    <i class="fa-regular" :class="copied ? 'fa-check text-success' : 'fa-copy'"></i>
+                                    <span x-text="copied ? '¡Copiado!' : 'Copiar ID'">Copiar ID</span>
                                 </button>
-                            </form>
+                            </div>
                         </div>
                     </div>
                 </div>

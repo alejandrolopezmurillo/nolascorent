@@ -46,14 +46,14 @@
 
                     <!-- Informational Notice -->
                     <div class="col-12">
-                        <div class="p-3 rounded-3 bg-indigo-50 border border-indigo-100 d-flex gap-3 align-items-start text-dark">
-                            <div class="w-8 h-8 rounded-circle bg-indigo-600 text-white d-flex align-items-center justify-content-center shrink-0 mt-0.5">
-                                <i class="fa-solid fa-shield-halved text-xs"></i>
+                        <div class="p-3 rounded-3 d-flex gap-3 align-items-start text-dark" style="background: #f0fdf4; border: 1px solid #a7f3d0;">
+                            <div class="d-flex align-items-center justify-content-center flex-shrink-0 mt-0.5" style="width: 32px; height: 32px; border-radius: 50%; background: #10b981; color: #fff;">
+                                <i class="fa-solid fa-id-badge" style="font-size: 0.85rem;"></i>
                             </div>
                             <div class="small">
-                                <strong class="d-block mb-0.5" x-text="currentLang === 'es' ? 'Generación Automática de Token Seguro' : 'Automatic Cryptographic Token Generation'">Generación Automática de Token Seguro</strong>
-                                <span class="text-muted" x-text="currentLang === 'es' ? 'Al registrar al arrendatario se creará un token SHA-256 de 64 caracteres único para su portal sin contraseña.' : 'Upon creating the tenant, a unique 64-character SHA-256 token is minted for passwordless self-service access.'">
-                                    Al registrar al arrendatario se creará un token SHA-256 de 64 caracteres único para su portal sin contraseña.
+                                <strong class="d-block mb-1" style="color: #065f46;" x-text="currentLang === 'es' ? 'Acceso al Portal por ID' : 'Portal Access by ID'">Acceso al Portal por ID</strong>
+                                <span class="text-muted" x-text="currentLang === 'es' ? 'Al registrar al inquilino el sistema le asignará un ID único. Ese ID es su usuario y contraseña para ingresar al portal desde la página de inicio.' : 'When the tenant is created, the system assigns a unique ID. That ID is their username and password to access the portal from the home page.'">
+                                    Al registrar al inquilino el sistema le asignará un ID único. Ese ID es su usuario y contraseña para ingresar al portal desde la página de inicio.
                                 </span>
                             </div>
                         </div>

@@ -40,7 +40,7 @@ class TenantController extends Controller
 
         $tenant = Tenant::create($validated);
 
-        return redirect()->route('tenants.show', $tenant)->with('success', 'Tenant created. Portal link: '.url('/tenant/'.$tenant->access_token));
+        return redirect()->route('tenants.show', $tenant)->with('success', 'Inquilino registrado. ID de acceso al portal: #'.$tenant->id.' — El inquilino ingresa con su ID como usuario y contraseña.');
     }
 
     public function show(Request $request, Tenant $tenant): View
