@@ -19,6 +19,7 @@ class Tenant extends Model
         'last_name',
         'email',
         'phone',
+        'portal_code',
         'access_token',
     ];
 
@@ -38,6 +39,13 @@ class Tenant extends Model
                 $tenant->access_token = Str::random(64);
             }
         });
+
+        static::created(function (Tenant $tenant): void {
+            if (empty($tenant->portal_code)) {
+                $tenant->portal_code = (string) $tenant->id;
+                $tenant->saveQuietly();
+            }
+        });
     }
 
     public static function findByAccessKey(string|int $key): ?self
@@ -47,7 +55,8 @@ class Tenant extends Model
             return null;
         }
 
-        return self::where('access_token', $clean)
+        return self::where('portal_code', $clean)
+            ->orWhere('access_token', $clean)
             ->orWhere('id', is_numeric($clean) ? (int) $clean : 0)
             ->first();
     }

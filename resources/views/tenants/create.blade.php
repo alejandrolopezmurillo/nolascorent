@@ -44,6 +44,25 @@
                         @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
+                    <!-- Portal Code -->
+                    <div class="col-12">
+                        <div class="p-3 rounded-3 d-flex gap-3 align-items-start" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+                            <div class="flex-grow-1">
+                                <label class="form-label fw-bold small text-dark d-flex justify-content-between align-items-center">
+                                    <span x-text="currentLang === 'es' ? 'Código de Acceso al Portal (ID de Inquilino)' : 'Portal Access Code (Tenant ID)'">Código de Acceso al Portal (ID de Inquilino)</span>
+                                    <span class="text-muted fw-normal" style="font-size: 0.72rem;" x-text="currentLang === 'es' ? 'Opcional — si no se define, el sistema asigna el ID automático' : 'Optional — if blank, the system auto-assigns the ID'">Opcional</span>
+                                </label>
+                                <input name="portal_code"
+                                       value="{{ old('portal_code') }}"
+                                       class="form-control rounded-3 font-monospace @error('portal_code') is-invalid @enderror"
+                                       :placeholder="currentLang === 'es' ? 'Ej: 101, JUAN24, 2024-001 (dejar vacío para ID automático)' : 'E.g. 101, JOHN24 (leave blank for auto ID)'"
+                                       style="letter-spacing: 0.05em;">
+                                @error('portal_code')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                <div class="mt-1 small text-muted" x-text="currentLang === 'es' ? 'Este código será el usuario y contraseña del inquilino para acceder al portal.' : 'This code will be the tenant username and password to access the portal.'"></div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Informational Notice -->
                     <div class="col-12">
                         <div class="p-3 rounded-3 d-flex gap-3 align-items-start text-dark" style="background: #f0fdf4; border: 1px solid #a7f3d0;">

@@ -62,28 +62,43 @@
                             </span>
                             <span class="rounded-pill px-2 py-0.5 fw-bold" style="background: #10b981; color: #fff; font-size: 0.65rem; letter-spacing: 0.05em;">USUARIO = CONTRASEÑA</span>
                         </div>
-                        <!-- ID Display -->
+                        <!-- Code Display -->
                         <div class="p-3 bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
                             <div>
-                                <div class="text-muted" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px;">ID de Inquilino (usuario y contraseña)</div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <span class="fw-bold font-monospace" style="font-size: 1.6rem; color: #0f172a; letter-spacing: -0.02em;">#{{ $tenant->id }}</span>
-                                    <span class="text-muted small">→</span>
-                                    <span class="small text-indigo-600 fw-semibold font-monospace">{{ url('/tenant/'.$tenant->id) }}</span>
+                                <div class="text-muted" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px;">
+                                    Código de Acceso (usuario y contraseña)
                                 </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="fw-bold font-monospace" style="font-size: 1.6rem; color: #0f172a; letter-spacing: -0.02em;">
+                                        {{ $tenant->portal_code ?? $tenant->id }}
+                                    </span>
+                                    <span class="text-muted small">→</span>
+                                    <span class="small fw-semibold font-monospace" style="color: #4f46e5;">
+                                        {{ url('/tenant/'.($tenant->portal_code ?? $tenant->id)) }}
+                                    </span>
+                                </div>
+                                @if($tenant->portal_code)
+                                    <div class="text-muted mt-1" style="font-size: 0.7rem;">
+                                        <i class="fa-solid fa-circle-check me-1" style="color: #10b981;"></i>Código personalizado por el administrador
+                                    </div>
+                                @else
+                                    <div class="text-muted mt-1" style="font-size: 0.7rem;">
+                                        <i class="fa-solid fa-info-circle me-1" style="color: #94a3b8;"></i>ID automático del sistema
+                                    </div>
+                                @endif
                             </div>
                             <div class="d-flex align-items-center gap-2">
-                                <a href="{{ url('/tenant/'.$tenant->id) }}" target="_blank"
+                                <a href="{{ url('/tenant/'.($tenant->portal_code ?? $tenant->id)) }}" target="_blank"
                                    class="btn btn-sm rounded-pill px-3 fw-semibold text-white"
                                    style="background: #4f46e5; border: none; font-size: 0.78rem;">
                                     <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Abrir Portal
                                 </a>
                                 <button type="button"
-                                        @click="navigator.clipboard.writeText('{{ $tenant->id }}'); copied = true; setTimeout(() => copied = false, 2000)"
+                                        @click="navigator.clipboard.writeText('{{ $tenant->portal_code ?? $tenant->id }}'); copied = true; setTimeout(() => copied = false, 2000)"
                                         class="btn btn-sm rounded-pill px-3 fw-semibold"
                                         style="background: #f1f5f9; border: 1px solid #e2e8f0; font-size: 0.78rem;">
                                     <i class="fa-regular" :class="copied ? 'fa-check text-success' : 'fa-copy'"></i>
-                                    <span x-text="copied ? '¡Copiado!' : 'Copiar ID'">Copiar ID</span>
+                                    <span x-text="copied ? '¡Copiado!' : 'Copiar Código'">Copiar Código</span>
                                 </button>
                             </div>
                         </div>

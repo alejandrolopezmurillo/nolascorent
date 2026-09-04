@@ -36,11 +36,14 @@ class TenantController extends Controller
             'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'unique:tenants,email'],
             'phone' => ['nullable', 'string', 'max:50'],
+            'portal_code' => ['nullable', 'string', 'max:50', 'unique:tenants,portal_code'],
         ]);
 
         $tenant = Tenant::create($validated);
 
-        return redirect()->route('tenants.show', $tenant)->with('success', 'Inquilino registrado. ID de acceso al portal: #'.$tenant->id.' — El inquilino ingresa con su ID como usuario y contraseña.');
+        $code = $tenant->portal_code ?? $tenant->id;
+
+        return redirect()->route('tenants.show', $tenant)->with('success', 'Inquilino registrado. Código de acceso al portal: '.$code.' — El inquilino ingresa con ese código como usuario y contraseña.');
     }
 
     public function show(Request $request, Tenant $tenant): View
@@ -62,11 +65,12 @@ class TenantController extends Controller
             'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'unique:tenants,email,'.$tenant->id],
             'phone' => ['nullable', 'string', 'max:50'],
+            'portal_code' => ['nullable', 'string', 'max:50', 'unique:tenants,portal_code,'.$tenant->id],
         ]);
 
         $tenant->update($validated);
 
-        return redirect()->route('tenants.index')->with('success', 'Tenant updated.');
+        return redirect()->route('tenants.show', $tenant)->with('success', 'Inquilino actualizado. Código de portal: '.($tenant->portal_code ?? $tenant->id));
     }
 
     public function destroy(Tenant $tenant): RedirectResponse

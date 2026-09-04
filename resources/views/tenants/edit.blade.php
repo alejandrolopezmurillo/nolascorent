@@ -23,19 +23,35 @@
     <div class="py-6 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8" x-data="{ copied: false }">
         <div class="bg-white rounded-4 border shadow-sm p-4 p-md-5">
             <!-- Active Portal Credentials Banner -->
-            <div class="p-3.5 rounded-3 bg-light border mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <div>
-                    <span class="small text-muted d-block" style="font-size: 0.72rem;" x-text="currentLang === 'es' ? 'Portal de Autoservicio Asignado:' : 'Assigned Self-Service Portal:'">Portal de Autoservicio Asignado:</span>
-                    <span class="font-monospace small text-indigo-600 fw-semibold">{{ url('/tenant/'.$tenant->access_token) }}</span>
+            <div class="rounded-3 overflow-hidden mb-4" style="border: 1px solid #a7f3d0;">
+                <div class="px-3 py-2 d-flex justify-content-between align-items-center" style="background: #f0fdf4; border-bottom: 1px solid #a7f3d0;">
+                    <span class="small fw-bold" style="color: #065f46;">
+                        <i class="fa-solid fa-id-badge me-1" style="color: #10b981;"></i>
+                        <span x-text="currentLang === 'es' ? 'Credencial de Acceso al Portal' : 'Portal Access Credential'">Credencial de Acceso al Portal</span>
+                    </span>
+                    <span class="rounded-pill px-2 fw-bold" style="background: #10b981; color: #fff; font-size: 0.65rem; letter-spacing: 0.05em;">USUARIO = CONTRASEÑA</span>
                 </div>
-                <div class="d-flex gap-2">
-                    <a href="{{ url('/tenant/'.$tenant->access_token) }}" target="_blank" class="btn btn-sm btn-outline-indigo rounded-pill px-3 py-1">
-                        <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> <span x-text="currentLang === 'es' ? 'Abrir' : 'Open'">Abrir</span>
-                    </a>
-                    <button type="button" @click="navigator.clipboard.writeText('{{ url('/tenant/'.$tenant->access_token) }}'); copied = true; setTimeout(() => copied = false, 2000)" class="btn btn-sm btn-light border rounded-pill px-3 py-1">
-                        <i class="fa-regular" :class="copied ? 'fa-check text-success' : 'fa-copy text-muted'"></i>
-                        <span x-text="copied ? (currentLang === 'es' ? '¡Copiado!' : 'Copied!') : (currentLang === 'es' ? 'Copiar' : 'Copy')">Copiar</span>
-                    </button>
+                <div class="px-3 py-2 bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <span class="text-muted d-block" style="font-size: 0.7rem;" x-text="currentLang === 'es' ? 'Código actual de acceso:' : 'Current access code:'">Código actual:</span>
+                        <span class="fw-bold font-monospace fs-5 text-dark">{{ $tenant->portal_code ?? $tenant->id }}</span>
+                        <span class="text-muted small ms-1">→ {{ url('/tenant/'.($tenant->portal_code ?? $tenant->id)) }}</span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{{ url('/tenant/'.($tenant->portal_code ?? $tenant->id)) }}" target="_blank"
+                           class="btn btn-sm rounded-pill px-3 fw-semibold text-white"
+                           style="background: #4f46e5; border: none; font-size: 0.78rem;">
+                            <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>
+                            <span x-text="currentLang === 'es' ? 'Abrir Portal' : 'Open Portal'">Abrir</span>
+                        </a>
+                        <button type="button"
+                                @click="navigator.clipboard.writeText('{{ $tenant->portal_code ?? $tenant->id }}'); copied = true; setTimeout(() => copied = false, 2000)"
+                                class="btn btn-sm rounded-pill px-3 fw-semibold"
+                                style="background: #f1f5f9; border: 1px solid #e2e8f0; font-size: 0.78rem;">
+                            <i class="fa-regular" :class="copied ? 'fa-check text-success' : 'fa-copy'"></i>
+                            <span x-text="copied ? '¡Copiado!' : 'Copiar'">Copiar</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -66,6 +82,23 @@
                         <label class="form-label fw-bold small text-dark"><span x-text="currentLang === 'es' ? 'Teléfono / WhatsApp' : 'Phone / WhatsApp'">Teléfono / WhatsApp</span></label>
                         <input name="phone" value="{{ old('phone', $tenant->phone) }}" class="form-control rounded-3 @error('phone') is-invalid @enderror">
                         @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <!-- Portal Code -->
+                    <div class="col-12">
+                        <div class="p-3 rounded-3" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+                            <label class="form-label fw-bold small text-dark d-flex justify-content-between align-items-center mb-1">
+                                <span x-text="currentLang === 'es' ? 'Código de Acceso al Portal' : 'Portal Access Code'">Código de Acceso al Portal</span>
+                                <span class="text-muted fw-normal" style="font-size: 0.72rem;" x-text="currentLang === 'es' ? 'Si se deja vacío, se mantiene el actual' : 'If blank, the current code is kept'">Opcional</span>
+                            </label>
+                            <input name="portal_code"
+                                   value="{{ old('portal_code', $tenant->portal_code) }}"
+                                   class="form-control rounded-3 font-monospace @error('portal_code') is-invalid @enderror"
+                                   :placeholder="currentLang === 'es' ? 'Ej: 101, JUAN24 (dejar vacío para mantener actual)' : 'E.g. 101, JOHN24 (leave blank to keep current)'"
+                                   style="letter-spacing: 0.05em;">
+                            @error('portal_code')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <div class="mt-1 small text-muted" x-text="currentLang === 'es' ? 'Este código es el usuario y contraseña del inquilino para su portal.' : 'This code is the tenant username and password for their portal.'"></div>
+                        </div>
                     </div>
                 </div>
 
