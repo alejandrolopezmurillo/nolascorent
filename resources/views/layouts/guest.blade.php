@@ -186,16 +186,6 @@
             </footer>
         </div>
     @else
-        @php
-            $hasProperties = \Illuminate\Support\Facades\Schema::hasTable('properties');
-            $hasLeases = \Illuminate\Support\Facades\Schema::hasTable('leases');
-            $hasPayments = \Illuminate\Support\Facades\Schema::hasTable('payments');
-
-            $authPropCount = $hasProperties ? \App\Models\Property::count() : 0;
-            $authLeaseCount = $hasLeases ? \App\Models\Lease::where('status', 'active')->count() : 0;
-            $authRevenueTotal = $hasPayments ? (float)\App\Models\Payment::where('status', 'paid')->sum('amount') : 0.0;
-        @endphp
-
         <div class="min-vh-100 d-flex flex-column flex-lg-row">
             <!-- Left Side: Enterprise Showcase Panel (Visible on lg screens) -->
             <div class="col-lg-5 col-xl-4 d-none d-lg-flex flex-column justify-content-between p-5 text-white position-relative" style="background: linear-gradient(145deg, #090d16 0%, #0f172a 60%, #1e1b4b 100%);">
@@ -234,45 +224,6 @@
                         Toma el control de tu portafolio inmobiliario: contratos vigentes, recargos por mora automatizados y portal de autoservicio para tus arrendatarios.
                     </p>
 
-                    <!-- Live Metrics Ticker from Real DB -->
-                    <div class="p-3 rounded-3 mb-4" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); backdrop-filter: blur(10px);">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="small text-slate-400 fw-semibold" x-text="t('auth_live_metrics_label')">Métricas en Tiempo Real:</span>
-                            <span class="badge bg-emerald-500 bg-opacity-20 text-emerald-300 border border-emerald-500 border-opacity-30 rounded-pill small" x-text="t('auth_db_sync')">
-                                BD SINCRONIZADA
-                            </span>
-                        </div>
-                        <div class="row text-center g-2 pt-1">
-                            <div class="col-4 border-end border-slate-700">
-                                <div class="fw-bold fs-5 text-white">{{ $authPropCount }}</div>
-                                <div class="small text-slate-400" style="font-size: 0.75rem;" x-text="t('stat_props')">Propiedades</div>
-                            </div>
-                            <div class="col-4 border-end border-slate-700">
-                                <div class="fw-bold fs-5 text-white">{{ $authLeaseCount }}</div>
-                                <div class="small text-slate-400" style="font-size: 0.75rem;" x-text="t('stat_leases')">Contratos</div>
-                            </div>
-                            <div class="col-4">
-                                <div class="fw-bold fs-5 text-emerald-400">${{ number_format($authRevenueTotal, 0) }}</div>
-                                <div class="small text-slate-400" style="font-size: 0.75rem;" x-text="t('stat_revenue_short')">Cobrado</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Feature checklist -->
-                    <div class="d-flex flex-column gap-2 small text-slate-300">
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="fa-solid fa-circle-check text-emerald-400"></i>
-                            <span x-text="t('auth_feat_1')">Cálculo de mora por contrato con días de gracia</span>
-                        </div>
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="fa-solid fa-circle-check text-emerald-400"></i>
-                            <span x-text="t('auth_feat_2')">Enlace seguro de 64 caracteres por inquilino</span>
-                        </div>
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="fa-solid fa-circle-check text-emerald-400"></i>
-                            <span x-text="t('auth_feat_3')">Generación automática de contratos y recibos DomPDF</span>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- Footer of Sidebar -->
