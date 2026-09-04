@@ -100,15 +100,14 @@ class LandingPageTest extends TestCase
         $response->assertDontSee('SISTEMA EN VIVO · BASE DE DATOS REAL');
     }
 
-    public function test_landing_page_does_not_display_removed_footer_text(): void
+    public function test_landing_page_footer_displays_powered_by_hamster_software_and_ascii_comment(): void
     {
         $response = $this->get('/');
 
         $response->assertStatus(200);
-        $response->assertDontSee('Powered by');
-        $response->assertDontSee('Hamster Software');
-        $response->assertDontSee('Infraestructura de arrendamiento');
-        $response->assertDontSee('Portal & Servicios');
+        $response->assertSee('Powered by');
+        $response->assertSee('Hamster Software');
+        $response->assertSee('https://www.hamstersoftware.com/');
         $response->assertSee('██╗  ██╗ █████╗', false);
     }
 
