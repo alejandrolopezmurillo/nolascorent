@@ -57,23 +57,4 @@
         </button>
     </form>
 
-    <!-- Register Link -->
-    @if (Route::has('register'))
-        <div class="text-center pt-3 border-top small text-muted">
-            <span x-text="t('login_no_account')">¿No tienes cuenta aún?</span>
-            <a href="{{ route('register') }}" class="fw-bold text-indigo-600 text-decoration-none ms-1" x-text="t('login_register_link')">
-                Regístrate aquí
-            </a>
-        </div>
-    @endif
-
-    <!-- Tenant Portal Info Box -->
-    <div class="mt-4 p-3 rounded-3 bg-light border small text-muted">
-        <div class="d-flex gap-2 align-items-start">
-            <i class="fa-solid fa-circle-info text-indigo-600 mt-1"></i>
-            <span x-text="t('login_tenant_notice')">
-                ¿Eres inquilino? Accede mediante tu enlace seguro sin contraseña enviado por tu arrendador.
-            </span>
-        </div>
-    </div>
 </x-guest-layout>
