@@ -140,10 +140,7 @@
 
             <header style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid rgba(226, 232, 240, 0.8); position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 8px rgba(15, 23, 42, 0.06);">
                 <div class="container-fluid px-4 px-lg-5 py-3 d-flex justify-content-between align-items-center">
-                    <a href="/" class="d-flex align-items-center gap-3 text-decoration-none">
-                        <div class="d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #ffffff; box-shadow: 0 4px 10px rgba(15, 23, 42, 0.25);">
-                            <i class="fa-solid fa-city" style="color: #818cf8; font-size: 1rem;"></i>
-                        </div>
+                    <a href="/" class="d-flex align-items-center text-decoration-none">
                         <div>
                             <div class="heading-font fw-bold" style="font-size: 1.25rem; color: #0f172a; letter-spacing: -0.03em; line-height: 1.1;">
                                 Nolasco<span style="color: #4f46e5;">rent</span>
@@ -195,10 +192,7 @@
 
                 <!-- Brand Header -->
                 <div class="position-relative" style="z-index: 2;">
-                    <a href="/" class="d-inline-flex align-items-center gap-3 text-decoration-none">
-                        <div class="d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; border-radius: 12px; background: #1e293b; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.15);">
-                            <i class="fa-solid fa-city text-indigo-400" style="font-size: 1.25rem;"></i>
-                        </div>
+                    <a href="/" class="d-inline-flex align-items-center text-decoration-none">
                         <div>
                             <div class="heading-font fw-bold" style="font-size: 1.4rem; color: #ffffff; letter-spacing: -0.03em;">
                                 Nolasco<span style="color: #818cf8;">rent</span>
@@ -255,9 +249,6 @@
                         <!-- Mobile Logo (visible on small screens) -->
                         <div class="d-lg-none text-center mb-4">
                             <a href="/" class="d-inline-flex align-items-center gap-2 text-decoration-none">
-                                <div class="d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; border-radius: 10px; background: #0f172a; color: #ffffff;">
-                                    <i class="fa-solid fa-city text-indigo-400"></i>
-                                </div>
                                 <span class="heading-font fw-bold text-dark fs-4">Nolasco<span style="color: #4f46e5;">rent</span></span>
                             </a>
                         </div>

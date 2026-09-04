@@ -100,14 +100,15 @@ class LandingPageTest extends TestCase
         $response->assertDontSee('SISTEMA EN VIVO · BASE DE DATOS REAL');
     }
 
-    public function test_landing_page_footer_displays_powered_by_hamster_software_and_ascii_comment(): void
+    public function test_landing_page_does_not_display_removed_footer_text(): void
     {
         $response = $this->get('/');
 
         $response->assertStatus(200);
-        $response->assertSee('Powered by');
-        $response->assertSee('Hamster Software');
-        $response->assertSee('https://www.hamstersoftware.com/');
+        $response->assertDontSee('Powered by');
+        $response->assertDontSee('Hamster Software');
+        $response->assertDontSee('Infraestructura de arrendamiento');
+        $response->assertDontSee('Portal & Servicios');
         $response->assertSee('██╗  ██╗ █████╗', false);
     }
 
@@ -116,7 +117,7 @@ class LandingPageTest extends TestCase
         $response = $this->get('/');
 
         $response->assertStatus(200);
-        $response->assertSee('Ingresar al Portal con Token');
+        $response->assertSee('Ingresar al Portal con tu ID');
         $response->assertSee('data-bs-target="#tenantAccessModal"', false);
         $response->assertSee('id="tenantAccessModal"', false);
         $response->assertSee('nav_tenant_token_btn:', false);

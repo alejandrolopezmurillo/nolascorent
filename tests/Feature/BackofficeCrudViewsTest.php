@@ -66,7 +66,7 @@ class BackofficeCrudViewsTest extends TestCase
         $resShow = $this->get(route('tenants.show', $this->tenant));
         $resShow->assertStatus(200);
         $resShow->assertSee('Alejandro Vargas');
-        $resShow->assertSee($this->tenant->access_token);
+        $resShow->assertSee($this->tenant->portal_code);
     }
 
     public function test_landlord_can_view_leases_crud_views(): void

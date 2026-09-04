@@ -307,17 +307,9 @@
         <div class="container py-3">
             <div class="d-flex justify-content-between align-items-center">
                 <!-- Brand Logo -->
-                <a href="/" class="d-flex align-items-center gap-3 text-decoration-none">
-                    <div class="d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #ffffff; box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);">
-                        <i class="fa-solid fa-city text-indigo-400" style="font-size: 1.25rem;"></i>
-                    </div>
-                    <div>
-                        <div class="heading-font fw-bold" style="font-size: 1.35rem; color: #0f172a; letter-spacing: -0.03em; line-height: 1.1;">
-                            Nolasco<span style="color: #4f46e5;">rent</span>
-                        </div>
-                        <div class="text-xs fw-semibold text-muted text-uppercase tracking-wider" style="font-size: 0.68rem; margin-top: -2px;">
-                            Enterprise PropTech
-                        </div>
+                <a href="/" class="d-flex align-items-center text-decoration-none">
+                    <div class="heading-font fw-bold" style="font-size: 1.35rem; color: #0f172a; letter-spacing: -0.03em; line-height: 1.1;">
+                        Nolasco<span style="color: #4f46e5;">rent</span>
                     </div>
                 </a>
 
@@ -735,52 +727,6 @@
         </div>
     </section>
 
-    <!-- Corporate Footer -->
-    <footer class="mb-5 pb-4 mb-lg-0 pb-lg-0" style="background: #0f172a; color: #94a3b8;">
-        <div class="container py-5">
-            <div class="row g-4 justify-content-between mb-4">
-                <div class="col-lg-6">
-                    <div class="d-flex align-items-center gap-3 mb-3">
-                        <div class="d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #1e293b, #334155); border: 1px solid rgba(255,255,255,0.08);">
-                            <i class="fa-solid fa-city" style="color: #818cf8;"></i>
-                        </div>
-                        <span class="heading-font fw-bold" style="font-size: 1.4rem; color: #fff;">Nolasco<span style="color: #818cf8;">rent</span></span>
-                    </div>
-                    <p class="small mb-4" style="color: #64748b; max-width: 380px; line-height: 1.7;" x-text="t('footer_desc')">
-                        Infraestructura empresarial de gestión de arrendamientos con portal seguro para inquilinos.
-                    </p>
-                    <div class="d-flex align-items-center gap-2">
-                        <div class="lang-toggle-btn" @click="toggleLanguage()" style="background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12);">
-                            <span class="lang-option" :class="{ 'active': lang === 'es' }">Español</span>
-                            <span class="lang-option" :class="{ 'active': lang === 'en' }">English</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6">
-                    <h6 class="fw-bold mb-3 text-uppercase small" style="color: #fff; letter-spacing: 0.06em;" x-text="t('footer_col_platform')">Plataforma</h6>
-                    <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
-                        <li><a href="#portfolio" class="text-decoration-none" style="color: #64748b; transition: color 0.2s;" onmouseover="this.style.color='#a5b4fc'" onmouseout="this.style.color='#64748b'" x-text="t('nav_properties')">Propiedades</a></li>
-                        <li><a href="#portal" class="text-decoration-none" style="color: #64748b; transition: color 0.2s;" onmouseover="this.style.color='#a5b4fc'" onmouseout="this.style.color='#64748b'" x-text="t('nav_portal')">Portal Inquilino</a></li>
-                        <li><a href="#platform" class="text-decoration-none" style="color: #64748b; transition: color 0.2s;" onmouseover="this.style.color='#a5b4fc'" onmouseout="this.style.color='#64748b'" x-text="t('nav_platform')">Plataforma</a></li>
-                        <li><a href="{{ route('login') }}" class="text-decoration-none" style="color: #64748b; transition: color 0.2s;" onmouseover="this.style.color='#a5b4fc'" onmouseout="this.style.color='#64748b'" x-text="t('btn_login')">Acceso Propietarios</a></li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="pt-4 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2" style="border-top: 1px solid rgba(255,255,255,0.06); font-size: 0.78rem;">
-                <div class="d-flex flex-wrap align-items-center gap-2" style="color: #475569;">
-                    <span>&copy; {{ date('Y') }} Nolascorent.</span>
-                    <span style="color: #1e293b;">·</span>
-                    <span><i class="fa-solid fa-shield-halved me-1" style="color: #10b981;"></i>Plataforma Segura</span>
-                    <span style="color: #1e293b;">·</span>
-                    <span>Powered by <a href="https://www.hamstersoftware.com/" target="_blank" rel="noopener noreferrer" style="color: #818cf8; text-decoration: none; font-weight: 600;">Hamster Software</a></span>
-                </div>
-                <a href="#" class="text-decoration-none" style="color: #475569; transition: color 0.2s;" data-bs-toggle="modal" data-bs-target="#contactModal"
-                   onmouseover="this.style.color='#818cf8'" onmouseout="this.style.color='#475569'" x-text="t('nav_contact')">Contacto</a>
-            </div>
-        </div>
-    </footer>
 
     <!-- Mobile App-Style Fixed Bottom Dock for Landing Page -->
     <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 text-white shadow-2xl transition-all"
@@ -1075,8 +1021,6 @@
                 cta_banner_title: '¿Listo para acceder a tu información de arrendamiento?',
                 cta_banner_desc: 'Ingresa con tu ID de inquilino para consultar recibos, contrato y reportar solicitudes de mantenimiento.',
                 btn_start_free: 'Crear Cuenta Gratis',
-                footer_desc: 'Infraestructura de arrendamiento con portal seguro para inquilinos, contratos digitales verificados y atención directa de incidencias.',
-                footer_col_platform: 'Portal & Servicios',
                 all_rights_reserved: 'Todos los derechos reservados.',
                 modal_rent: 'Renta',
                 modal_close: 'Cerrar',
@@ -1176,8 +1120,6 @@
                 cta_banner_title: 'Ready to access your tenancy information?',
                 cta_banner_desc: 'Sign in with your Tenant ID to view receipts, contracts, and submit maintenance tickets.',
                 btn_start_free: 'Create Free Account',
-                footer_desc: 'Tenancy management platform with secure self-service portals, verified digital contracts, and direct repair ticketing.',
-                footer_col_platform: 'Portal & Services',
                 all_rights_reserved: 'All rights reserved.',
                 modal_rent: 'Rent',
                 modal_close: 'Close',
