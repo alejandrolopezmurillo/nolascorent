@@ -655,110 +655,80 @@
     </section>
 
     <!-- Tenant Experience Features Grid -->
-    <section id="platform" class="py-5" style="background-color: #f8fafc;">
+    <section id="platform" class="py-5" style="background: linear-gradient(180deg, #f8fafc 0%, #f0f4ff 100%);">
         <div class="container py-4">
-            <div class="text-center max-w-2xl mx-auto mb-5">
-                <span class="corp-badge corp-badge-primary mb-2" x-text="t('features_badge')">BENEFICIOS PARA EL ARRENDATARIO</span>
-                <h2 class="heading-font fw-bold fs-2 text-dark" x-text="t('features_title')">
-                    Una Experiencia de Arrendamiento Moderna y Segura
+            <div class="text-center mb-5">
+                <span class="corp-badge corp-badge-primary mb-3" x-text="t('features_badge')">VENTAJAS PARA EL INQUILINO</span>
+                <h2 class="heading-font fw-bold text-dark mb-2" style="font-size: clamp(1.5rem, 3vw, 2.25rem);" x-text="t('features_title')">
+                    Una Experiencia de Arrendamiento Moderna
                 </h2>
-                <p class="text-muted" x-text="t('features_subtitle')">
-                    Diseñado para que vivir en tu propiedad en arriendo sea simple, transparente y libre de estrés.
+                <p class="text-muted mx-auto" style="max-width: 560px;" x-text="t('features_subtitle')">
+                    Diseñado para que vivir en tu hogar en arriendo sea simple, transparente y sin estrés.
                 </p>
             </div>
 
             <div class="row g-4">
-                <div class="col-lg-4 col-md-6">
-                    <div class="kpi-card h-100 p-4">
-                        <div class="rounded-3 p-3 bg-indigo-50 text-indigo-600 d-inline-flex fs-4 mb-3">
-                            <i class="fa-solid fa-shield-halved"></i>
-                        </div>
-                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('feat_1_title')">Seguridad Criptográfica</h4>
-                        <p class="text-muted small mb-0" x-text="t('feat_1_desc')">
-                            Acceso directo y privado a través de un token criptográfico único. Sin contraseñas que olvidar ni riesgos de robo de credenciales.
-                        </p>
-                    </div>
-                </div>
+                @php
+                    $features = [
+                        ['icon'=>'fa-id-badge','grad'=>'135deg, #eef2ff, #e0e7ff','iconColor'=>'#4f46e5','title'=>"t('feat_1_title')",'desc'=>"t('feat_1_desc')"],
+                        ['icon'=>'fa-file-pdf','grad'=>'135deg, #f0fdf4, #dcfce7','iconColor'=>'#059669','title'=>"t('feat_2_title')",'desc'=>"t('feat_2_desc')"],
+                        ['icon'=>'fa-screwdriver-wrench','grad'=>'135deg, #faf5ff, #ede9fe','iconColor'=>'#7c3aed','title'=>"t('feat_3_title')",'desc'=>"t('feat_3_desc')"],
+                        ['icon'=>'fa-bell','grad'=>'135deg, #fffbeb, #fef3c7','iconColor'=>'#d97706','title'=>"t('feat_4_title')",'desc'=>"t('feat_4_desc')"],
+                        ['icon'=>'fa-chart-line','grad'=>'135deg, #ecfeff, #cffafe','iconColor'=>'#0891b2','title'=>"t('feat_5_title')",'desc'=>"t('feat_5_desc')"],
+                        ['icon'=>'fa-mobile-screen-button','grad'=>'135deg, #fff1f2, #ffe4e6','iconColor'=>'#e11d48','title'=>"t('feat_6_title')",'desc'=>"t('feat_6_desc')"],
+                    ];
+                @endphp
 
-                <div class="col-lg-4 col-md-6">
-                    <div class="kpi-card h-100 p-4">
-                        <div class="rounded-3 p-3 bg-emerald-50 text-emerald-600 d-inline-flex fs-4 mb-3">
-                            <i class="fa-solid fa-file-pdf"></i>
+                @foreach($features as $i => $feat)
+                    <div class="col-lg-4 col-md-6 feat-card-col" style="opacity: 0; transform: translateY(24px); transition: opacity 0.5s ease {{ $i * 0.08 }}s, transform 0.5s ease {{ $i * 0.08 }}s;">
+                        <div class="h-100 p-4 rounded-4" style="background: #ffffff; border: 1px solid #e8edf5; box-shadow: 0 4px 20px rgba(15,23,42,0.05); transition: all 0.3s ease; cursor: default;"
+                             onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 36px rgba(15,23,42,0.1)'; this.style.borderColor='#c7d2fe';"
+                             onmouseout="this.style.transform=''; this.style.boxShadow='0 4px 20px rgba(15,23,42,0.05)'; this.style.borderColor='#e8edf5';">
+                            <div class="d-inline-flex align-items-center justify-content-center rounded-3 mb-3" style="width: 48px; height: 48px; background: linear-gradient({{ $feat['grad'] }});">
+                                <i class="fa-solid {{ $feat['icon'] }}" style="color: {{ $feat['iconColor'] }}; font-size: 1.15rem;"></i>
+                            </div>
+                            <h4 class="fw-bold mb-2" style="font-size: 1rem; color: #0f172a;" x-text="{{ $feat['title'] }}"></h4>
+                            <p class="small mb-0" style="color: #64748b; line-height: 1.6;" x-text="{{ $feat['desc'] }}"></p>
                         </div>
-                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('feat_2_title')">Documentos Oficiales en PDF</h4>
-                        <p class="text-muted small mb-0" x-text="t('feat_2_desc')">
-                            Descarga tu contrato de arrendamiento oficial y comprobantes de pago detallados cuando los necesites con validez formal.
-                        </p>
                     </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6">
-                    <div class="kpi-card h-100 p-4">
-                        <div class="rounded-3 p-3 bg-purple-50 text-purple-600 d-inline-flex fs-4 mb-3">
-                            <i class="fa-solid fa-toolbox"></i>
-                        </div>
-                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('feat_3_title')">Reportes de Mantenimiento</h4>
-                        <p class="text-muted small mb-0" x-text="t('feat_3_desc')">
-                            Radica tickets de soporte para reparaciones urgentes o rutinarias con actualizaciones directas de tu arrendador.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6">
-                    <div class="kpi-card h-100 p-4">
-                        <div class="rounded-3 p-3 bg-amber-50 text-amber-600 d-inline-flex fs-4 mb-3">
-                            <i class="fa-solid fa-bell"></i>
-                        </div>
-                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('feat_4_title')">Avisos y Fechas Claras</h4>
-                        <p class="text-muted small mb-0" x-text="t('feat_4_desc')">
-                            Recordatorios oportunos sobre fechas de pago, confirmación de recibos aplicados y reglas transparentes de días de gracia.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6">
-                    <div class="kpi-card h-100 p-4">
-                        <div class="rounded-3 p-3 bg-cyan-50 text-cyan-600 d-inline-flex fs-4 mb-3">
-                            <i class="fa-solid fa-receipt"></i>
-                        </div>
-                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('feat_5_title')">Transparencia de Saldo</h4>
-                        <p class="text-muted small mb-0" x-text="t('feat_5_desc')">
-                            Visualiza tu balance contable en tiempo real, abonos realizados y saldos al centavo sin sorpresas.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6">
-                    <div class="kpi-card h-100 p-4">
-                        <div class="rounded-3 p-3 bg-rose-50 text-rose-600 d-inline-flex fs-4 mb-3">
-                            <i class="fa-solid fa-mobile-screen-button"></i>
-                        </div>
-                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('feat_6_title')">Acceso Móvil Instantáneo</h4>
-                        <p class="text-muted small mb-0" x-text="t('feat_6_desc')">
-                            Optimizado para funcionar a la perfección en tu teléfono celular, tableta o computadora desde cualquier lugar.
-                        </p>
-                    </div>
-                </div>
+                @endforeach
             </div>
         </div>
     </section>
 
     <!-- Tenant Dedicated CTA Banner -->
-    <section class="py-5" style="background: linear-gradient(135deg, #090d16 0%, #1e1b4b 100%); color: #ffffff;">
-        <div class="container py-4 text-center">
-            <h2 class="heading-font fw-bold fs-1 mb-3" x-text="t('cta_banner_title')">
+    <section class="py-5 position-relative overflow-hidden" style="background: linear-gradient(135deg, #090d16 0%, #0f172a 50%, #1e1b4b 100%); color: #ffffff;">
+        <!-- Ambient Orbs -->
+        <div class="position-absolute" style="top: -80px; right: 5%; width: 350px; height: 350px; background: rgba(79,70,229,0.25); filter: blur(80px); border-radius: 50%; pointer-events: none;"></div>
+        <div class="position-absolute" style="bottom: -60px; left: 5%; width: 280px; height: 280px; background: rgba(16,185,129,0.15); filter: blur(70px); border-radius: 50%; pointer-events: none;"></div>
+
+        <div class="container py-4 text-center position-relative" style="z-index: 2;">
+            <div class="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill mb-4" style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); font-size: 0.75rem;">
+                <span class="live-dot"></span>
+                <span class="fw-bold tracking-wider text-uppercase">Portal Activo y Disponible</span>
+            </div>
+            <h2 class="heading-font fw-bold mb-3" style="font-size: clamp(1.6rem, 4vw, 2.5rem); letter-spacing: -0.02em;" x-text="t('cta_banner_title')">
                 ¿Listo para acceder a tu información de arrendamiento?
             </h2>
-            <p class="text-slate-300 fs-5 max-w-2xl mx-auto mb-4" x-text="t('cta_banner_desc')">
-                Ingresa con tu enlace seguro o token único para consultar recibos, contrato y reportar solicitudes de mantenimiento.
+            <p class="mb-4 mx-auto" style="color: #94a3b8; font-size: 1.05rem; max-width: 560px; line-height: 1.65;" x-text="t('cta_banner_desc')">
+                Ingresa con tu ID de inquilino para consultar recibos, contrato y reportar mantenimiento.
             </p>
             <div class="d-flex justify-content-center gap-3 flex-wrap">
-                <button type="button" class="btn-corp-primary py-3 px-4 fs-6 shadow-lg" data-bs-toggle="modal" data-bs-target="#tenantAccessModal">
-                    <i class="fa-solid fa-key me-2"></i>
-                    <span x-text="t('nav_tenant_token_btn')">Ingresar al Portal con Token</span>
+                <button type="button"
+                        class="btn text-white fw-bold rounded-3 px-4 py-3 d-inline-flex align-items-center gap-2"
+                        style="background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 6px 24px rgba(79,70,229,0.45); font-size: 0.95rem; transition: all 0.2s;"
+                        data-bs-toggle="modal" data-bs-target="#tenantAccessModal"
+                        onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 10px 30px rgba(79,70,229,0.55)'"
+                        onmouseout="this.style.transform=''; this.style.boxShadow='0 6px 24px rgba(79,70,229,0.45)'">
+                    <i class="fa-solid fa-key"></i>
+                    <span x-text="t('nav_tenant_token_btn')">Ingresar al Portal</span>
                 </button>
-                <a href="#portfolio" class="btn py-3 px-4 fs-6 fw-bold rounded-3 text-white border transition shadow-sm" style="background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(10px); border-color: rgba(255, 255, 255, 0.3) !important;">
-                    <i class="fa-solid fa-building me-1"></i>
+                <a href="#portfolio"
+                   class="btn fw-bold rounded-3 px-4 py-3 text-white d-inline-flex align-items-center gap-2"
+                   style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(10px); font-size: 0.95rem; transition: all 0.2s;"
+                   onmouseover="this.style.background='rgba(255,255,255,0.15)'"
+                   onmouseout="this.style.background='rgba(255,255,255,0.08)'">
+                    <i class="fa-solid fa-building"></i>
                     <span x-text="t('hero_cta_explore')">Ver Inmuebles</span>
                 </a>
             </div>
@@ -766,47 +736,48 @@
     </section>
 
     <!-- Corporate Footer -->
-    <footer class="py-5 bg-white border-top mb-5 pb-4 mb-lg-0 pb-lg-0">
-        <div class="container">
+    <footer class="mb-5 pb-4 mb-lg-0 pb-lg-0" style="background: #0f172a; color: #94a3b8;">
+        <div class="container py-5">
             <div class="row g-4 justify-content-between mb-4">
                 <div class="col-lg-6">
                     <div class="d-flex align-items-center gap-3 mb-3">
-                        <div class="d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; border-radius: 10px; background: #0f172a; color: #ffffff;">
-                            <i class="fa-solid fa-city text-indigo-400"></i>
+                        <div class="d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #1e293b, #334155); border: 1px solid rgba(255,255,255,0.08);">
+                            <i class="fa-solid fa-city" style="color: #818cf8;"></i>
                         </div>
-                        <span class="heading-font fw-bold fs-4 text-dark">Nolasco<span class="text-indigo-600">rent</span></span>
+                        <span class="heading-font fw-bold" style="font-size: 1.4rem; color: #fff;">Nolasco<span style="color: #818cf8;">rent</span></span>
                     </div>
-                    <p class="text-muted small mb-3 max-w-md" x-text="t('footer_desc')">
-                        Infraestructura empresarial de gestión de arrendamientos, liquidación de rentas con recargos por mora automatizados y portal seguro para arrendatarios.
+                    <p class="small mb-4" style="color: #64748b; max-width: 380px; line-height: 1.7;" x-text="t('footer_desc')">
+                        Infraestructura empresarial de gestión de arrendamientos con portal seguro para inquilinos.
                     </p>
                     <div class="d-flex align-items-center gap-2">
-                        <div class="lang-toggle-btn" @click="toggleLanguage()">
+                        <div class="lang-toggle-btn" @click="toggleLanguage()" style="background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12);">
                             <span class="lang-option" :class="{ 'active': lang === 'es' }">Español</span>
                             <span class="lang-option" :class="{ 'active': lang === 'en' }">English</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="col-lg-5 col-md-6 d-flex flex-column justify-content-center">
-                    <h6 class="fw-bold text-dark mb-3 text-uppercase small tracking-wider" x-text="t('footer_col_platform')">Plataforma</h6>
-                    <ul class="list-unstyled small d-flex flex-wrap gap-x-4 gap-y-2 text-muted mb-0">
-                        <li><a href="#portfolio" class="text-decoration-none text-muted" x-text="t('nav_properties')">Propiedades</a></li>
-                        <li><a href="#portal" class="text-decoration-none text-muted" x-text="t('nav_portal')">Portal Inquilino</a></li>
-                        <li><a href="#platform" class="text-decoration-none text-muted" x-text="t('nav_platform')">Plataforma</a></li>
-                        <li><a href="{{ route('login') }}" class="text-decoration-none text-muted" x-text="t('btn_login')">Acceso Clientes</a></li>
+                <div class="col-lg-4 col-md-6">
+                    <h6 class="fw-bold mb-3 text-uppercase small" style="color: #fff; letter-spacing: 0.06em;" x-text="t('footer_col_platform')">Plataforma</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
+                        <li><a href="#portfolio" class="text-decoration-none" style="color: #64748b; transition: color 0.2s;" onmouseover="this.style.color='#a5b4fc'" onmouseout="this.style.color='#64748b'" x-text="t('nav_properties')">Propiedades</a></li>
+                        <li><a href="#portal" class="text-decoration-none" style="color: #64748b; transition: color 0.2s;" onmouseover="this.style.color='#a5b4fc'" onmouseout="this.style.color='#64748b'" x-text="t('nav_portal')">Portal Inquilino</a></li>
+                        <li><a href="#platform" class="text-decoration-none" style="color: #64748b; transition: color 0.2s;" onmouseover="this.style.color='#a5b4fc'" onmouseout="this.style.color='#64748b'" x-text="t('nav_platform')">Plataforma</a></li>
+                        <li><a href="{{ route('login') }}" class="text-decoration-none" style="color: #64748b; transition: color 0.2s;" onmouseover="this.style.color='#a5b4fc'" onmouseout="this.style.color='#64748b'" x-text="t('btn_login')">Acceso Propietarios</a></li>
                     </ul>
                 </div>
             </div>
 
-            <div class="pt-4 mt-4 border-top d-flex flex-column flex-md-row justify-content-between align-items-center text-muted small gap-2">
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <span>&copy; {{ date('Y') }} Nolascorent. <span x-text="t('all_rights_reserved')">Todos los derechos reservados.</span></span>
-                    <span class="text-slate-300 d-none d-sm-inline">•</span>
-                    <span>Powered by <a href="https://www.hamstersoftware.com/" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-semibold text-indigo-600 hover:text-indigo-800 transition">Hamster Software</a></span>
+            <div class="pt-4 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2" style="border-top: 1px solid rgba(255,255,255,0.06); font-size: 0.78rem;">
+                <div class="d-flex flex-wrap align-items-center gap-2" style="color: #475569;">
+                    <span>&copy; {{ date('Y') }} Nolascorent.</span>
+                    <span style="color: #1e293b;">·</span>
+                    <span><i class="fa-solid fa-shield-halved me-1" style="color: #10b981;"></i>Plataforma Segura</span>
+                    <span style="color: #1e293b;">·</span>
+                    <span>Powered by <a href="https://www.hamstersoftware.com/" target="_blank" rel="noopener noreferrer" style="color: #818cf8; text-decoration: none; font-weight: 600;">Hamster Software</a></span>
                 </div>
-                <div class="d-flex gap-3">
-                    <a href="#" class="text-muted text-decoration-none" data-bs-toggle="modal" data-bs-target="#contactModal" x-text="t('nav_contact')">Contacto Corporativo</a>
-                </div>
+                <a href="#" class="text-decoration-none" style="color: #475569; transition: color 0.2s;" data-bs-toggle="modal" data-bs-target="#contactModal"
+                   onmouseover="this.style.color='#818cf8'" onmouseout="this.style.color='#475569'" x-text="t('nav_contact')">Contacto</a>
             </div>
         </div>
     </footer>
@@ -1385,6 +1356,25 @@
                 window.$('#contact-date').datepicker({
                     dateFormat: 'yy-mm-dd',
                     minDate: 0
+                });
+            }
+
+            // IntersectionObserver: animate feature cards on scroll
+            if ('IntersectionObserver' in window) {
+                const featObserver = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.style.opacity = '1';
+                            entry.target.style.transform = 'translateY(0)';
+                            featObserver.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.1 });
+                document.querySelectorAll('.feat-card-col').forEach(el => featObserver.observe(el));
+            } else {
+                document.querySelectorAll('.feat-card-col').forEach(el => {
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
                 });
             }
         });

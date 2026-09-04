@@ -132,26 +132,31 @@
 <body class="h-full bg-slate-50" x-data="authApp()">
     @if($fullWidth)
         <!-- Full-Width Executive Corporate Portal Layout -->
-        <div class="min-vh-100 d-flex flex-column bg-slate-50">
-            <header class="bg-white border-bottom sticky-top z-30 shadow-2xs">
+        <div class="min-vh-100 d-flex flex-column" style="background: linear-gradient(145deg, #f0f4ff 0%, #f8fafc 40%, #f0fdf4 100%);">
+
+            <!-- Ambient background orbs -->
+            <div style="position: fixed; top: -80px; right: -80px; width: 400px; height: 400px; background: rgba(79, 70, 229, 0.06); filter: blur(80px); border-radius: 50%; pointer-events: none; z-index: 0;"></div>
+            <div style="position: fixed; bottom: 100px; left: -60px; width: 320px; height: 320px; background: rgba(16, 185, 129, 0.05); filter: blur(60px); border-radius: 50%; pointer-events: none; z-index: 0;"></div>
+
+            <header style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid rgba(226, 232, 240, 0.8); position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 8px rgba(15, 23, 42, 0.06);">
                 <div class="container-fluid px-4 px-lg-5 py-3 d-flex justify-content-between align-items-center">
                     <a href="/" class="d-flex align-items-center gap-3 text-decoration-none">
-                        <div class="d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; border-radius: 12px; background: #0f172a; color: #ffffff;">
-                            <i class="fa-solid fa-city text-indigo-400"></i>
+                        <div class="d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #ffffff; box-shadow: 0 4px 10px rgba(15, 23, 42, 0.25);">
+                            <i class="fa-solid fa-city" style="color: #818cf8; font-size: 1rem;"></i>
                         </div>
                         <div>
                             <div class="heading-font fw-bold" style="font-size: 1.25rem; color: #0f172a; letter-spacing: -0.03em; line-height: 1.1;">
                                 Nolasco<span style="color: #4f46e5;">rent</span>
                             </div>
-                            <div class="text-xs fw-semibold text-muted text-uppercase tracking-wider" style="font-size: 0.65rem;">
-                                Portal Corporativo
+                            <div style="font-size: 0.62rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-top: -1px;">
+                                Portal del Inquilino
                             </div>
                         </div>
                     </a>
 
                     <div class="d-flex align-items-center gap-3">
-                        <a href="/" class="btn btn-sm btn-light border rounded-pill px-3 d-none d-sm-inline-flex align-items-center gap-1.5 text-muted shadow-2xs">
-                            <i class="fa-solid fa-arrow-left text-xs"></i>
+                        <a href="/" class="d-none d-sm-inline-flex align-items-center gap-2 text-decoration-none rounded-pill px-3 py-1.5" style="background: rgba(15, 23, 42, 0.04); border: 1px solid #e2e8f0; color: #64748b; font-size: 0.8rem; font-weight: 600; transition: all 0.2s;">
+                            <i class="fa-solid fa-arrow-left" style="font-size: 0.75rem;"></i>
                             <span x-text="t('auth_back_home')">Inicio</span>
                         </a>
 
@@ -164,13 +169,19 @@
                 </div>
             </header>
 
-            <main class="flex-grow-1">
+            <main class="flex-grow-1" style="position: relative; z-index: 1;">
                 {{ $slot }}
             </main>
 
-            <footer class="bg-white border-top py-4 text-center text-muted small">
+            <footer style="background: rgba(255,255,255,0.7); backdrop-filter: blur(10px); border-top: 1px solid rgba(226,232,240,0.8); padding: 1.25rem 0; text-align: center; color: #94a3b8; font-size: 0.78rem; position: relative; z-index: 1;">
                 <div class="container">
-                    &copy; {{ date('Y') }} Nolascorent. <span x-text="t('all_rights_reserved')">Todos los derechos reservados.</span> · Plataforma Corporativa Segura
+                    <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+                        <span>&copy; {{ date('Y') }} Nolascorent</span>
+                        <span style="color: #cbd5e1;">·</span>
+                        <span><i class="fa-solid fa-shield-halved me-1" style="color: #10b981;"></i>Plataforma Segura</span>
+                        <span style="color: #cbd5e1;">·</span>
+                        <span x-text="t('all_rights_reserved')">Todos los derechos reservados.</span>
+                    </div>
                 </div>
             </footer>
         </div>

@@ -1,63 +1,123 @@
 <x-guest-layout :fullWidth="true">
-    <div class="max-w-3xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-        <div class="d-flex justify-content-between align-items-center mb-4">
+    <div style="max-width: 820px; margin: 0 auto; padding: 2rem 1.25rem 5rem;">
+
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
             <div>
-                <h2 class="heading-font fw-bold fs-3 text-dark mb-0">
-                    <i class="fa-solid fa-screwdriver-wrench text-amber-600 me-2"></i> Radicar Solicitud de Mantenimiento
-                </h2>
-                <p class="text-muted small mb-0">Envía un reporte de incidencia a la administración corporativa</p>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <div style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #fffbeb, #fef3c7); display: flex; align-items: center; justify-content: center; border: 1px solid #fde68a;">
+                        <i class="fa-solid fa-screwdriver-wrench" style="color: #d97706; font-size: 0.9rem;"></i>
+                    </div>
+                    <h2 class="heading-font fw-bold mb-0" style="color: #0f172a; font-size: 1.4rem;">
+                        Radicar Solicitud de Mantenimiento
+                    </h2>
+                </div>
+                <p class="small mb-0" style="color: #94a3b8; margin-left: 44px;">Envía un reporte de incidencia a la administración</p>
             </div>
-            <a href="{{ route('tenant.maintenance.index', $tenant->access_token) }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+            <a href="{{ route('tenant.maintenance.index', $tenant->access_token) }}"
+               class="btn btn-sm rounded-pill px-3 fw-semibold"
+               style="background: #f1f5f9; border: 1px solid #e2e8f0; color: #475569; font-size: 0.8rem;">
                 <i class="fa-solid fa-arrow-left me-1"></i> Volver al Listado
             </a>
         </div>
 
-        <div class="bg-white rounded-4 border shadow-sm p-4 p-md-5">
-            <form method="POST" action="{{ route('tenant.maintenance.store', $tenant->access_token) }}">
-                @csrf
-                <div class="row g-4">
-                    <div class="col-12">
-                        <label class="form-label fw-bold small text-dark">Inmueble Afectado <span class="text-danger">*</span></label>
-                        <select name="property_id" class="form-select rounded-3" required>
-                            <option value="">Selecciona el inmueble...</option>
-                            @foreach($leases as $lease)
-                                <option value="{{ $lease->property->id }}">
-                                    {{ $lease->property->name }} — {{ $lease->property->address }}, {{ $lease->property->city }}
-                                </option>
-                            @endforeach
-                        </select>
+        <!-- Form Card -->
+        <div class="rounded-4 overflow-hidden" style="background: #fff; border: 1px solid #e2e8f0; box-shadow: 0 8px 30px rgba(15,23,42,0.08);">
+
+            <!-- Form Card Header Strip -->
+            <div style="height: 4px; background: linear-gradient(90deg, #f59e0b, #d97706, #f59e0b); background-size: 200% 100%;"></div>
+
+            <div class="p-4 p-md-5">
+                <form method="POST" action="{{ route('tenant.maintenance.store', $tenant->access_token) }}">
+                    @csrf
+                    <div class="row g-4">
+
+                        <!-- Property -->
+                        <div class="col-12">
+                            <label class="form-label fw-bold small" style="color: #0f172a;">
+                                Inmueble Afectado <span style="color: #ef4444;">*</span>
+                            </label>
+                            <select name="property_id" class="form-select rounded-3" required
+                                    style="border: 1.5px solid #e2e8f0; padding: 11px 14px; font-size: 0.9rem; transition: all 0.2s; outline: none;"
+                                    onfocus="this.style.borderColor='#4f46e5'; this.style.boxShadow='0 0 0 3px rgba(79,70,229,0.1)'"
+                                    onblur="this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'">
+                                <option value="">Selecciona el inmueble...</option>
+                                @foreach($leases as $lease)
+                                    <option value="{{ $lease->property->id }}">
+                                        {{ $lease->property->name }} — {{ $lease->property->address }}, {{ $lease->property->city }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <!-- Title -->
+                        <div class="col-md-8">
+                            <label class="form-label fw-bold small" style="color: #0f172a;">
+                                Título o Resumen de la Incidencia <span style="color: #ef4444;">*</span>
+                            </label>
+                            <input type="text" name="title" class="form-control rounded-3" required
+                                   placeholder="Ej: Fuga en grifo de cocina o falla en cerrojo"
+                                   style="border: 1.5px solid #e2e8f0; padding: 11px 14px; font-size: 0.9rem; transition: all 0.2s;"
+                                   onfocus="this.style.borderColor='#4f46e5'; this.style.boxShadow='0 0 0 3px rgba(79,70,229,0.1)'"
+                                   onblur="this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'">
+                        </div>
+
+                        <!-- Priority -->
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small" style="color: #0f172a;">
+                                Nivel de Prioridad <span style="color: #ef4444;">*</span>
+                            </label>
+                            <div class="d-flex flex-column gap-2 mt-1">
+                                @php
+                                    $priorities = [
+                                        'low' => ['label' => 'Baja', 'icon' => '○', 'bg' => '#f1f5f9', 'border' => '#e2e8f0', 'color' => '#64748b'],
+                                        'medium' => ['label' => 'Media', 'icon' => '●', 'bg' => '#fffbeb', 'border' => '#fde68a', 'color' => '#92400e'],
+                                        'high' => ['label' => 'Alta', 'icon' => '⚠', 'bg' => '#fff7ed', 'border' => '#fed7aa', 'color' => '#c2410c'],
+                                        'emergency' => ['label' => 'Emergencia', 'icon' => '🚨', 'bg' => '#fff1f2', 'border' => '#fecdd3', 'color' => '#be123c'],
+                                    ];
+                                @endphp
+                                <select name="priority" class="form-select rounded-3" required
+                                        style="border: 1.5px solid #e2e8f0; padding: 11px 14px; font-size: 0.9rem; transition: all 0.2s;"
+                                        onfocus="this.style.borderColor='#4f46e5'; this.style.boxShadow='0 0 0 3px rgba(79,70,229,0.1)'"
+                                        onblur="this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'">
+                                    <option value="low">○ Baja</option>
+                                    <option value="medium" selected>● Media</option>
+                                    <option value="high">⚠ Alta</option>
+                                    <option value="emergency">🚨 Emergencia Urgente</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="col-12">
+                            <label class="form-label fw-bold small" style="color: #0f172a;">
+                                Descripción Detallada <span style="color: #ef4444;">*</span>
+                            </label>
+                            <textarea name="description" rows="4" class="form-control rounded-3" required
+                                      placeholder="Describe la incidencia, ubicación específica y cualquier observación relevante para el equipo técnico..."
+                                      style="border: 1.5px solid #e2e8f0; padding: 11px 14px; font-size: 0.9rem; transition: all 0.2s; resize: vertical;"
+                                      onfocus="this.style.borderColor='#4f46e5'; this.style.boxShadow='0 0 0 3px rgba(79,70,229,0.1)'"
+                                      onblur="this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'"></textarea>
+                        </div>
                     </div>
 
-                    <div class="col-md-8">
-                        <label class="form-label fw-bold small text-dark">Título o Resumen de la Incidencia <span class="text-danger">*</span></label>
-                        <input type="text" name="title" class="form-control rounded-3" placeholder="Ej: Fuga en grifo de cocina o falla en cerrojo" required>
+                    <!-- Actions -->
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-4" style="border-top: 1px solid #f1f5f9;">
+                        <a href="{{ route('tenant.maintenance.index', $tenant->access_token) }}"
+                           class="btn rounded-pill px-4 fw-semibold"
+                           style="background: #f1f5f9; border: 1px solid #e2e8f0; color: #475569; font-size: 0.85rem;">
+                            Cancelar
+                        </a>
+                        <button type="submit"
+                                class="btn rounded-pill px-5 fw-bold text-white d-inline-flex align-items-center gap-2"
+                                style="background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); border: none; font-size: 0.85rem; box-shadow: 0 4px 14px rgba(79,70,229,0.35); transition: all 0.2s;"
+                                onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 20px rgba(79,70,229,0.45)'"
+                                onmouseout="this.style.transform=''; this.style.boxShadow='0 4px 14px rgba(79,70,229,0.35)'">
+                            <i class="fa-solid fa-paper-plane"></i> Enviar Solicitud
+                        </button>
                     </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label fw-bold small text-dark">Nivel de Prioridad <span class="text-danger">*</span></label>
-                        <select name="priority" class="form-select rounded-3" required>
-                            <option value="low">Baja</option>
-                            <option value="medium" selected>Media</option>
-                            <option value="high">Alta</option>
-                            <option value="emergency">Emergencia Urgente</option>
-                        </select>
-                    </div>
-
-                    <div class="col-12">
-                        <label class="form-label fw-bold small text-dark">Descripción Detallada <span class="text-danger">*</span></label>
-                        <textarea name="description" rows="4" class="form-control rounded-3" placeholder="Describe la incidencia, ubicación específica y cualquier observación relevante para el equipo técnico..." required></textarea>
-                    </div>
-                </div>
-
-                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-                    <a href="{{ route('tenant.maintenance.index', $tenant->access_token) }}" class="btn btn-light border px-4 rounded-3">
-                        Cancelar
-                    </a>
-                    <button type="submit" class="btn btn-primary px-4 rounded-3" style="background: #4f46e5; border-color: #4f46e5;">
-                        <i class="fa-solid fa-paper-plane me-1"></i> Enviar Solicitud
-                    </button>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
     </div>
 </x-guest-layout>
