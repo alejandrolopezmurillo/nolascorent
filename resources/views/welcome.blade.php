@@ -220,6 +220,21 @@
             color: #0f172a;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
         }
+        .footer-lang-toggle {
+            background: rgba(255, 255, 255, 0.08) !important;
+            border: 1px solid rgba(255, 255, 255, 0.18) !important;
+        }
+        .footer-lang-toggle .lang-option {
+            color: #cbd5e1 !important;
+        }
+        .footer-lang-toggle .lang-option:hover {
+            color: #ffffff !important;
+        }
+        .footer-lang-toggle .lang-option.active {
+            background: #ffffff !important;
+            color: #0f172a !important;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+        }
 
         /* Custom Swiper */
         .hero-swiper {
@@ -739,9 +754,9 @@
                         Infraestructura de arrendamiento con portal seguro para inquilinos, contratos digitales verificados y atención directa de incidencias.
                     </p>
                     <div class="d-flex align-items-center gap-2">
-                        <div class="lang-toggle-btn" @click="toggleLanguage()" style="background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25);">
-                            <span class="lang-option text-white" :class="{ 'active': lang === 'es' }">Español</span>
-                            <span class="lang-option text-white" :class="{ 'active': lang === 'en' }">English</span>
+                        <div class="lang-toggle-btn footer-lang-toggle" @click="toggleLanguage()" role="button" :title="lang === 'es' ? 'Switch to English' : 'Cambiar a Español'">
+                            <span class="lang-option" :class="{ 'active': lang === 'es' }">Español</span>
+                            <span class="lang-option" :class="{ 'active': lang === 'en' }">English</span>
                         </div>
                     </div>
                 </div>
