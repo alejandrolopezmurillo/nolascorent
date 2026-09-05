@@ -72,32 +72,41 @@
                                 $isUpload = $source === 'file_upload';
                                 $isImage = preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $doc->file_path);
                             @endphp
-                            <tr>
+                            <tr class="clickable-row" onclick="window.location='{{ route('documents.edit', $doc) }}'">
                                 <td class="ps-4">
                                     <div class="d-flex align-items-center gap-2">
-                                        <div class="w-9 h-9 rounded-3 {{ $isCamera ? 'bg-emerald-50 text-emerald-600' : ($isUpload ? 'bg-indigo-50 text-indigo-600' : 'bg-rose-50 text-rose-600') }} d-flex align-items-center justify-content-center shrink-0">
-                                            @if($isCamera)
-                                                <i class="fa-solid fa-camera"></i>
-                                            @elseif($isImage)
-                                                <i class="fa-solid fa-image"></i>
-                                            @elseif($isUpload)
-                                                <i class="fa-solid fa-file-arrow-up"></i>
-                                            @else
-                                                <i class="fa-solid fa-file-pdf"></i>
-                                            @endif
-                                        </div>
+                                        <a href="{{ route('documents.edit', $doc) }}" class="text-decoration-none">
+                                            <div class="w-9 h-9 rounded-3 {{ $doc->type === 'receipt' ? 'bg-emerald-50 text-emerald-600' : ($isCamera ? 'bg-emerald-50 text-emerald-600' : ($isUpload ? 'bg-indigo-50 text-indigo-600' : 'bg-rose-50 text-rose-600')) }} d-flex align-items-center justify-content-center shrink-0">
+                                                @if($doc->type === 'receipt')
+                                                    <i class="fa-solid fa-qrcode"></i>
+                                                @elseif($isCamera)
+                                                    <i class="fa-solid fa-camera"></i>
+                                                @elseif($isImage)
+                                                    <i class="fa-solid fa-image"></i>
+                                                @elseif($isUpload)
+                                                    <i class="fa-solid fa-file-arrow-up"></i>
+                                                @else
+                                                    <i class="fa-solid fa-file-pdf"></i>
+                                                @endif
+                                            </div>
+                                        </a>
                                         <div>
-                                            <div class="fw-bold text-dark text-capitalize small">
-                                                @if($isCamera)
+                                            <a href="{{ route('documents.edit', $doc) }}" class="fw-bold text-dark text-decoration-none hover:text-indigo-600 text-capitalize small d-block">
+                                                @if($doc->type === 'receipt')
+                                                    <span>Recibo de Pago Bilingüe con QR</span>
+                                                @elseif($isCamera)
                                                     <span>Fotografía de Contrato</span>
                                                 @elseif($isUpload)
                                                     <span>Contrato Digitalizado</span>
                                                 @else
                                                     {{ $doc->type === 'lease' ? 'Contrato de Arrendamiento' : ($doc->type === 'addendum' ? 'Adenda Contractual' : 'Notificación Oficial') }}
                                                 @endif
-                                            </div>
+                                            </a>
                                             <div class="text-muted small" style="font-size: 0.72rem;">
-                                                @if(!empty($doc->data['original_name']))
+                                                @if(!empty($doc->data['reference']))
+                                                    <span class="badge bg-slate-100 text-dark border me-1 font-monospace">{{ $doc->data['reference'] }}</span>
+                                                    <span>${{ number_format($doc->data['amount'] ?? 0, 2) }} USD</span>
+                                                @elseif(!empty($doc->data['original_name']))
                                                     <span class="text-truncate d-inline-block" style="max-width: 220px;" title="{{ $doc->data['original_name'] }}">
                                                         {{ $doc->data['original_name'] }}
                                                     </span>
@@ -113,7 +122,7 @@
                                 </td>
 
                                 <td>
-                                    <a href="{{ route('leases.show', $doc->lease_id) }}" class="badge bg-light text-dark border text-decoration-none fw-semibold">
+                                    <a href="{{ route('leases.edit', $doc->lease_id) }}" onclick="event.stopPropagation()" class="badge bg-light text-dark border text-decoration-none fw-semibold">
                                         #{{ $doc->lease_id }}
                                     </a>
                                 </td>
@@ -130,11 +139,14 @@
                                     <div class="small text-muted">{{ $doc->created_at->format('d/m/Y H:i') }}</div>
                                 </td>
 
-                                <td class="text-end pe-4">
+                                <td class="text-end pe-4" onclick="event.stopPropagation()">
                                     <div class="d-inline-flex gap-1.5 flex-nowrap">
+                                        <a href="{{ route('documents.edit', $doc) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-indigo-600 shadow-2xs fw-semibold" style="font-size: 0.78rem;">
+                                            <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
+                                        </a>
                                         <a href="{{ route('documents.preview', $doc) }}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 py-1 shadow-2xs fw-semibold" style="font-size: 0.78rem;" title="Ver archivo en nueva pestaña">
                                             <i class="fa-solid fa-eye me-1"></i>
-                                            <span x-text="currentLang === 'es' ? 'Ver Archivo' : 'View File'">Ver Archivo</span>
+                                            <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>
                                         </a>
                                         <a href="{{ route('documents.download', $doc) }}" class="btn btn-sm btn-outline-danger rounded-pill px-2.5 py-1 shadow-2xs fw-semibold" style="font-size: 0.78rem;">
                                             <span x-text="currentLang === 'es' ? 'Descargar' : 'Download'">Descargar</span>

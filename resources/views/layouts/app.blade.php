@@ -699,6 +699,21 @@
                     display: none !important;
                 }
             }
+
+            /* Clickable Table Rows with Visual Feedback */
+            .clickable-row {
+                cursor: pointer;
+                transition: background-color 0.15s ease-in-out, transform 0.1s ease-in-out;
+            }
+            .clickable-row:hover {
+                background-color: #f1f5f9 !important;
+            }
+            .clickable-row:hover > td {
+                background-color: transparent !important;
+            }
+            .clickable-row:active {
+                background-color: #e2e8f0 !important;
+            }
         </style>
     </head>
     <body class="font-sans antialiased bg-slate-50 text-slate-900 min-h-full"

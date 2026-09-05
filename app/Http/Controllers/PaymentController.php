@@ -5,10 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Lease;
 use App\Models\Payment;
 use App\Services\LateFeeService;
+use App\Services\QrCodeService;
+use App\Services\ReceiptService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class PaymentController extends Controller
 {
@@ -102,6 +106,9 @@ class PaymentController extends Controller
             $payment->save();
         }
 
+        // Generate bilingual receipt PDF with QR code
+        app(ReceiptService::class)->generate($payment, true);
+
         return redirect()->route('payments.index')->with('success', 'Payment recorded.');
     }
 
@@ -111,7 +118,11 @@ class PaymentController extends Controller
             abort(403);
         }
 
-        return view('payments.show', compact('payment'));
+        $payment->loadMissing(['lease.property.user', 'lease.tenant']);
+        $verificationUrl = QrCodeService::verificationUrl($payment);
+        $qrDataUri = QrCodeService::dataUri($verificationUrl, 160, 1);
+
+        return view('payments.show', compact('payment', 'verificationUrl', 'qrDataUri'));
     }
 
     public function edit(Request $request, Payment $payment): View
@@ -153,6 +164,9 @@ class PaymentController extends Controller
             $payment->status = 'overdue';
         }
         $payment->save();
+
+        // Regenerate bilingual receipt with QR
+        app(ReceiptService::class)->generate($payment, true);
 
         return redirect()->route('payments.index')->with('success', 'Payment updated.');
     }
@@ -217,9 +231,31 @@ class PaymentController extends Controller
             $lease->next_due_date = $leaseDueDate->copy()->addMonth()->day($leaseDueDay)->format('Y-m-d');
             $lease->save();
 
+            // Generate receipt with QR for newly created payment
+            app(ReceiptService::class)->generate($payment, true);
+
             $generated++;
         }
 
         return redirect()->back()->with('success', "Se generaron exitosamente {$generated} cobros de renta para este mes.");
+    }
+
+    public function downloadReceipt(Request $request, Payment $payment, ReceiptService $receiptService): BinaryFileResponse|Response
+    {
+        $isLandlord = $request->user() && $payment->lease->property->user_id === $request->user()->id;
+        $hasValidSig = $request->query('sig') === $payment->verificationHash();
+
+        if (! $isLandlord && ! $hasValidSig) {
+            abort(403, 'No tienes autorización para acceder a este recibo.');
+        }
+
+        return $receiptService->download($payment, true);
+    }
+
+    public function verifyReceipt(Request $request, Payment $payment): View
+    {
+        $payment->loadMissing(['lease.property.user', 'lease.tenant']);
+
+        return view('payments.verify', compact('payment'));
     }
 }

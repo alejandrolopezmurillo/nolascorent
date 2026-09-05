@@ -80,21 +80,35 @@
                     </thead>
                     <tbody>
                         @forelse($requests as $req)
-                            <tr>
+                            <tr class="clickable-row" onclick="window.location='{{ route('maintenance.edit', $req) }}'">
                                 <td class="ps-4">
-                                    <div class="fw-bold text-dark heading-font">{{ $req->title }}</div>
+                                    <a href="{{ route('maintenance.edit', $req) }}" class="fw-bold text-dark heading-font text-decoration-none hover:text-indigo-600 d-block">
+                                        {{ $req->title }}
+                                    </a>
                                     <div class="text-muted small text-truncate" style="max-width: 260px; font-size: 0.72rem;">
                                         {{ $req->description }}
                                     </div>
                                 </td>
 
                                 <td>
-                                    <div class="fw-semibold text-dark small">{{ $req->property->name ?? '—' }}</div>
+                                    @if($req->property_id)
+                                        <a href="{{ route('properties.edit', $req->property_id) }}" onclick="event.stopPropagation()" class="fw-semibold text-dark small text-decoration-none hover:text-indigo-600">
+                                            {{ $req->property->name ?? '—' }}
+                                        </a>
+                                    @else
+                                        <div class="fw-semibold text-dark small">{{ $req->property->name ?? '—' }}</div>
+                                    @endif
                                     <div class="text-muted small" style="font-size: 0.72rem;">{{ $req->property->city ?? '' }}</div>
                                 </td>
 
                                 <td>
-                                    <div class="small text-dark">{{ $req->tenant->full_name ?? '—' }}</div>
+                                    @if($req->tenant_id)
+                                        <a href="{{ route('tenants.edit', $req->tenant_id) }}" onclick="event.stopPropagation()" class="small text-dark text-decoration-none hover:text-indigo-600">
+                                            {{ $req->tenant->full_name ?? '—' }}
+                                        </a>
+                                    @else
+                                        <div class="small text-dark">{{ $req->tenant->full_name ?? '—' }}</div>
+                                    @endif
                                     <div class="text-muted small" style="font-size: 0.72rem;">{{ $req->tenant->email ?? '' }}</div>
                                 </td>
 
@@ -134,8 +148,11 @@
                                     <div class="small text-muted">{{ $req->created_at->format('d/m/Y') }}</div>
                                 </td>
 
-                                <td class="text-end pe-4">
+                                <td class="text-end pe-4" onclick="event.stopPropagation()">
                                     <div class="d-inline-flex gap-1.5 flex-nowrap">
+                                        <a href="{{ route('maintenance.edit', $req) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-indigo-600 shadow-2xs fw-semibold" style="font-size: 0.78rem;">
+                                            <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
+                                        </a>
                                         <a href="{{ route('maintenance.show', $req) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
                                             <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>
                                         </a>

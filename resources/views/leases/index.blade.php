@@ -83,25 +83,27 @@
                     </thead>
                     <tbody>
                         @forelse($leases as $l)
-                            <tr>
+                            <tr class="clickable-row" onclick="window.location='{{ route('leases.edit', $l) }}'">
                                 <td class="ps-4">
                                     <div class="d-flex align-items-center gap-3">
-                                        @if($l->property && $l->property->image_path)
-                                            <img src="{{ $l->property->image_url }}" alt="{{ $l->property->name }}" class="rounded-3 shadow-2xs border" style="width: 46px; height: 46px; object-fit: cover;">
-                                        @else
-                                            <div class="rounded-3 bg-light border d-flex align-items-center justify-content-center text-muted shrink-0" style="width: 46px; height: 46px;">
-                                                <i class="fa-solid fa-building text-indigo-400"></i>
-                                            </div>
-                                        @endif
+                                        <a href="{{ route('leases.edit', $l) }}" class="text-decoration-none">
+                                            @if($l->property && $l->property->image_path)
+                                                <img src="{{ $l->property->image_url }}" alt="{{ $l->property->name }}" class="rounded-3 shadow-2xs border" style="width: 46px; height: 46px; object-fit: cover;">
+                                            @else
+                                                <div class="rounded-3 bg-light border d-flex align-items-center justify-content-center text-muted shrink-0" style="width: 46px; height: 46px;">
+                                                    <i class="fa-solid fa-building text-indigo-400"></i>
+                                                </div>
+                                            @endif
+                                        </a>
                                         <div>
-                                            <div class="fw-bold text-dark heading-font d-flex align-items-center flex-wrap gap-1">
+                                            <a href="{{ route('leases.edit', $l) }}" class="fw-bold text-dark heading-font d-flex align-items-center flex-wrap gap-1 text-decoration-none hover:text-indigo-600">
                                                 {{ $l->property->name ?? '—' }}
                                                 @if($l->unit_number)
                                                     <span class="badge rounded-pill border px-2 py-0.5" style="background: #eef2ff; border-color: #c7d2fe !important; color: #000000 !important; font-size: 0.68rem; font-weight: 700;">
                                                         <i class="fa-solid fa-door-closed me-1 text-indigo-600"></i>{{ $l->unit_number }}
                                                     </span>
                                                 @endif
-                                            </div>
+                                            </a>
                                             <div class="small text-muted" style="font-size: 0.72rem;">{{ $l->property->city ?? '' }} · ID #{{ $l->id }}</div>
                                         </div>
                                     </div>
@@ -109,7 +111,9 @@
 
                                 <td>
                                     @if($l->tenant)
-                                        <div class="fw-semibold text-dark small">{{ $l->tenant->full_name }}</div>
+                                        <a href="{{ route('tenants.edit', $l->tenant_id) }}" onclick="event.stopPropagation()" class="fw-semibold text-dark small text-decoration-none hover:text-indigo-600 d-block">
+                                            {{ $l->tenant->full_name }}
+                                        </a>
                                         <div class="small text-muted" style="font-size: 0.72rem;">{{ $l->tenant->email }}</div>
                                     @else
                                         <span class="text-muted small">—</span>
@@ -117,7 +121,9 @@
                                 </td>
 
                                 <td>
-                                    <div class="fw-bold text-dark">${{ number_format($l->monthly_rent, 2) }}</div>
+                                    <a href="{{ route('leases.edit', $l) }}" class="fw-bold text-dark text-decoration-none hover:text-indigo-600">
+                                        ${{ number_format($l->monthly_rent, 2) }}
+                                    </a>
                                     <div class="small text-muted" style="font-size: 0.72rem;">/ mes</div>
                                 </td>
 
@@ -168,7 +174,7 @@
                                     @endif
                                 </td>
 
-                                <td class="text-end pe-4">
+                                <td class="text-end pe-4" onclick="event.stopPropagation()">
                                     <div class="d-inline-flex gap-1.5 flex-nowrap">
                                         <a href="{{ route('leases.show', $l) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
                                             <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>

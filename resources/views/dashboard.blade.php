@@ -359,22 +359,28 @@
                                 </thead>
                                 <tbody>
                                     @forelse($recentPayments as $payment)
-                                        <tr x-show="filterPayment('{{ $payment->status }}', '{{ strtolower(($payment->lease->property->name ?? '').' '.($payment->lease->tenant->full_name ?? '')) }}')">
+                                        <tr class="clickable-row" onclick="window.location='{{ route('payments.edit', $payment) }}'" x-show="filterPayment('{{ $payment->status }}', '{{ strtolower(($payment->lease->property->name ?? '').' '.($payment->lease->tenant->full_name ?? '')) }}')">
                                             <td class="ps-4">
-                                                <div class="fw-bold text-dark text-truncate" style="max-width: 180px;">
+                                                <a href="{{ route('payments.edit', $payment) }}" class="fw-bold text-dark text-truncate text-decoration-none hover:text-indigo-600 d-block" style="max-width: 180px;">
                                                     {{ $payment->lease->property->name ?? 'Contrato #'.$payment->lease_id }}
-                                                </div>
+                                                </a>
                                                 <div class="small text-muted">ID Contrato #{{ $payment->lease_id }}</div>
                                             </td>
                                             <td>
-                                                <div class="small fw-semibold text-dark">
-                                                    {{ $payment->lease->tenant->full_name ?? 'Inquilino General' }}
-                                                </div>
+                                                @if($payment->lease && $payment->lease->tenant_id)
+                                                    <a href="{{ route('tenants.edit', $payment->lease->tenant_id) }}" onclick="event.stopPropagation()" class="small fw-semibold text-dark text-decoration-none hover:text-indigo-600">
+                                                        {{ $payment->lease->tenant->full_name ?? 'Inquilino General' }}
+                                                    </a>
+                                                @else
+                                                    <div class="small fw-semibold text-dark">
+                                                        {{ $payment->lease->tenant->full_name ?? 'Inquilino General' }}
+                                                    </div>
+                                                @endif
                                             </td>
                                             <td>
-                                                <div class="fw-bold text-dark heading-font">
+                                                <a href="{{ route('payments.edit', $payment) }}" class="fw-bold text-dark heading-font text-decoration-none hover:text-indigo-600">
                                                     ${{ number_format($payment->amount, 2) }}
-                                                </div>
+                                                </a>
                                                 @if($payment->late_fee_applied > 0)
                                                     <div class="text-danger small" style="font-size: 0.72rem;">+${{ number_format($payment->late_fee_applied, 2) }} mora</div>
                                                 @endif
@@ -402,10 +408,15 @@
                                                 <div class="small text-dark">{{ $payment->due_date ? $payment->due_date->format('d M, Y') : '-' }}</div>
                                                 <div class="small text-muted moment-from" data-date="{{ $payment->due_date ? $payment->due_date->toIsoString() : '' }}"></div>
                                             </td>
-                                            <td class="text-end pe-4">
-                                                <a href="{{ route('payments.show', $payment) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
-                                                    <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>
-                                                </a>
+                                            <td class="text-end pe-4" onclick="event.stopPropagation()">
+                                                <div class="d-inline-flex gap-1.5 flex-nowrap">
+                                                    <a href="{{ route('payments.show', $payment) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
+                                                        <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>
+                                                    </a>
+                                                    <a href="{{ route('payments.edit', $payment) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-indigo-600 shadow-2xs fw-semibold" style="font-size: 0.78rem;">
+                                                        <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
+                                                    </a>
+                                                </div>
                                             </td>
                                         </tr>
                                     @empty
@@ -436,24 +447,36 @@
                                 <tbody>
                                     @if(isset($recentMaintenance) && $recentMaintenance->isNotEmpty())
                                         @foreach($recentMaintenance as $ticket)
-                                            <tr>
+                                            <tr class="clickable-row" onclick="window.location='{{ route('maintenance.edit', $ticket) }}'">
                                                 <td class="ps-4">
-                                                    <div class="fw-bold text-dark text-truncate" style="max-width: 200px;">
+                                                    <a href="{{ route('maintenance.edit', $ticket) }}" class="fw-bold text-dark text-truncate text-decoration-none hover:text-indigo-600 d-block" style="max-width: 200px;">
                                                         {{ $ticket->title }}
-                                                    </div>
+                                                    </a>
                                                     <div class="small text-muted text-truncate" style="max-width: 220px;">
                                                         {{ Str::limit($ticket->description, 35) }}
                                                     </div>
                                                 </td>
                                                 <td>
-                                                    <div class="small fw-semibold text-dark">
-                                                        {{ $ticket->property->name ?? 'Propiedad General' }}
-                                                    </div>
+                                                    @if($ticket->property_id)
+                                                        <a href="{{ route('properties.edit', $ticket->property_id) }}" onclick="event.stopPropagation()" class="small fw-semibold text-dark text-decoration-none hover:text-indigo-600">
+                                                            {{ $ticket->property->name ?? 'Propiedad General' }}
+                                                        </a>
+                                                    @else
+                                                        <div class="small fw-semibold text-dark">
+                                                            {{ $ticket->property->name ?? 'Propiedad General' }}
+                                                        </div>
+                                                    @endif
                                                 </td>
                                                 <td>
-                                                    <div class="small text-muted">
-                                                        {{ $ticket->tenant->full_name ?? 'Inquilino General' }}
-                                                    </div>
+                                                    @if($ticket->tenant_id)
+                                                        <a href="{{ route('tenants.edit', $ticket->tenant_id) }}" onclick="event.stopPropagation()" class="small text-muted text-decoration-none hover:text-indigo-600">
+                                                            {{ $ticket->tenant->full_name ?? 'Inquilino General' }}
+                                                        </a>
+                                                    @else
+                                                        <div class="small text-muted">
+                                                            {{ $ticket->tenant->full_name ?? 'Inquilino General' }}
+                                                        </div>
+                                                    @endif
                                                 </td>
                                                 <td>
                                                     @if($ticket->priority === 'emergency')
@@ -489,10 +512,15 @@
                                                         </span>
                                                     @endif
                                                 </td>
-                                                <td class="text-end pe-4">
-                                                    <a href="{{ route('maintenance.show', $ticket) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
-                                                        <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>
-                                                    </a>
+                                                <td class="text-end pe-4" onclick="event.stopPropagation()">
+                                                    <div class="d-inline-flex gap-1.5 flex-nowrap">
+                                                        <a href="{{ route('maintenance.show', $ticket) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
+                                                            <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>
+                                                        </a>
+                                                        <a href="{{ route('maintenance.edit', $ticket) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-indigo-600 shadow-2xs fw-semibold" style="font-size: 0.78rem;">
+                                                            <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
+                                                        </a>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -578,23 +606,34 @@
 
                         <div class="d-flex flex-column gap-3">
                             @forelse($recentLeases as $lease)
-                                <div class="p-3 rounded-3 border bg-light bg-opacity-50">
+                                <div class="p-3 rounded-3 border bg-light bg-opacity-50 clickable-row" onclick="window.location='{{ route('leases.edit', $lease) }}'">
                                     <div class="d-flex justify-content-between align-items-start mb-1">
-                                        <div class="fw-bold text-dark small text-truncate" style="max-width: 160px;">
+                                        <a href="{{ route('leases.edit', $lease) }}" class="fw-bold text-dark small text-truncate text-decoration-none hover:text-indigo-600 d-block" style="max-width: 160px;">
                                             {{ $lease->property->name ?? 'Propiedad #'.$lease->property_id }}
-                                        </div>
+                                        </a>
                                         <span class="badge rounded-pill small" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #000000 !important; font-weight: 700; font-size: 0.72rem;">
                                             {{ ucfirst($lease->status) }}
                                         </span>
                                     </div>
                                     <div class="small text-muted mb-2">
-                                        <i class="fa-solid fa-user me-1 text-slate-400"></i> {{ $lease->tenant->full_name ?? 'Inquilino' }}
+                                        @if($lease->tenant_id)
+                                            <a href="{{ route('tenants.edit', $lease->tenant_id) }}" onclick="event.stopPropagation()" class="text-decoration-none text-muted hover:text-dark">
+                                                <i class="fa-solid fa-user me-1 text-slate-400"></i> {{ $lease->tenant->full_name ?? 'Inquilino' }}
+                                            </a>
+                                        @else
+                                            <i class="fa-solid fa-user me-1 text-slate-400"></i> {{ $lease->tenant->full_name ?? 'Inquilino' }}
+                                        @endif
                                     </div>
                                     <div class="d-flex justify-content-between align-items-center pt-2 border-top border-slate-200 small">
                                         <span class="fw-bold text-indigo-600">${{ number_format($lease->monthly_rent, 2) }}<span class="text-muted fw-normal">/mo</span></span>
-                                        <a href="{{ route('leases.show', $lease) }}" class="text-decoration-none text-muted hover:text-dark fw-semibold" style="font-size: 0.75rem;">
-                                            Detalle <i class="fa-solid fa-angle-right ms-0.5"></i>
-                                        </a>
+                                        <div class="d-inline-flex gap-2 align-items-center" onclick="event.stopPropagation()">
+                                            <a href="{{ route('leases.show', $lease) }}" class="text-decoration-none text-muted hover:text-dark fw-semibold" style="font-size: 0.75rem;">
+                                                Detalle <i class="fa-solid fa-angle-right ms-0.5"></i>
+                                            </a>
+                                            <a href="{{ route('leases.edit', $lease) }}" class="btn btn-xs btn-light border rounded-pill px-2 py-0.5 text-indigo-600 fw-semibold" style="font-size: 0.72rem;">
+                                                <i class="fa-solid fa-pen-to-square me-1"></i> <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
                             @empty

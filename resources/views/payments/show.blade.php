@@ -7,11 +7,14 @@
                 </h2>
                 <p class="text-muted small mb-0">{{ $payment->lease->property->name ?? 'Inmueble' }} · {{ $payment->lease->tenant->full_name ?? 'Inquilino' }}</p>
             </div>
-            <div class="d-flex gap-2">
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{{ route('payments.receipt', $payment) }}" target="_blank" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs fw-semibold" style="background: #4f46e5; border-color: #4f46e5;">
+                    <i class="fa-solid fa-file-pdf me-1"></i> <span x-text="currentLang === 'es' ? 'Descargar Recibo PDF (QR)' : 'Download PDF Receipt (QR)'">Descargar Recibo PDF (QR)</span>
+                </a>
                 <button type="button" onclick="window.print()" class="btn btn-sm btn-outline-dark rounded-pill px-3">
-                    <i class="fa-solid fa-print me-1"></i> Imprimir Comprobante
+                    <i class="fa-solid fa-print me-1"></i> <span x-text="currentLang === 'es' ? 'Imprimir' : 'Print'">Imprimir</span>
                 </button>
-                <a href="{{ route('payments.edit', $payment) }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #4f46e5; border-color: #4f46e5;">
+                <a href="{{ route('payments.edit', $payment) }}" class="btn btn-sm btn-light border rounded-pill px-3 text-dark">
                     <i class="fa-solid fa-pen-to-square me-1"></i> <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
                 </a>
                 <a href="{{ route('payments.index') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
@@ -140,12 +143,36 @@
                 </div>
             </div>
 
-            @if($payment->notes)
-                <div class="p-3 bg-light rounded-3 border mb-4">
-                    <span class="fw-bold small text-dark d-block mb-1">Notas y Observaciones:</span>
-                    <p class="text-muted small mb-0">{{ $payment->notes }}</p>
+            <!-- Scannable QR Code Verification Box -->
+            <div class="p-3.5 rounded-4 border bg-light bg-opacity-50 mb-4">
+                <div class="row align-items-center g-3">
+                    <div class="col-auto text-center">
+                        <div class="p-2 bg-white rounded-3 border shadow-2xs d-inline-block">
+                            <img src="{{ $qrDataUri }}" alt="QR Code" width="125" height="125" class="d-block">
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                            <span class="badge bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-pill px-2.5 py-1 fw-bold" style="font-size: 0.72rem;">
+                                <i class="fa-solid fa-shield-halved me-1"></i> Certificación Digital QR / Digital Certification
+                            </span>
+                            <span class="text-muted small font-monospace" style="font-size: 0.72rem;">Ref: {{ $payment->receiptReference() }}</span>
+                        </div>
+                        <h6 class="heading-font fw-bold text-dark mb-1">Escanea para verificar autenticidad en tiempo real</h6>
+                        <p class="text-muted small mb-2" style="font-size: 0.78rem;">
+                            Scan this QR code with any smartphone camera to instantly verify payment authenticity, legal issuer details, and ledger status.
+                        </p>
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <a href="{{ $verificationUrl }}" target="_blank" class="btn btn-xs btn-outline-dark rounded-pill px-3 py-1 fw-semibold" style="font-size: 0.75rem;">
+                                <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Abrir Validación Digital
+                            </a>
+                            <a href="{{ route('payments.receipt', $payment) }}" target="_blank" class="btn btn-xs btn-outline-primary rounded-pill px-3 py-1 fw-semibold" style="font-size: 0.75rem;">
+                                <i class="fa-solid fa-download me-1"></i> Descargar PDF Oficial
+                            </a>
+                        </div>
+                    </div>
                 </div>
-            @endif
+            </div>
 
             <div class="d-flex justify-content-between align-items-center pt-3 border-top text-muted small">
                 <span>Registrado en sistema el {{ $payment->created_at->format('d/m/Y H:i') }}</span>

@@ -215,9 +215,11 @@
                     </thead>
                     <tbody>
                         @forelse($reports as $rpt)
-                            <tr>
+                            <tr class="clickable-row" onclick="window.location='{{ route('reports.download', $rpt) }}'">
                                 <td class="ps-4">
-                                    <div class="fw-bold text-dark heading-font small">{{ $rpt->title }}</div>
+                                    <a href="{{ route('reports.download', $rpt) }}" class="fw-bold text-dark heading-font small text-decoration-none hover:text-indigo-600 d-block">
+                                        {{ $rpt->title }}
+                                    </a>
                                     <div class="text-muted small" style="font-size: 0.7rem;">
                                         @if(isset($rpt->summary['totalCollected']))
                                             Cobrado: ${{ number_format($rpt->summary['totalCollected'], 2) }}
@@ -253,7 +255,7 @@
                                     <div class="small text-muted">{{ $rpt->created_at->format('d/m/Y H:i') }}</div>
                                 </td>
 
-                                <td class="text-end pe-4">
+                                <td class="text-end pe-4" onclick="event.stopPropagation()">
                                     <div class="d-inline-flex gap-1.5 flex-nowrap">
                                         <a href="{{ route('reports.download', $rpt) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
                                             <span x-text="currentLang === 'es' ? 'Descargar' : 'Download'">Descargar</span>

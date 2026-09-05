@@ -19,6 +19,7 @@ class Payment extends Model
         'status',
         'method',
         'notes',
+        'receipt_path',
     ];
 
     protected function casts(): array
@@ -37,5 +38,20 @@ class Payment extends Model
     public function lease(): BelongsTo
     {
         return $this->belongsTo(Lease::class);
+    }
+
+    public function totalAmount(): float
+    {
+        return (float) ($this->amount + ($this->late_fee_applied ?? 0));
+    }
+
+    public function receiptReference(): string
+    {
+        return 'REC-'.str_pad((string) $this->id, 6, '0', STR_PAD_LEFT);
+    }
+
+    public function verificationHash(): string
+    {
+        return substr(hash_hmac('sha256', "payment:{$this->id}:{$this->amount}:{$this->due_date}", (string) config('app.key', 'nolascorent_secret')), 0, 16);
     }
 }

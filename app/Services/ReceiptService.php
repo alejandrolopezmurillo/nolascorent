@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Document;
+use App\Models\Payment;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\Response;
+
+class ReceiptService
+{
+    /**
+     * Compila y almacena el recibo oficial bilingüe en PDF con código QR.
+     */
+    public function generate(Payment $payment, bool $force = false): string
+    {
+        $payment->loadMissing(['lease.property.user', 'lease.tenant']);
+
+        $filename = sprintf('receipt_%d.pdf', $payment->id);
+        $relativePath = 'documents/receipts/'.$filename;
+
+        // Si ya existe y no se fuerza regeneración, retornar ruta existente
+        if (! $force && $payment->receipt_path && Storage::disk('local')->exists($payment->receipt_path)) {
+            return $payment->receipt_path;
+        }
+
+        $verificationUrl = QrCodeService::verificationUrl($payment);
+        $qrDataUri = QrCodeService::dataUri($verificationUrl, 160, 1);
+
+        $html = view('documents.receipt', [
+            'payment' => $payment,
+            'qrBase64' => $qrDataUri,
+            'verificationUrl' => $verificationUrl,
+            'generated_at' => now(),
+        ])->render();
+
+        $pdf = Pdf::loadHTML($html)->setPaper('a4', 'portrait');
+
+        Storage::disk('local')->put($relativePath, $pdf->output());
+
+        $payment->receipt_path = $relativePath;
+        $payment->saveQuietly();
+
+        // Registrar o sincronizar en el catálogo general de documentos
+        Document::updateOrCreate(
+            [
+                'lease_id' => $payment->lease_id,
+                'file_path' => $relativePath,
+            ],
+            [
+                'type' => 'receipt',
+                'data' => [
+                    'payment_id' => $payment->id,
+                    'reference' => $payment->receiptReference(),
+                    'amount' => $payment->totalAmount(),
+                    'status' => $payment->status,
+                    'hash' => $payment->verificationHash(),
+                ],
+            ]
+        );
+
+        return $relativePath;
+    }
+
+    /**
+     * Descarga o visualiza en línea el comprobante PDF del pago.
+     */
+    public function download(Payment $payment, bool $inline = true): BinaryFileResponse|Response
+    {
+        $path = $payment->receipt_path;
+
+        if (! $path || ! Storage::disk('local')->exists($path)) {
+            $path = $this->generate($payment, true);
+        }
+
+        $fullPath = Storage::disk('local')->path($path);
+        $disposition = $inline ? 'inline' : 'attachment';
+        $filename = 'recibo_'.$payment->receiptReference().'.pdf';
+
+        return response()->file($fullPath, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => sprintf('%s; filename="%s"', $disposition, $filename),
+        ]);
+    }
+}

@@ -229,6 +229,7 @@
                             <th class="py-3 fw-semibold" x-text="t('tp_tbl_late')">Mora</th>
                             <th class="py-3 fw-semibold" x-text="t('tp_tbl_total')">Total</th>
                             <th class="py-3 fw-semibold" x-text="t('tp_tbl_status')">Estado</th>
+                            <th class="py-3 pe-4 text-end fw-semibold">Recibo QR</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -274,13 +275,21 @@
                                             </span>
                                         @endif
                                     </td>
+                                    <td class="py-3 pe-4 text-end">
+                                        <a href="{{ route('payments.receipt', ['payment' => $pay->id, 'sig' => $pay->verificationHash()]) }}" target="_blank"
+                                           class="btn btn-xs rounded-pill px-2.5 py-1 text-decoration-none shadow-2xs fw-semibold"
+                                           style="font-size: 0.72rem; background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe;"
+                                           title="Descargar Recibo Oficial Bilingüe con QR">
+                                            <i class="fa-solid fa-qrcode me-1"></i> Recibo PDF
+                                        </a>
+                                    </td>
                                 </tr>
                             @endforeach
                         @endforeach
 
                         @if(!$hasAnyPayments)
                             <tr>
-                                <td colspan="6" class="text-center py-5">
+                                <td colspan="7" class="text-center py-5">
                                     <i class="fa-solid fa-receipt fa-2x mb-2" style="color: #e2e8f0; display: block;"></i>
                                     <p class="mb-0 fw-semibold" style="color: #94a3b8;">No hay registros de cuotas emitidas aún.</p>
                                 </td>

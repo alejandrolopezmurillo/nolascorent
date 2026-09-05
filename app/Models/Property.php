@@ -63,6 +63,14 @@ class Property extends Model
     }
 
     /**
+     * @return BelongsTo<User, Property>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
      * @return HasMany<Lease, Property>
      */
     public function leases(): HasMany

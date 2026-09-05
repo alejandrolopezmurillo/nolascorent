@@ -97,21 +97,27 @@
                     </thead>
                     <tbody>
                         @forelse($payments as $p)
-                            <tr>
+                            <tr class="clickable-row" onclick="window.location='{{ route('payments.edit', $p) }}'">
                                 <td class="ps-4">
                                     <div class="d-flex align-items-center gap-3">
-                                        <div class="w-10 h-10 rounded-3 bg-indigo-50 text-indigo-600 d-flex align-items-center justify-content-center fw-bold shrink-0">
-                                            #{{ $p->lease_id }}
-                                        </div>
+                                        <a href="{{ route('payments.edit', $p) }}" class="text-decoration-none">
+                                            <div class="w-10 h-10 rounded-3 bg-indigo-50 text-indigo-600 d-flex align-items-center justify-content-center fw-bold shrink-0">
+                                                #{{ $p->lease_id }}
+                                            </div>
+                                        </a>
                                         <div>
-                                            <div class="fw-bold text-dark heading-font">{{ $p->lease->property->name ?? 'Inmueble' }}</div>
+                                            <a href="{{ route('payments.edit', $p) }}" class="fw-bold text-dark heading-font text-decoration-none hover:text-indigo-600 d-block">
+                                                {{ $p->lease->property->name ?? 'Inmueble' }}
+                                            </a>
                                             <div class="small text-muted" style="font-size: 0.72rem;">{{ $p->lease->tenant->full_name ?? 'Inquilino' }}</div>
                                         </div>
                                     </div>
                                 </td>
 
                                 <td>
-                                    <div class="fw-bold text-dark">${{ number_format($p->amount, 2) }}</div>
+                                    <a href="{{ route('payments.edit', $p) }}" class="fw-bold text-dark text-decoration-none hover:text-indigo-600">
+                                        ${{ number_format($p->amount, 2) }}
+                                    </a>
                                 </td>
 
                                 <td>
@@ -174,7 +180,7 @@
                                     @endif
                                 </td>
 
-                                <td class="text-end pe-4">
+                                <td class="text-end pe-4" onclick="event.stopPropagation()">
                                     <div class="d-inline-flex gap-1.5 flex-nowrap">
                                         <a href="{{ route('payments.show', $p) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
                                             <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>

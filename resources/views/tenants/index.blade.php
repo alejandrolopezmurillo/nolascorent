@@ -88,17 +88,19 @@
                                 $activeLease = $t->leases->first();
                                 $phoneDigits = preg_replace('/[^0-9]/', '', $t->phone ?? '');
                             @endphp
-                            <tr>
+                            <tr class="clickable-row" onclick="window.location='{{ route('tenants.edit', $t) }}'">
                                 <!-- Tenant Identity -->
                                 <td class="ps-4">
                                     <div class="d-flex align-items-center gap-3">
-                                        <div class="w-10 h-10 rounded-circle bg-indigo-100 text-indigo-700 d-flex align-items-center justify-content-center fw-bold fs-6 shadow-2xs">
-                                            {{ strtoupper(substr($t->first_name, 0, 1) . substr($t->last_name, 0, 1)) }}
-                                        </div>
-                                        <div>
-                                            <div class="fw-bold text-dark heading-font">
-                                                {{ $t->full_name }}
+                                        <a href="{{ route('tenants.edit', $t) }}" class="text-decoration-none">
+                                            <div class="w-10 h-10 rounded-circle bg-indigo-100 text-indigo-700 d-flex align-items-center justify-content-center fw-bold fs-6 shadow-2xs">
+                                                {{ strtoupper(substr($t->first_name, 0, 1) . substr($t->last_name, 0, 1)) }}
                                             </div>
+                                        </a>
+                                        <div>
+                                            <a href="{{ route('tenants.edit', $t) }}" class="fw-bold text-dark heading-font text-decoration-none hover:text-indigo-600 d-block">
+                                                {{ $t->full_name }}
+                                            </a>
                                             <div class="small text-muted" style="font-size: 0.75rem;">
                                                 <i class="fa-regular fa-envelope me-1 text-slate-400"></i> {{ $t->email }}
                                             </div>
@@ -107,7 +109,7 @@
                                 </td>
 
                                 <!-- Phone & Quick WhatsApp Link -->
-                                <td>
+                                <td onclick="event.stopPropagation()">
                                     @if($t->phone)
                                         <div class="small text-dark fw-medium">
                                             <i class="fa-solid fa-phone text-slate-400 me-1"></i> {{ $t->phone }}
@@ -125,9 +127,9 @@
                                 <!-- Assigned Property / Lease -->
                                 <td>
                                     @if($activeLease && $activeLease->property)
-                                        <div class="fw-semibold text-dark small text-truncate" style="max-width: 200px;">
+                                        <a href="{{ route('leases.edit', $activeLease) }}" onclick="event.stopPropagation()" class="fw-semibold text-dark small text-truncate text-decoration-none hover:text-indigo-600 d-block" style="max-width: 200px;">
                                             <i class="fa-solid fa-building text-indigo-500 me-1"></i> {{ $activeLease->property->name }}
-                                        </div>
+                                        </a>
                                         <div class="small text-muted" style="font-size: 0.72rem;">
                                             ${{ number_format($activeLease->monthly_rent, 2) }}/mes • 
                                             <span class="badge rounded-pill px-2 py-0.5" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-weight: 700; font-size: 0.65rem;">
@@ -142,7 +144,7 @@
                                 </td>
 
                                 <!-- Secure Passwordless Portal Access -->
-                                <td>
+                                <td onclick="event.stopPropagation()">
                                     <div class="d-inline-flex align-items-center gap-1.5 flex-wrap">
                                         <!-- Direct Open Portal Link -->
                                         <a href="{{ url('/tenant/'.$t->access_token) }}" target="_blank"
@@ -166,7 +168,7 @@
                                 </td>
 
                                 <!-- Row Actions -->
-                                <td class="text-end pe-4">
+                                <td class="text-end pe-4" onclick="event.stopPropagation()">
                                     <div class="d-inline-flex gap-1.5 flex-nowrap">
                                         <a href="{{ route('tenants.show', $t) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
                                             <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>

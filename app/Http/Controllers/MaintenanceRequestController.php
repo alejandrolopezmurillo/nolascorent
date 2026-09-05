@@ -32,6 +32,15 @@ class MaintenanceRequestController extends Controller
         return view('maintenance.show', compact('maintenanceRequest'));
     }
 
+    public function edit(Request $request, MaintenanceRequest $maintenanceRequest): View
+    {
+        if ($maintenanceRequest->property->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        return view('maintenance.edit', compact('maintenanceRequest'));
+    }
+
     public function update(Request $request, MaintenanceRequest $maintenanceRequest): RedirectResponse
     {
         if ($maintenanceRequest->property->user_id !== $request->user()->id) {
@@ -41,11 +50,13 @@ class MaintenanceRequestController extends Controller
         $validated = $request->validate([
             'status' => ['required', 'in:open,in_progress,completed,closed'],
             'priority' => ['sometimes', 'in:low,medium,high,emergency'],
+            'title' => ['sometimes', 'string', 'max:255'],
+            'description' => ['sometimes', 'string', 'max:5000'],
         ]);
 
         $maintenanceRequest->update($validated);
 
-        return back()->with('success', 'Maintenance request updated.');
+        return redirect()->route('maintenance.index')->with('success', 'Solicitud de mantenimiento actualizada correctamente.');
     }
 
     public function destroy(Request $request, MaintenanceRequest $maintenanceRequest): RedirectResponse

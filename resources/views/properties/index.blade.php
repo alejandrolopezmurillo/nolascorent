@@ -41,18 +41,22 @@
                     </thead>
                     <tbody>
                         @forelse($properties as $p)
-                            <tr>
+                            <tr class="clickable-row" onclick="window.location='{{ route('properties.edit', $p) }}'">
                                 <td class="ps-4">
-                                    @if($p->image_path)
-                                        <img src="{{ $p->image_url }}" alt="{{ $p->name }}" class="rounded-3 shadow-2xs border" style="width: 52px; height: 52px; object-fit: cover;">
-                                    @else
-                                        <div class="rounded-3 bg-light border d-flex align-items-center justify-content-center text-muted" style="width: 52px; height: 52px;">
-                                            <i class="fa-solid fa-building fs-5 text-indigo-400"></i>
-                                        </div>
-                                    @endif
+                                    <a href="{{ route('properties.edit', $p) }}" class="d-inline-block">
+                                        @if($p->image_path)
+                                            <img src="{{ $p->image_url }}" alt="{{ $p->name }}" class="rounded-3 shadow-2xs border" style="width: 52px; height: 52px; object-fit: cover;">
+                                        @else
+                                            <div class="rounded-3 bg-light border d-flex align-items-center justify-content-center text-muted" style="width: 52px; height: 52px;">
+                                                <i class="fa-solid fa-building fs-5 text-indigo-400"></i>
+                                            </div>
+                                        @endif
+                                    </a>
                                 </td>
                                 <td>
-                                    <div class="fw-bold text-dark heading-font">{{ $p->name }}</div>
+                                    <a href="{{ route('properties.edit', $p) }}" class="fw-bold text-dark heading-font text-decoration-none hover:text-indigo-600 d-block">
+                                        {{ $p->name }}
+                                    </a>
                                     <div class="small text-muted">ID #{{ $p->id }} • {{ $p->bedrooms ?? 0 }} <span x-text="t('kpi_occ_short') ? 'hab.' : 'hab.'">hab.</span> · {{ $p->bathrooms ?? 0 }} <span x-text="currentLang === 'es' ? 'baños' : 'baths'">baños</span></div>
                                 </td>
                                 <td>
@@ -65,7 +69,9 @@
                                     </span>
                                 </td>
                                 <td>
-                                    <div class="fw-bold text-dark heading-font">${{ number_format($p->monthly_rent, 2) }}</div>
+                                    <a href="{{ route('properties.edit', $p) }}" class="fw-bold text-dark heading-font text-decoration-none hover:text-indigo-600">
+                                        ${{ number_format($p->monthly_rent, 2) }}
+                                    </a>
                                     <div class="small text-muted" style="font-size: 0.72rem;" x-text="currentLang === 'es' ? 'mensual' : 'monthly'">mensual</div>
                                 </td>
                                 <td>
@@ -83,7 +89,7 @@
                                         </span>
                                     @endif
                                 </td>
-                                <td class="text-end pe-4">
+                                <td class="text-end pe-4" onclick="event.stopPropagation()">
                                     <div class="d-inline-flex gap-1.5 flex-nowrap">
                                         <a href="{{ route('properties.show', $p) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
                                             <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>

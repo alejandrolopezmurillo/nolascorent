@@ -171,6 +171,52 @@ class DocumentController extends Controller
         return Storage::disk('local')->download($document->file_path, $downloadName);
     }
 
+    public function edit(Request $request, Document $document): View
+    {
+        if ($document->lease->property->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        $leases = Lease::with(['property', 'tenant'])
+            ->whereHas('property', fn ($q) => $q->where('user_id', $request->user()->id))
+            ->get();
+
+        return view('documents.edit', compact('document', 'leases'));
+    }
+
+    public function update(Request $request, Document $document): RedirectResponse
+    {
+        if ($document->lease->property->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'lease_id' => ['required', 'exists:leases,id'],
+            'title' => ['nullable', 'string', 'max:255'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $lease = Lease::with('property')->findOrFail($validated['lease_id']);
+        if ($lease->property->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        $data = $document->data ?? [];
+        if (! empty($validated['title'])) {
+            $data['original_name'] = $validated['title'];
+        }
+        if (isset($validated['notes'])) {
+            $data['notes'] = $validated['notes'];
+        }
+
+        $document->update([
+            'lease_id' => $lease->id,
+            'data' => $data,
+        ]);
+
+        return redirect()->route('documents.index')->with('success', 'Documento actualizado correctamente.');
+    }
+
     public function destroy(Request $request, Document $document): RedirectResponse
     {
         if ($document->lease->property->user_id !== $request->user()->id) {

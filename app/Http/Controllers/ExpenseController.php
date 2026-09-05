@@ -114,6 +114,62 @@ class ExpenseController extends Controller
         return redirect()->route('expenses.index')->with('success', $message);
     }
 
+    public function edit(Request $request, Expense $expense): View
+    {
+        if ($expense->property->user_id !== $request->user()->id) {
+            abort(403, 'No tienes autorización para editar este gasto.');
+        }
+
+        $properties = Property::where('user_id', $request->user()->id)
+            ->orderBy('name')
+            ->get();
+
+        $categories = Expense::categories();
+
+        return view('expenses.edit', compact('expense', 'properties', 'categories'));
+    }
+
+    public function update(Request $request, Expense $expense): RedirectResponse
+    {
+        if ($expense->property->user_id !== $request->user()->id) {
+            abort(403, 'No tienes autorización para editar este gasto.');
+        }
+
+        $validated = $request->validate([
+            'property_id' => ['required', 'exists:properties,id'],
+            'category' => ['required', 'string', 'in:'.implode(',', array_keys(Expense::categories()))],
+            'amount' => ['required', 'numeric', 'min:0.01'],
+            'expense_date' => ['required', 'date'],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'vendor' => ['nullable', 'string', 'max:255'],
+            'receipt' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
+        ]);
+
+        $newProperty = Property::findOrFail($validated['property_id']);
+        if ($newProperty->user_id !== $request->user()->id) {
+            abort(403, 'No tienes autorización sobre la propiedad asignada.');
+        }
+
+        if ($request->hasFile('receipt')) {
+            if ($expense->receipt_path && Storage::disk('local')->exists($expense->receipt_path)) {
+                Storage::disk('local')->delete($expense->receipt_path);
+            }
+            $expense->receipt_path = $request->file('receipt')->store('expenses/receipts', 'local');
+        }
+
+        $expense->update([
+            'property_id' => $newProperty->id,
+            'category' => $validated['category'],
+            'amount' => $validated['amount'],
+            'expense_date' => $validated['expense_date'],
+            'description' => $validated['description'] ?? null,
+            'vendor' => $validated['vendor'] ?? null,
+            'receipt_path' => $expense->receipt_path,
+        ]);
+
+        return redirect()->route('expenses.index')->with('success', 'Gasto actualizado correctamente.');
+    }
+
     public function destroy(Request $request, Expense $expense): RedirectResponse
     {
         if ($expense->property->user_id !== $request->user()->id) {

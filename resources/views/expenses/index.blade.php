@@ -152,14 +152,16 @@
                             @php
                                 $catMeta = $exp->categoryMeta();
                             @endphp
-                            <tr>
+                            <tr class="clickable-row" onclick="window.location='{{ route('expenses.edit', $exp) }}'">
                                 <td class="ps-4">
                                     <div class="d-flex align-items-center gap-3">
-                                        <div class="w-10 h-10 rounded-3 bg-indigo-50 text-indigo-600 d-flex align-items-center justify-content-center fw-bold shrink-0">
-                                            <i class="fa-solid fa-building"></i>
-                                        </div>
+                                        <a href="{{ route('expenses.edit', $exp) }}" class="text-decoration-none">
+                                            <div class="w-10 h-10 rounded-3 bg-indigo-50 text-indigo-600 d-flex align-items-center justify-content-center fw-bold shrink-0">
+                                                <i class="fa-solid fa-building"></i>
+                                            </div>
+                                        </a>
                                         <div>
-                                            <a href="{{ route('properties.show', $exp->property) }}" class="fw-bold text-dark text-decoration-none hover:text-indigo-600 heading-font">
+                                            <a href="{{ route('expenses.edit', $exp) }}" class="fw-bold text-dark text-decoration-none hover:text-indigo-600 heading-font d-block">
                                                 {{ $exp->property->name }}
                                             </a>
                                             <div class="small text-muted" style="font-size: 0.72rem;">{{ $exp->property->city }}, {{ $exp->property->state }}</div>
@@ -184,7 +186,9 @@
                                 </td>
 
                                 <td>
-                                    <div class="fw-semibold text-dark small">{{ $exp->description ?: 'Sin descripción' }}</div>
+                                    <a href="{{ route('expenses.edit', $exp) }}" class="fw-semibold text-dark small text-decoration-none hover:text-indigo-600 d-block">
+                                        {{ $exp->description ?: 'Sin descripción' }}
+                                    </a>
                                     @if($exp->vendor)
                                         <div class="text-muted small" style="font-size: 0.72rem;">
                                             <i class="fa-solid fa-store me-1 text-slate-400"></i>{{ $exp->vendor }}
@@ -193,12 +197,12 @@
                                 </td>
 
                                 <td class="text-end">
-                                    <div class="fw-bold text-rose-600">
+                                    <a href="{{ route('expenses.edit', $exp) }}" class="fw-bold text-rose-600 text-decoration-none hover:underline">
                                         -${{ number_format($exp->amount, 2) }}
-                                    </div>
+                                    </a>
                                 </td>
 
-                                <td class="text-center">
+                                <td class="text-center" onclick="event.stopPropagation()">
                                     @if($exp->receipt_path)
                                         <a href="{{ route('expenses.receipt', $exp) }}" target="_blank"
                                            class="btn btn-xs btn-outline-indigo rounded-pill px-2.5 py-1 text-indigo-600 border-indigo-200 hover:bg-indigo-50"
@@ -210,14 +214,19 @@
                                     @endif
                                 </td>
 
-                                <td class="text-end pe-4">
-                                    <form method="POST" action="{{ route('expenses.destroy', $exp) }}" onsubmit="return confirm('¿Confirmas eliminar este gasto de ${{ number_format($exp->amount, 2) }}?')" class="d-inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-danger shadow-2xs fw-semibold" style="font-size: 0.78rem;">
-                                            <span x-text="currentLang === 'es' ? 'Eliminar' : 'Delete'">Eliminar</span>
-                                        </button>
-                                    </form>
+                                <td class="text-end pe-4" onclick="event.stopPropagation()">
+                                    <div class="d-inline-flex gap-1.5 flex-nowrap">
+                                        <a href="{{ route('expenses.edit', $exp) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-indigo-600 shadow-2xs fw-semibold" style="font-size: 0.78rem;">
+                                            <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
+                                        </a>
+                                        <form method="POST" action="{{ route('expenses.destroy', $exp) }}" onsubmit="return confirm('¿Confirmas eliminar este gasto de ${{ number_format($exp->amount, 2) }}?')" class="d-inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-danger shadow-2xs fw-semibold" style="font-size: 0.78rem;">
+                                                <span x-text="currentLang === 'es' ? 'Eliminar' : 'Delete'">Eliminar</span>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @empty

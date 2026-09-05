@@ -26,6 +26,10 @@ Route::middleware('tenant.token')->group(function (): void {
     Route::get('/tenant/{token}/maintenance/{maintenanceRequest}', [TenantMaintenanceController::class, 'show'])->name('tenant.maintenance.show');
 });
 
+// Official QR receipt verification & signed download (public access with signature or auth)
+Route::get('/receipts/verify/{payment}', [PaymentController::class, 'verifyReceipt'])->name('payments.receipt.verify');
+Route::get('/payments/{payment}/receipt', [PaymentController::class, 'downloadReceipt'])->name('payments.receipt');
+
 Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/dashboard/send-email', [DashboardController::class, 'sendEmail'])->name('dashboard.sendEmail');
@@ -37,7 +41,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::resource('payments', PaymentController::class);
     Route::post('/payments/generate-monthly', [PaymentController::class, 'generateMonthlyCharges'])->name('payments.generateMonthly');
 
-    Route::resource('expenses', ExpenseController::class)->only(['index', 'store', 'destroy']);
+    Route::resource('expenses', ExpenseController::class)->only(['index', 'store', 'edit', 'update', 'destroy']);
     Route::get('/expenses/{expense}/receipt', [ExpenseController::class, 'receipt'])->name('expenses.receipt');
 
     Route::get('/documents', [DocumentController::class, 'index'])->name('documents.index');
@@ -45,12 +49,15 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::post('/documents', [DocumentController::class, 'store'])->name('documents.store');
     Route::post('/documents/upload', [DocumentController::class, 'upload'])->name('documents.upload');
     Route::get('/documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
+    Route::get('/documents/{document}/edit', [DocumentController::class, 'edit'])->name('documents.edit');
+    Route::put('/documents/{document}', [DocumentController::class, 'update'])->name('documents.update');
     Route::get('/documents/{document}/preview', [DocumentController::class, 'preview'])->name('documents.preview');
     Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
     Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
 
     Route::get('/maintenance', [MaintenanceRequestController::class, 'index'])->name('maintenance.index');
     Route::get('/maintenance/{maintenanceRequest}', [MaintenanceRequestController::class, 'show'])->name('maintenance.show');
+    Route::get('/maintenance/{maintenanceRequest}/edit', [MaintenanceRequestController::class, 'edit'])->name('maintenance.edit');
     Route::patch('/maintenance/{maintenanceRequest}', [MaintenanceRequestController::class, 'update'])->name('maintenance.update');
     Route::delete('/maintenance/{maintenanceRequest}', [MaintenanceRequestController::class, 'destroy'])->name('maintenance.destroy');
 
