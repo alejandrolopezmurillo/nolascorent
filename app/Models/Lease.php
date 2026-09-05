@@ -16,6 +16,7 @@ class Lease extends Model
     protected $fillable = [
         'property_id',
         'tenant_id',
+        'unit_number',
         'start_date',
         'end_date',
         'monthly_rent',

@@ -94,7 +94,14 @@
                                             </div>
                                         @endif
                                         <div>
-                                            <div class="fw-bold text-dark heading-font">{{ $l->property->name ?? '—' }}</div>
+                                            <div class="fw-bold text-dark heading-font d-flex align-items-center flex-wrap gap-1">
+                                                {{ $l->property->name ?? '—' }}
+                                                @if($l->unit_number)
+                                                    <span class="badge rounded-pill border px-2 py-0.5" style="background: #eef2ff; border-color: #c7d2fe !important; color: #000000 !important; font-size: 0.68rem; font-weight: 700;">
+                                                        <i class="fa-solid fa-door-closed me-1 text-indigo-600"></i>{{ $l->unit_number }}
+                                                    </span>
+                                                @endif
+                                            </div>
                                             <div class="small text-muted" style="font-size: 0.72rem;">{{ $l->property->city ?? '' }} · ID #{{ $l->id }}</div>
                                         </div>
                                     </div>

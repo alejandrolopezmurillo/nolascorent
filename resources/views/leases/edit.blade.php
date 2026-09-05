@@ -26,19 +26,19 @@
 
                 <div class="row g-4">
                     <!-- Unit and Tenant Association -->
-                    <div class="col-md-6">
+                    <div class="col-md-5">
                         <label class="form-label fw-bold small text-dark">Inmueble / Propiedad <span class="text-danger">*</span></label>
                         <select name="property_id" class="form-select rounded-3 @error('property_id') is-invalid @enderror" required>
                             @foreach($properties as $p)
                                 <option value="{{ $p->id }}" @selected($lease->property_id == $p->id)>
-                                    {{ $p->name }} ({{ $p->city }})
+                                    {{ $p->name }} — ${{ number_format($p->monthly_rent, 2) }}/mes ({{ ucfirst($p->property_type) }})
                                 </option>
                             @endforeach
                         </select>
                         @error('property_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <label class="form-label fw-bold small text-dark">Arrendatario <span class="text-danger">*</span></label>
                         <select name="tenant_id" class="form-select rounded-3 @error('tenant_id') is-invalid @enderror" required>
                             @foreach($tenants as $t)
@@ -48,6 +48,11 @@
                             @endforeach
                         </select>
                         @error('tenant_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small text-dark">Unidad / Apto # <span class="text-muted fw-normal">(Opcional)</span></label>
+                        <input type="text" name="unit_number" value="{{ old('unit_number', $lease->unit_number) }}" class="form-control rounded-3" placeholder="Ej. Apto 101, Suite B">
                     </div>
 
                     <!-- Contract Term Dates -->

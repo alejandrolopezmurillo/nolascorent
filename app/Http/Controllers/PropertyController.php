@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Property;
+use App\Models\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -56,8 +57,9 @@ class PropertyController extends Controller
         $this->authorizeProperty($request, $property);
 
         $property->load(['leases.tenant', 'maintenanceRequests']);
+        $tenants = Tenant::orderBy('first_name')->get();
 
-        return view('properties.show', compact('property'));
+        return view('properties.show', compact('property', 'tenants'));
     }
 
     public function edit(Request $request, Property $property): View

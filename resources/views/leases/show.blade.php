@@ -42,7 +42,14 @@
                 <div class="col-md">
                     <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
                         <div>
-                            <h3 class="heading-font fw-bold text-dark mb-1">{{ $lease->property->name ?? 'Inmueble' }}</h3>
+                            <h3 class="heading-font fw-bold text-dark mb-1 d-flex align-items-center flex-wrap gap-2">
+                                {{ $lease->property->name ?? 'Inmueble' }}
+                                @if($lease->unit_number)
+                                    <span class="badge rounded-pill border px-2.5 py-1" style="background: #eef2ff; border-color: #c7d2fe !important; color: #000000 !important; font-size: 0.75rem; font-weight: 700;">
+                                        <i class="fa-solid fa-door-closed me-1 text-indigo-600"></i>{{ $lease->unit_number }}
+                                    </span>
+                                @endif
+                            </h3>
                             <p class="text-muted small mb-0">
                                 <i class="fa-solid fa-location-dot text-indigo-500 me-1"></i>
                                 {{ $lease->property->address }}, {{ $lease->property->city }}

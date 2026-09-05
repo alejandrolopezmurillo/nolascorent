@@ -34,9 +34,11 @@ class LeaseController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
+        $tenantMode = $request->input('tenant_mode', 'existing');
+
+        $rules = [
             'property_id' => ['required', 'exists:properties,id'],
-            'tenant_id' => ['required', 'exists:tenants,id'],
+            'unit_number' => ['nullable', 'string', 'max:100'],
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after:start_date'],
             'monthly_rent' => ['required', 'numeric', 'min:0'],
@@ -46,11 +48,35 @@ class LeaseController extends Controller
             'late_fee_amount' => ['nullable', 'numeric', 'min:0'],
             'grace_period_days' => ['required', 'integer', 'min:0'],
             'next_due_date' => ['nullable', 'date'],
-        ]);
+        ];
+
+        if ($tenantMode === 'new') {
+            $rules['new_first_name'] = ['required', 'string', 'max:100'];
+            $rules['new_last_name'] = ['required', 'string', 'max:100'];
+            $rules['new_email'] = ['required', 'email', 'max:255', 'unique:tenants,email'];
+            $rules['new_phone'] = ['nullable', 'string', 'max:50'];
+            $rules['new_portal_code'] = ['nullable', 'string', 'max:50', 'unique:tenants,portal_code'];
+        } else {
+            $rules['tenant_id'] = ['required', 'exists:tenants,id'];
+        }
+
+        $validated = $request->validate($rules);
 
         $property = Property::findOrFail($validated['property_id']);
         if ($property->user_id !== $request->user()->id) {
             abort(403);
+        }
+
+        if ($tenantMode === 'new') {
+            $tenant = Tenant::create([
+                'first_name' => $validated['new_first_name'],
+                'last_name' => $validated['new_last_name'],
+                'email' => $validated['new_email'],
+                'phone' => $validated['new_phone'] ?? null,
+                'portal_code' => ! empty($validated['new_portal_code']) ? $validated['new_portal_code'] : null,
+            ]);
+            $validated['tenant_id'] = $tenant->id;
+            unset($validated['new_first_name'], $validated['new_last_name'], $validated['new_email'], $validated['new_phone'], $validated['new_portal_code']);
         }
 
         if ($validated['late_fee_type'] === 'none') {
@@ -58,6 +84,10 @@ class LeaseController extends Controller
         }
 
         Lease::create($validated);
+
+        if ($request->input('redirect_to') === 'property') {
+            return redirect()->route('properties.show', $property)->with('success', 'Contrato e inquilino asignados exitosamente a la propiedad.');
+        }
 
         return redirect()->route('leases.index')->with('success', 'Lease created.');
     }
@@ -86,6 +116,7 @@ class LeaseController extends Controller
         $validated = $request->validate([
             'property_id' => ['required', 'exists:properties,id'],
             'tenant_id' => ['required', 'exists:tenants,id'],
+            'unit_number' => ['nullable', 'string', 'max:100'],
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after:start_date'],
             'monthly_rent' => ['required', 'numeric', 'min:0'],
