@@ -60,7 +60,7 @@
                                     <div class="small text-muted">{{ $p->city }}, {{ $p->state }} {{ $p->zip }}</div>
                                 </td>
                                 <td>
-                                    <span class="badge bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-pill px-2.5 py-1 text-uppercase" style="font-size: 0.7rem;">
+                                    <span class="badge rounded-pill px-2.5 py-1 text-uppercase" style="background: #eef2ff; border: 1px solid #c7d2fe; color: #000000 !important; font-size: 0.7rem; font-weight: 700;">
                                         <span x-text="t('props_type_' + '{{ $p->property_type }}') || '{{ ucfirst($p->property_type) }}'">{{ ucfirst($p->property_type) }}</span>
                                     </span>
                                 </td>

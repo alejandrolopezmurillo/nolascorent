@@ -125,13 +125,13 @@
 
                                 <td>
                                     @if($l->late_fee_type === 'none')
-                                        <span class="badge bg-light text-muted border rounded-pill px-2 py-1 small">Sin recargo</span>
+                                        <span class="badge border rounded-pill px-2 py-1 small" style="background: #f8fafc; border: 1px solid #cbd5e1; color: #000000 !important; font-weight: 600;">Sin recargo</span>
                                     @elseif($l->late_fee_type === 'fixed')
-                                        <span class="badge bg-amber-50 text-amber-800 border border-amber-200 rounded-pill px-2 py-1 small">
+                                        <span class="badge border rounded-pill px-2 py-1 small" style="background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 600;">
                                             ${{ $l->late_fee_amount }} fijos / {{ $l->grace_period_days }}d gracia
                                         </span>
                                     @else
-                                        <span class="badge bg-amber-50 text-amber-800 border border-amber-200 rounded-pill px-2 py-1 small">
+                                        <span class="badge border rounded-pill px-2 py-1 small" style="background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 600;">
                                             {{ $l->late_fee_amount }}% / {{ $l->grace_period_days }}d gracia
                                         </span>
                                     @endif
