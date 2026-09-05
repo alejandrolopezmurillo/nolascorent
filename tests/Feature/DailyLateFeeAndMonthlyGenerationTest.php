@@ -168,4 +168,76 @@ class DailyLateFeeAndMonthlyGenerationTest extends TestCase
 
         Carbon::setTestNow();
     }
+
+    public function test_payment_creation_with_due_day_and_automatic_late_fee_on_due_date(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-09-05 10:00:00'));
+
+        $landlord = User::factory()->create();
+        $property = Property::factory()->create(['user_id' => $landlord->id]);
+        $tenant = Tenant::factory()->create();
+
+        // Lease with $125 rent, daily fee $5, 0 grace days, due_day 5
+        $lease = Lease::factory()->create([
+            'property_id' => $property->id,
+            'tenant_id' => $tenant->id,
+            'monthly_rent' => 125.00,
+            'status' => 'active',
+            'due_day' => 5,
+            'late_fee_type' => 'daily',
+            'late_fee_amount' => 5.00,
+            'grace_period_days' => 0,
+        ]);
+
+        $this->actingAs($landlord);
+
+        // Store payment without typing due_date, but passing due_day 5, month 9, year 2026
+        $response = $this->post(route('payments.store'), [
+            'lease_id' => $lease->id,
+            'amount' => 125.00,
+            'due_day' => 5,
+            'due_month' => 9,
+            'due_year' => 2026,
+            'status' => 'pending',
+        ]);
+
+        $response->assertRedirect(route('payments.index'));
+
+        $payment = Payment::where('lease_id', $lease->id)->first();
+        $this->assertNotNull($payment);
+        $this->assertEquals('2026-09-05', Carbon::parse($payment->due_date)->format('Y-m-d'));
+        // Since due date is today and grace period is 0, late fee of $5 must be automatically applied and status becomes overdue
+        $this->assertEquals(5.00, (float) $payment->late_fee_applied);
+        $this->assertEquals('overdue', $payment->status);
+
+        Carbon::setTestNow();
+    }
+
+    public function test_zero_grace_days_applies_late_fee_on_due_date_itself(): void
+    {
+        $landlord = User::factory()->create();
+        $property = Property::factory()->create(['user_id' => $landlord->id]);
+        $tenant = Tenant::factory()->create();
+
+        $lease = Lease::factory()->create([
+            'property_id' => $property->id,
+            'tenant_id' => $tenant->id,
+            'monthly_rent' => 125.00,
+            'late_fee_type' => 'daily',
+            'late_fee_amount' => 5.00,
+            'grace_period_days' => 0,
+        ]);
+
+        $service = new LateFeeService;
+        $dueDate = Carbon::parse('2026-09-05');
+
+        // Day before due date -> 0 fee
+        $this->assertEquals(0.0, $service->calculate($lease, $dueDate, Carbon::parse('2026-09-04')));
+
+        // On due date itself -> $5 fee (1 day late with 0 grace)
+        $this->assertEquals(5.0, $service->calculate($lease, $dueDate, Carbon::parse('2026-09-05')));
+
+        // 1 day after due date -> $10 fee (2 days late)
+        $this->assertEquals(10.0, $service->calculate($lease, $dueDate, Carbon::parse('2026-09-06')));
+    }
 }

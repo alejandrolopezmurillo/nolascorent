@@ -69,7 +69,7 @@
                     </div>
 
                     <!-- Financial Terms -->
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <label class="form-label fw-bold small text-dark">Canon Mensual ($ USD) <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text">$</span>
@@ -77,7 +77,15 @@
                         </div>
                     </div>
 
-                    <div class="col-md-4">
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small text-dark">Día de Cobro Mensual (1-31) <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-calendar-day"></i></span>
+                            <input type="number" name="due_day" min="1" max="31" value="{{ old('due_day', $lease->due_day ?? 5) }}" class="form-control rounded-end-3" placeholder="5" required>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
                         <label class="form-label fw-bold small text-dark">Depósito en Garantía ($ USD)</label>
                         <div class="input-group">
                             <span class="input-group-text">$</span>
@@ -85,7 +93,7 @@
                         </div>
                     </div>
 
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <label class="form-label fw-bold small text-dark">Estado del Contrato <span class="text-danger">*</span></label>
                         <select name="status" class="form-select rounded-3">
                             <option value="active" @selected($lease->status === 'active')>Vigente (Active)</option>

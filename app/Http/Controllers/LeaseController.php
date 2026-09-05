@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Lease;
 use App\Models\Property;
 use App\Models\Tenant;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -47,6 +48,7 @@ class LeaseController extends Controller
             'late_fee_type' => ['required', 'in:none,fixed,percentage,daily'],
             'late_fee_amount' => ['nullable', 'numeric', 'min:0'],
             'grace_period_days' => ['required', 'integer', 'min:0'],
+            'due_day' => ['nullable', 'integer', 'min:1', 'max:31'],
             'next_due_date' => ['nullable', 'date'],
         ];
 
@@ -81,6 +83,16 @@ class LeaseController extends Controller
 
         if ($validated['late_fee_type'] === 'none') {
             $validated['late_fee_amount'] = null;
+        }
+
+        $validated['due_day'] = (int) ($validated['due_day'] ?? 5);
+
+        if (empty($validated['next_due_date'])) {
+            $now = Carbon::now();
+            $dueDay = $validated['due_day'];
+            $validated['next_due_date'] = $now->day <= $dueDay
+                ? Carbon::create($now->year, $now->month, $dueDay)->format('Y-m-d')
+                : Carbon::create($now->year, $now->month, $dueDay)->addMonth()->format('Y-m-d');
         }
 
         Lease::create($validated);
@@ -125,6 +137,7 @@ class LeaseController extends Controller
             'late_fee_type' => ['required', 'in:none,fixed,percentage,daily'],
             'late_fee_amount' => ['nullable', 'numeric', 'min:0'],
             'grace_period_days' => ['required', 'integer', 'min:0'],
+            'due_day' => ['nullable', 'integer', 'min:1', 'max:31'],
             'next_due_date' => ['nullable', 'date'],
         ]);
 

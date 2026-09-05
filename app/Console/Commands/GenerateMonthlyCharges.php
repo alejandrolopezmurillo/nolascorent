@@ -36,6 +36,9 @@ class GenerateMonthlyCharges extends Command
         $skipped = 0;
 
         foreach ($activeLeases as $lease) {
+            $leaseDueDay = (int) ($lease->due_day ?: $dueDay);
+            $leaseDueDate = Carbon::create($year, $month, $leaseDueDay)->startOfDay();
+
             // Check if payment already exists for this lease in the same year and month
             $exists = Payment::where('lease_id', $lease->id)
                 ->whereYear('due_date', $year)
@@ -51,15 +54,15 @@ class GenerateMonthlyCharges extends Command
             $payment = Payment::create([
                 'lease_id' => $lease->id,
                 'amount' => $lease->monthly_rent,
-                'due_date' => $dueDate->format('Y-m-d'),
+                'due_date' => $leaseDueDate->format('Y-m-d'),
                 'status' => 'pending',
                 'late_fee_applied' => 0.00,
-                'notes' => 'Cobro mensual automático - Mes '.$dueDate->translatedFormat('F Y'),
+                'notes' => 'Cobro mensual automático - Mes '.$leaseDueDate->translatedFormat('F Y'),
             ]);
 
-            // If past due and late fee applies
-            if ($today->greaterThan($dueDate)) {
-                $fee = $lateFeeService->calculate($lease, $dueDate, $today);
+            // If due date has arrived/passed and late fee applies
+            if ($today->greaterThanOrEqualTo($leaseDueDate)) {
+                $fee = $lateFeeService->calculate($lease, $leaseDueDate, $today);
                 if ($fee > 0) {
                     $payment->late_fee_applied = $fee;
                     $payment->status = 'overdue';
@@ -67,8 +70,8 @@ class GenerateMonthlyCharges extends Command
                 }
             }
 
-            // Update next due date on lease to next month's day 5
-            $lease->next_due_date = $dueDate->copy()->addMonth()->day($dueDay)->format('Y-m-d');
+            // Update next due date on lease to next month's due day
+            $lease->next_due_date = $leaseDueDate->copy()->addMonth()->day($leaseDueDay)->format('Y-m-d');
             $lease->save();
 
             $generated++;

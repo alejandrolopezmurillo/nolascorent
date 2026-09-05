@@ -47,7 +47,10 @@ class PaymentController extends Controller
         $validated = $request->validate([
             'lease_id' => ['required', 'exists:leases,id'],
             'amount' => ['required', 'numeric', 'min:0'],
-            'due_date' => ['required', 'date'],
+            'due_date' => ['nullable', 'date'],
+            'due_day' => ['nullable', 'integer', 'min:1', 'max:31'],
+            'due_month' => ['nullable', 'integer', 'min:1', 'max:12'],
+            'due_year' => ['nullable', 'integer', 'min:2020', 'max:2050'],
             'payment_date' => ['nullable', 'date'],
             'status' => ['required', 'in:pending,paid,partial,overdue'],
             'method' => ['nullable', 'string', 'max:50'],
@@ -59,19 +62,25 @@ class PaymentController extends Controller
             abort(403);
         }
 
+        if (empty($validated['due_date'])) {
+            $year = (int) ($validated['due_year'] ?? Carbon::now()->year);
+            $month = (int) ($validated['due_month'] ?? Carbon::now()->month);
+            $dueDay = (int) ($validated['due_day'] ?? $lease->due_day ?? 5);
+            $validated['due_date'] = Carbon::create($year, $month, $dueDay)->format('Y-m-d');
+        }
+        unset($validated['due_day'], $validated['due_month'], $validated['due_year']);
+
         $payment = Payment::create($validated);
 
-        // Auto calculate late fee if payment is paid and late
-        if ($validated['status'] === 'paid' && ! empty($validated['payment_date'])) {
-            $lateFee = $lateFeeService->calculate($lease, Carbon::parse($validated['due_date']), Carbon::parse($validated['payment_date']));
-            if ($lateFee > 0) {
-                $payment->late_fee_applied = $lateFee;
-                $payment->save();
-            }
-        } elseif ($validated['status'] === 'pending' && Carbon::parse($validated['due_date'])->isPast()) {
-            $lateFee = $lateFeeService->calculate($lease, Carbon::parse($validated['due_date']), now());
+        // Auto calculate late fee if payment is paid, overdue, or due_date has arrived/passed
+        $effectivePaymentDate = ! empty($validated['payment_date'])
+            ? Carbon::parse($validated['payment_date'])
+            : Carbon::now();
+
+        $lateFee = $lateFeeService->calculate($lease, Carbon::parse($validated['due_date']), $effectivePaymentDate);
+        if ($lateFee > 0) {
             $payment->late_fee_applied = $lateFee;
-            if ($lateFee > 0) {
+            if ($validated['status'] === 'pending') {
                 $payment->status = 'overdue';
             }
             $payment->save();
@@ -121,11 +130,13 @@ class PaymentController extends Controller
 
         // Recalculate late fee
         $lease = $payment->lease;
-        if ($payment->payment_date) {
-            $fee = $lateFeeService->calculate($lease, Carbon::parse($payment->due_date), Carbon::parse($payment->payment_date));
-            $payment->late_fee_applied = $fee;
-            $payment->save();
+        $effectiveDate = ! empty($payment->payment_date) ? Carbon::parse($payment->payment_date) : Carbon::now();
+        $fee = $lateFeeService->calculate($lease, Carbon::parse($payment->due_date), $effectiveDate);
+        $payment->late_fee_applied = $fee;
+        if ($fee > 0 && $payment->status === 'pending') {
+            $payment->status = 'overdue';
         }
+        $payment->save();
 
         return redirect()->route('payments.index')->with('success', 'Payment updated.');
     }
@@ -157,6 +168,9 @@ class PaymentController extends Controller
 
         $generated = 0;
         foreach ($leases as $lease) {
+            $leaseDueDay = (int) ($request->filled('due_day') ? $request->input('due_day') : ($lease->due_day ?: $dueDay));
+            $leaseDueDate = Carbon::create($year, $month, $leaseDueDay)->startOfDay();
+
             $exists = Payment::where('lease_id', $lease->id)
                 ->whereYear('due_date', $year)
                 ->whereMonth('due_date', $month)
@@ -169,14 +183,14 @@ class PaymentController extends Controller
             $payment = Payment::create([
                 'lease_id' => $lease->id,
                 'amount' => $lease->monthly_rent,
-                'due_date' => $dueDate->format('Y-m-d'),
+                'due_date' => $leaseDueDate->format('Y-m-d'),
                 'status' => 'pending',
                 'late_fee_applied' => 0.00,
-                'notes' => 'Cobro mensual automático - Mes '.$dueDate->translatedFormat('F Y'),
+                'notes' => 'Cobro mensual automático - Mes '.$leaseDueDate->translatedFormat('F Y'),
             ]);
 
-            if ($today->greaterThan($dueDate)) {
-                $fee = $lateFeeService->calculate($lease, $dueDate, $today);
+            if ($today->greaterThanOrEqualTo($leaseDueDate)) {
+                $fee = $lateFeeService->calculate($lease, $leaseDueDate, $today);
                 if ($fee > 0) {
                     $payment->late_fee_applied = $fee;
                     $payment->status = 'overdue';
@@ -184,12 +198,12 @@ class PaymentController extends Controller
                 }
             }
 
-            $lease->next_due_date = $dueDate->copy()->addMonth()->day($dueDay)->format('Y-m-d');
+            $lease->next_due_date = $leaseDueDate->copy()->addMonth()->day($leaseDueDay)->format('Y-m-d');
             $lease->save();
 
             $generated++;
         }
 
-        return redirect()->back()->with('success', "Se generaron exitosamente {$generated} cobros de renta para este mes con vencimiento el día {$dueDay}.");
+        return redirect()->back()->with('success', "Se generaron exitosamente {$generated} cobros de renta para este mes.");
     }
 }

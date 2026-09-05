@@ -338,12 +338,16 @@
                             <i class="fa-solid fa-file-invoice-dollar text-indigo-600 me-1"></i> Términos Financieros y Fechas del Contrato
                         </label>
                         <div class="row g-3">
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <label class="form-label small text-muted mb-1">Canon Mensual ($) *</label>
                                 <input type="number" step="0.01" min="0" name="monthly_rent" required class="form-control rounded-3 fw-bold"
                                        value="{{ $isMultifamily ? '125.00' : $property->monthly_rent }}" placeholder="125.00">
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-4">
+                                <label class="form-label small text-muted mb-1">Día de Cobro Mensual (1-31) *</label>
+                                <input type="number" min="1" max="31" name="due_day" value="5" required class="form-control rounded-3 text-center fw-bold">
+                            </div>
+                            <div class="col-md-4">
                                 <label class="form-label small text-muted mb-1">Depósito de Garantía ($)</label>
                                 <input type="number" step="0.01" min="0" name="security_deposit" value="0.00" class="form-control rounded-3" placeholder="0.00">
                             </div>

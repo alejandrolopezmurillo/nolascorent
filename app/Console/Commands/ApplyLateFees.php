@@ -20,7 +20,7 @@ class ApplyLateFees extends Command
 
         $payments = Payment::with(['lease'])
             ->whereIn('status', ['pending', 'overdue'])
-            ->where('due_date', '<', $today)
+            ->where('due_date', '<=', $today)
             ->get();
 
         $applied = 0;
@@ -31,9 +31,12 @@ class ApplyLateFees extends Command
                 continue;
             }
 
-            $due = Carbon::parse($payment->due_date);
+            $due = Carbon::parse($payment->due_date)->startOfDay();
             $grace = (int) $lease->grace_period_days;
-            if ($today->lessThanOrEqualTo($due->copy()->addDays($grace))) {
+            $effectiveDue = $due->copy()->addDays($grace);
+
+            $isDueTodayWithZeroGrace = ($grace === 0 && $today->isSameDay($due));
+            if (! $isDueTodayWithZeroGrace && $today->lessThanOrEqualTo($effectiveDue)) {
                 continue;
             }
 

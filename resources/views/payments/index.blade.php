@@ -10,10 +10,10 @@
                 </p>
             </div>
             <div class="d-flex align-items-center gap-2">
-                <form action="{{ route('payments.generateMonthly') }}" method="POST" class="d-inline" onsubmit="return confirm('¿Deseas generar los cobros de renta (vencimiento día 5) para todos los contratos activos de este mes?');">
+                <form action="{{ route('payments.generateMonthly') }}" method="POST" class="d-inline" onsubmit="return confirm('¿Deseas generar los cobros de renta para todos los contratos activos de este mes (según su día de vencimiento mensual)?');">
                     @csrf
                     <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-2xs">
-                        <i class="fa-solid fa-calendar-check me-1"></i> Generar Cobros del Mes (Día 5)
+                        <i class="fa-solid fa-calendar-check me-1"></i> Generar Cobros del Mes
                     </button>
                 </form>
                 <a href="{{ route('payments.create') }}" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs" style="background: #4f46e5; border-color: #4f46e5;">

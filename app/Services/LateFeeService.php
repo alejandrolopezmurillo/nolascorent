@@ -20,10 +20,17 @@ class LateFeeService
         }
 
         $graceDays = (int) ($lease->grace_period_days ?? 0);
-        $effectiveDue = $dueDate->copy()->addDays($graceDays);
+        $effectiveDue = $dueDate->copy()->addDays($graceDays)->startOfDay();
+        $paidDateDay = $paidDate->copy()->startOfDay();
 
-        if ($paidDate->lessThanOrEqualTo($effectiveDue)) {
-            return 0.0;
+        if ($graceDays === 0) {
+            if ($paidDateDay->lessThan($effectiveDue)) {
+                return 0.0;
+            }
+        } else {
+            if ($paidDateDay->lessThanOrEqualTo($effectiveDue)) {
+                return 0.0;
+            }
         }
 
         if ($lease->late_fee_type === 'fixed') {
@@ -38,9 +45,9 @@ class LateFeeService
         }
 
         if ($lease->late_fee_type === 'daily') {
-            $effectiveDueDate = $effectiveDue->copy()->startOfDay();
-            $paidDateDay = $paidDate->copy()->startOfDay();
-            $daysLate = (int) $effectiveDueDate->diffInDays($paidDateDay, false);
+            $daysLate = $graceDays === 0
+                ? (int) $effectiveDue->diffInDays($paidDateDay, false) + 1
+                : (int) $effectiveDue->diffInDays($paidDateDay, false);
 
             if ($daysLate > 0) {
                 return round($daysLate * (float) $lease->late_fee_amount, 2);
