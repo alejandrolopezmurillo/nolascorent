@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('city');
             $table->string('state');
             $table->string('zip');
-            $table->enum('property_type', ['apartment', 'house', 'condo', 'commercial', 'other'])->default('apartment');
+            $table->enum('property_type', ['apartment', 'house', 'condo', 'commercial', 'multifamily', 'other'])->default('apartment');
             $table->integer('bedrooms')->nullable();
             $table->integer('bathrooms')->nullable();
             $table->decimal('monthly_rent', 10, 2);

@@ -221,4 +221,57 @@ class PropertyImageTest extends TestCase
         $response->assertSee('props_btn_new');
         $response->assertSee('Authentic Property Photography (No demo stock)');
     }
+
+    public function test_landlord_can_create_and_update_multifamily_property(): void
+    {
+        $landlord = User::factory()->create();
+        $this->actingAs($landlord);
+
+        $response = $this->post(route('properties.store'), [
+            'name' => 'Complejo Multifamiliar Los Sauces',
+            'address' => 'Calle 10 # 20-30',
+            'city' => 'Bogota',
+            'state' => 'CUN',
+            'zip' => '110111',
+            'property_type' => 'multifamily',
+            'bedrooms' => 8,
+            'bathrooms' => 6,
+            'monthly_rent' => 6500,
+            'description' => 'Inmueble multifamiliar de 4 unidades independientes',
+            'status' => 'available',
+        ]);
+
+        $response->assertRedirect(route('properties.index'));
+        $this->assertDatabaseHas('properties', [
+            'name' => 'Complejo Multifamiliar Los Sauces',
+            'property_type' => 'multifamily',
+        ]);
+
+        $property = Property::where('name', 'Complejo Multifamiliar Los Sauces')->first();
+
+        $editResponse = $this->get(route('properties.edit', $property));
+        $editResponse->assertStatus(200);
+        $editResponse->assertSee('value="multifamily"', false);
+        $editResponse->assertSee('Multifamiliar');
+
+        $updateResponse = $this->put(route('properties.update', $property), [
+            'name' => 'Complejo Multifamiliar Los Sauces Actualizado',
+            'address' => 'Calle 10 # 20-30',
+            'city' => 'Bogota',
+            'state' => 'CUN',
+            'zip' => '110111',
+            'property_type' => 'multifamily',
+            'bedrooms' => 10,
+            'bathrooms' => 8,
+            'monthly_rent' => 7500,
+            'status' => 'available',
+        ]);
+
+        $updateResponse->assertRedirect(route('properties.index'));
+        $this->assertDatabaseHas('properties', [
+            'id' => $property->id,
+            'name' => 'Complejo Multifamiliar Los Sauces Actualizado',
+            'property_type' => 'multifamily',
+        ]);
+    }
 }

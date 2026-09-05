@@ -20,7 +20,7 @@ class PropertyFactory extends Factory
             'city' => fake()->city(),
             'state' => fake()->stateAbbr(),
             'zip' => fake()->postcode(),
-            'property_type' => fake()->randomElement(['apartment', 'house', 'condo', 'commercial', 'other']),
+            'property_type' => fake()->randomElement(['apartment', 'house', 'condo', 'commercial', 'multifamily', 'other']),
             'bedrooms' => fake()->numberBetween(1, 5),
             'bathrooms' => fake()->numberBetween(1, 3),
             'monthly_rent' => fake()->randomFloat(2, 500, 5000),

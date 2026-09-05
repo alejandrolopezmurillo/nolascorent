@@ -45,6 +45,7 @@
                             <option value="apartment" @selected(old('property_type') === 'apartment') x-text="t('props_type_apartment')">Apartamento</option>
                             <option value="house" @selected(old('property_type') === 'house') x-text="t('props_type_house')">Casa</option>
                             <option value="condo" @selected(old('property_type') === 'condo') x-text="t('props_type_condo')">Condominio</option>
+                            <option value="multifamily" @selected(old('property_type') === 'multifamily') x-text="t('props_type_multifamily')">Multifamiliar</option>
                             <option value="commercial" @selected(old('property_type') === 'commercial') x-text="t('props_type_commercial')">Comercial</option>
                             <option value="other" @selected(old('property_type') === 'other') x-text="t('props_type_other')">Otro</option>
                         </select>
