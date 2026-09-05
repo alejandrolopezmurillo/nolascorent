@@ -95,6 +95,22 @@ class DashboardViewTest extends TestCase
         $response->assertSee('dash-apply');
     }
 
+    public function test_dashboard_quick_action_buttons_redirect_to_indices(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get('/dashboard');
+
+        $response->assertStatus(200);
+        $response->assertSee(route('properties.index'));
+        $response->assertSee(route('tenants.index'));
+        $response->assertSee(route('leases.index'));
+        $response->assertSee(route('payments.index'));
+        $response->assertSee(route('reports.index'));
+        $response->assertSee(route('documents.index'));
+        $response->assertSee(route('maintenance.index'));
+    }
+
     public function test_unauthenticated_user_is_redirected_to_login(): void
     {
         $response = $this->get('/dashboard');
