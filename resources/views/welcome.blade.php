@@ -557,6 +557,7 @@
                 @forelse ($properties as $index => $property)
                     @php
                         $activeLease = $property->leases->first();
+                        $isOccupiedOrRented = $property->status === 'occupied' || ($activeLease && $activeLease->tenant);
                     @endphp
                     <div class="col-lg-4 col-md-6 property-item"
                          data-city="{{ $property->city }}"
@@ -584,11 +585,11 @@
 
                                 <div class="position-absolute top-3 start-3">
                                     <span class="badge py-2 px-3 fw-bold rounded-pill text-uppercase shadow-xs"
-                                          style="{{ $property->status === 'available' ? 'background: #10b981; color: white;' : 'background: #334155; color: white;' }}">
-                                        @if($property->status === 'available')
+                                          style="{{ !$isOccupiedOrRented ? 'background: #10b981; color: white;' : 'background: #334155; color: white;' }}">
+                                        @if(!$isOccupiedOrRented)
                                             <i class="fa-solid fa-check-circle me-1"></i> <span x-text="t('status_available')">Disponible</span>
                                         @else
-                                            <i class="fa-solid fa-user-lock me-1"></i> <span x-text="t('status_occupied')">Ocupado</span>
+                                            <i class="fa-solid fa-lock me-1"></i> <span x-text="t('status_occupied_or_rented')">Ocupada / Rentada</span>
                                         @endif
                                     </span>
                                 </div>
@@ -622,19 +623,30 @@
                                     <span><i class="fa-solid fa-hashtag text-indigo-600 me-1"></i> ID #{{ $property->id }}</span>
                                 </div>
 
-                                <!-- Current Lease status from DB -->
-                                @if ($activeLease && $activeLease->tenant)
-                                    <div class="p-2 px-3 rounded-3 mb-3 small" style="background: #f1f5f9; border-left: 3px solid #4f46e5;">
-                                        <div class="d-flex justify-content-between">
-                                            <span class="text-muted" x-text="t('tenant_label')">Inquilino:</span>
-                                            <strong class="text-dark">{{ $activeLease->tenant->first_name }} {{ substr($activeLease->tenant->last_name, 0, 1) }}.</strong>
+                                <!-- Current Lease and Contact Availability status from DB -->
+                                @if ($isOccupiedOrRented)
+                                    <div class="p-2 px-3 rounded-3 mb-3 small" style="background: #f1f5f9; border-left: 3px solid #64748b;">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <i class="fa-solid fa-lock text-slate-500 me-1"></i>
+                                                @if($activeLease && $activeLease->tenant)
+                                                    <span class="text-muted" x-text="t('tenant_label')">Inquilino:</span>
+                                                    <strong class="text-dark">{{ $activeLease->tenant->first_name }} {{ substr($activeLease->tenant->last_name, 0, 1) }}.</strong>
+                                                @else
+                                                    <strong class="text-slate-700" x-text="t('status_occupied_or_rented')">Ocupada / Rentada</strong>
+                                                @endif
+                                            </div>
+                                            <span class="badge bg-slate-200 text-slate-600 fw-normal" style="font-size: 0.68rem;" x-text="t('badge_contact_disabled')">Sin Formulario</span>
                                         </div>
                                     </div>
                                 @else
                                     <div class="p-2 px-3 rounded-3 mb-3 small" style="background: #ecfdf5; border-left: 3px solid #10b981;">
-                                        <div class="d-flex justify-content-between">
-                                            <span class="text-emerald-700 fw-semibold" x-text="t('ready_to_lease')">Listo para arrendar</span>
-                                            <i class="fa-solid fa-key text-emerald-600"></i>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <i class="fa-solid fa-key text-emerald-600 me-1"></i>
+                                                <span class="text-emerald-700 fw-semibold" x-text="t('ready_to_lease')">Listo para arrendar</span>
+                                            </div>
+                                            <span class="badge bg-emerald-100 text-emerald-800 fw-normal" style="font-size: 0.68rem;" x-text="t('badge_contact_active')">Contacto Habilitado</span>
                                         </div>
                                     </div>
                                 @endif
@@ -898,11 +910,78 @@
                             <p class="text-muted small" id="modal-prop-desc"></p>
                         </div>
                     </div>
+
+                    <!-- 1. Formulario de Contacto: SOLO visible si la propiedad está DISPONIBLE -->
+                    <div id="modal-prop-contact-section" class="mt-4 pt-3 border-top" style="display: none;">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <div class="p-2 rounded-circle bg-emerald-50 text-emerald-600">
+                                <i class="fa-solid fa-envelope-open-text"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold text-dark mb-0" x-text="t('modal_contact_form_title')">Formulario de Contacto para Arrendar</h6>
+                                <small class="text-muted" x-text="t('modal_contact_form_subtitle')">Esta propiedad está disponible. Envía tus datos para recibir asesoría o programar una visita.</small>
+                            </div>
+                        </div>
+
+                        <form id="property-inquiry-form" @submit.prevent="submitPropertyInquiry()">
+                            <input type="hidden" id="modal-inquiry-prop-id" value="">
+                            <input type="hidden" id="modal-inquiry-prop-name" value="">
+                            
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1" x-text="t('form_name')">Nombre Completo</label>
+                                    <input type="text" id="modal-inquiry-name" class="form-control" style="border-radius: 8px;" required :placeholder="t('form_name_placeholder')">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1" x-text="t('form_email')">Correo Electrónico</label>
+                                    <input type="email" id="modal-inquiry-email" class="form-control" style="border-radius: 8px;" required placeholder="nombre@correo.com">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1" x-text="t('form_phone')">Teléfono de Contacto</label>
+                                    <input type="tel" id="modal-inquiry-phone" class="form-control" style="border-radius: 8px;" required :placeholder="t('form_phone_placeholder')">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-dark mb-1" x-text="t('form_preferred_date')">Fecha Estimada de Mudanza</label>
+                                    <input type="date" id="modal-inquiry-date" class="form-control" style="border-radius: 8px;">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-bold text-dark mb-1" x-text="t('form_message')">Mensaje o Inquietud</label>
+                                    <textarea id="modal-inquiry-message" class="form-control" style="border-radius: 8px;" rows="2" required :placeholder="t('form_message_placeholder')"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end">
+                                <button type="submit" class="btn-corp-primary py-2.5 px-4 shadow-sm">
+                                    <i class="fa-solid fa-paper-plane me-1.5"></i>
+                                    <span x-text="t('modal_btn_submit_inquiry')">Enviar Solicitud de Arrendamiento</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- 2. Aviso de No Contacto: SOLO visible si la propiedad está OCUPADA o RENTADA (NO se muestra formulario) -->
+                    <div id="modal-prop-occupied-section" class="mt-4 pt-3 border-top" style="display: none;">
+                        <div class="p-3 rounded-3 border d-flex align-items-center gap-3" style="background: #fff1f2; border-color: #fecdd3 !important;">
+                            <div class="p-2.5 rounded-circle text-rose-600 bg-white shadow-xs d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; flex-shrink: 0;">
+                                <i class="fa-solid fa-house-lock fs-5"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold text-rose-900 mb-1" x-text="t('modal_occupied_title')">Propiedad Ocupada / Rentada</h6>
+                                <p class="text-rose-800 small mb-1" x-text="t('modal_occupied_desc')">
+                                    Esta propiedad cuenta actualmente con un contrato de arrendamiento activo. El formulario de contacto no está disponible para esta unidad.
+                                </p>
+                                <span class="badge bg-white text-rose-700 border border-rose-200 small">
+                                    <i class="fa-solid fa-ban me-1"></i> <span x-text="t('badge_contact_disabled')">Sin Formulario de Contacto</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer bg-light border-0">
                     <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal" x-text="t('modal_close')">Cerrar</button>
-                    <button type="button" class="btn-corp-primary py-2 px-4" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#contactModal" x-text="t('modal_inquire')">
-                        Contactar para Arrendar
+                    <button type="button" id="modal-prop-inquire-btn" class="btn-corp-primary py-2 px-4" data-bs-dismiss="modal" @click="openContactForCurrentProp()">
+                        <i class="fa-solid fa-envelope me-1"></i>
+                        <span x-text="t('modal_inquire')">Contactar para Arrendar</span>
                     </button>
                 </div>
             </div>
@@ -957,36 +1036,71 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
-                    <p class="text-muted small mb-4" x-text="t('modal_contact_desc')">
-                        Agenda una demostración personalizada de la plataforma Nolascorent para tu portafolio de propiedades.
+                    <p class="text-muted small mb-3" x-text="t('modal_contact_desc')">
+                        Ponte en contacto con nuestro equipo de gestión inmobiliaria para consultar por una vivienda o resolver inquietudes.
                     </p>
+
+                    <!-- Selector de Propiedad de Interés -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-dark" x-text="t('contact_select_property')">Propiedad de Interés</label>
+                        <select id="contact-prop-selector" class="form-select" style="border-radius: 10px;" @change="onContactPropertyChange($event)">
+                            <option value="" data-rented="false" x-text="t('contact_general_inquiry')">Consulta General (Sin propiedad específica)</option>
+                            @foreach($properties as $prop)
+                                @php
+                                    $isOccupiedProp = $prop->status === 'occupied' || $prop->leases->isNotEmpty();
+                                @endphp
+                                <option value="{{ $prop->id }}" 
+                                        data-rented="{{ $isOccupiedProp ? 'true' : 'false' }}"
+                                        data-name="{{ $prop->name }}"
+                                        data-city="{{ $prop->city }}">
+                                    {{ $prop->name }} - {{ $prop->city }} ({{ $isOccupiedProp ? 'Ocupada / Rentada' : 'Disponible' }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <!-- Aviso cuando la propiedad elegida está ocupada / rentada -->
+                    <div id="contact-occupied-notice" class="p-3 rounded-3 border mb-3" style="background: #fff1f2; border-color: #fecdd3 !important; display: none;">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="fa-solid fa-circle-xmark text-rose-600 mt-1"></i>
+                            <div>
+                                <strong class="text-rose-900 small d-block mb-1" x-text="t('modal_occupied_title')">Propiedad No Disponible para Contacto</strong>
+                                <p class="text-rose-800 small mb-0" x-text="t('contact_form_occupied_alert')">
+                                    Esta propiedad se encuentra ocupada o rentada actualmente. El formulario de contacto está deshabilitado para esta propiedad.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Campos del Formulario de Contacto: Se ocultan si la propiedad está ocupada o rentada -->
                     <form id="contact-form" @submit.prevent="submitContact()">
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark" x-text="t('form_name')">Nombre Completo</label>
-                            <input type="text" class="form-control" style="border-radius: 10px;" required :placeholder="t('form_name_placeholder')">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark" x-text="t('form_email')">Correo Corporativo</label>
-                            <input type="email" class="form-control" style="border-radius: 10px;" required placeholder="ejemplo@empresa.com">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark" x-text="t('form_preferred_date')">Fecha Preferida para Reunión</label>
-                            <input type="text" id="contact-date" class="form-control" style="border-radius: 10px;" placeholder="Selecciona una fecha">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold text-dark" x-text="t('form_portfolio_size')">Tamaño de Portafolio</label>
-                            <select class="form-select select2-modal" style="width: 100%;">
-                                <option value="1-5">1 - 5 Propiedades</option>
-                                <option value="6-20">6 - 20 Propiedades</option>
-                                <option value="21-50">21 - 50 Propiedades</option>
-                                <option value="50+">Más de 50 Propiedades</option>
-                            </select>
-                        </div>
-                        <div class="d-grid mt-4">
-                            <button type="submit" class="btn-corp-primary py-3">
-                                <i class="fa-solid fa-paper-plane me-1"></i>
-                                <span x-text="t('form_submit')">Solicitar Información</span>
-                            </button>
+                        <div id="contact-form-fields">
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold text-dark" x-text="t('form_name')">Nombre Completo</label>
+                                <input type="text" id="contact-name-input" class="form-control" style="border-radius: 10px;" required :placeholder="t('form_name_placeholder')">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold text-dark" x-text="t('form_email')">Correo Electrónico</label>
+                                <input type="email" id="contact-email-input" class="form-control" style="border-radius: 10px;" required placeholder="ejemplo@empresa.com">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold text-dark" x-text="t('form_phone')">Teléfono de Contacto</label>
+                                <input type="tel" id="contact-phone-input" class="form-control" style="border-radius: 10px;" required :placeholder="t('form_phone_placeholder')">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold text-dark" x-text="t('form_preferred_date')">Fecha Preferida para Reunión / Visita</label>
+                                <input type="text" id="contact-date" class="form-control" style="border-radius: 10px;" placeholder="Selecciona una fecha">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold text-dark" x-text="t('form_message')">Mensaje o Inquietud</label>
+                                <textarea id="contact-message-input" class="form-control" style="border-radius: 10px;" rows="3" required :placeholder="t('form_message_placeholder')"></textarea>
+                            </div>
+                            <div class="d-grid mt-4">
+                                <button type="submit" id="contact-submit-btn" class="btn-corp-primary py-3">
+                                    <i class="fa-solid fa-paper-plane me-1"></i>
+                                    <span x-text="t('form_submit')">Solicitar Información</span>
+                                </button>
+                            </div>
                         </div>
                     </form>
                 </div>
@@ -1087,11 +1201,27 @@
                 modal_inquire: 'Contactar para Arrendar',
                 modal_contact_title: 'Atención al Arrendatario y Contacto',
                 modal_contact_desc: 'Ponte en contacto con nuestro equipo de gestión inmobiliaria para consultar por una vivienda o resolver inquietudes.',
+                status_occupied_or_rented: 'Ocupada / Rentada',
+                status_available_to_lease: 'Disponible para Arrendar',
+                badge_contact_active: 'Contacto Habilitado',
+                badge_contact_disabled: 'Sin Formulario',
+                modal_contact_form_title: 'Formulario de Contacto para Arrendar',
+                modal_contact_form_subtitle: 'Esta propiedad está disponible. Envía tus datos para recibir asesoría o programar una visita.',
+                modal_occupied_title: 'Propiedad Ocupada / Rentada',
+                modal_occupied_desc: 'Esta propiedad cuenta actualmente con un contrato de arrendamiento activo. El formulario de contacto no está disponible para esta unidad.',
+                modal_btn_submit_inquiry: 'Enviar Solicitud de Arrendamiento',
+                contact_select_property: 'Propiedad de Interés',
+                contact_general_inquiry: 'Consulta General (Sin propiedad específica)',
+                contact_form_occupied_alert: 'Esta propiedad se encuentra ocupada o rentada actualmente. El formulario de contacto está deshabilitado para esta propiedad.',
                 form_name: 'Nombre Completo',
                 form_name_placeholder: 'Juan Pérez',
                 form_email: 'Correo Electrónico',
-                form_preferred_date: 'Fecha Preferida de Mudanza / Visita',
+                form_phone: 'Teléfono de Contacto',
+                form_phone_placeholder: '+1 (555) 000-0000',
+                form_preferred_date: 'Fecha Estimada de Mudanza / Visita',
                 form_portfolio_size: 'Tipo de Propiedad Deseada',
+                form_message: 'Mensaje o Inquietud',
+                form_message_placeholder: 'Hola, me interesa agendar una visita o consultar los requisitos...',
                 form_submit: 'Enviar Mensaje',
                 alert_payment_title: 'Simulación de Pago Exitosa',
                 alert_payment_text: 'El motor acreditó el pago y actualizó el saldo del contrato.',
@@ -1131,6 +1261,18 @@
                 filter_all_statuses: 'Any',
                 status_available: 'Available',
                 status_occupied: 'Occupied',
+                status_occupied_or_rented: 'Occupied / Rented',
+                status_available_to_lease: 'Available for Lease',
+                badge_contact_active: 'Contact Available',
+                badge_contact_disabled: 'No Contact Form',
+                modal_contact_form_title: 'Lease Inquiry Form',
+                modal_contact_form_subtitle: 'This property is available. Send your details to receive information or schedule a tour.',
+                modal_occupied_title: 'Property Occupied / Rented',
+                modal_occupied_desc: 'This property currently has an active lease agreement. The contact form is not available for this unit.',
+                modal_btn_submit_inquiry: 'Submit Lease Request',
+                contact_select_property: 'Property of Interest',
+                contact_general_inquiry: 'General Inquiry (No specific property)',
+                contact_form_occupied_alert: 'This property is currently occupied or rented. The contact form is disabled for this property.',
                 filter_reset: 'Reset Filters',
                 beds_short: 'Beds',
                 baths_short: 'Baths',
@@ -1191,8 +1333,12 @@
                 form_name: 'Full Name',
                 form_name_placeholder: 'John Doe',
                 form_email: 'Email Address',
+                form_phone: 'Contact Phone',
+                form_phone_placeholder: '+1 (555) 000-0000',
                 form_preferred_date: 'Preferred Move-in / Tour Date',
                 form_portfolio_size: 'Interested Property Type',
+                form_message: 'Message / Inquiries',
+                form_message_placeholder: 'Hello, I am interested in scheduling a tour or asking about requirements...',
                 form_submit: 'Send Inquiry',
                 alert_payment_title: 'Payment Simulation Completed',
                 alert_payment_text: 'The payment was recorded and the lease ledger updated.',
@@ -1265,7 +1411,9 @@
                         window.$('.select2-type').val('').trigger('change');
                     }
                 },
+                currentSelectedProp: null,
                 showPropertyModal(prop) {
+                    this.currentSelectedProp = prop;
                     const titleEl = document.getElementById('modal-prop-title');
                     const nameEl = document.getElementById('modal-prop-name');
                     const badgeEl = document.getElementById('modal-prop-badge');
@@ -1277,8 +1425,24 @@
                     const imgEl = document.getElementById('modal-prop-img');
                     const fallbackEl = document.getElementById('modal-prop-fallback');
                     const fallbackNameEl = document.getElementById('modal-fallback-name');
+                    const contactSection = document.getElementById('modal-prop-contact-section');
+                    const occupiedSection = document.getElementById('modal-prop-occupied-section');
+                    const inquireBtn = document.getElementById('modal-prop-inquire-btn');
 
+                    if (titleEl) titleEl.textContent = prop.name;
+                    if (nameEl) nameEl.textContent = prop.name;
                     if (fallbackNameEl) fallbackNameEl.textContent = prop.name;
+                    if (addrEl) {
+                        const fullAddr = (prop.address ? prop.address + ', ' : '') + (prop.city || '') + (prop.state ? ', ' + prop.state : '');
+                        addrEl.innerHTML = '<i class="fa-solid fa-location-dot me-1 text-indigo-600"></i> ' + (fullAddr || 'Ubicación confidencial');
+                    }
+                    if (rentEl) {
+                        const rentVal = Number(prop.monthly_rent || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        rentEl.textContent = '$' + rentVal;
+                    }
+                    if (bedsEl) bedsEl.textContent = prop.bedrooms ?? 0;
+                    if (bathsEl) bathsEl.textContent = prop.bathrooms ?? 0;
+                    if (descEl) descEl.textContent = prop.description || 'Unidad residencial de alto estándar con mantenimiento gestionado.';
 
                     if (prop.image_url) {
                         if (imgEl) {
@@ -1294,9 +1458,105 @@
                         if (fallbackEl) fallbackEl.style.display = 'flex';
                     }
 
+                    // Determinar si la propiedad está ocupada o rentada vs disponible
+                    const hasActiveLease = Array.isArray(prop.leases) && prop.leases.length > 0;
+                    const isOccupied = prop.status === 'occupied';
+                    const isOccupiedOrRented = isOccupied || hasActiveLease;
+
+                    if (isOccupiedOrRented) {
+                        // OCUPADA / RENTADA: NO mostrar el formulario de contacto
+                        if (badgeEl) {
+                            badgeEl.className = 'badge bg-rose-50 text-rose-700 border border-rose-200 mb-2';
+                            badgeEl.innerHTML = '<i class="fa-solid fa-lock me-1"></i> ' + this.t('status_occupied_or_rented');
+                        }
+                        if (contactSection) contactSection.style.display = 'none';
+                        if (occupiedSection) occupiedSection.style.display = 'block';
+                        if (inquireBtn) inquireBtn.style.display = 'none';
+                    } else {
+                        // DISPONIBLE: MOSTRAR el formulario de contacto
+                        if (badgeEl) {
+                            badgeEl.className = 'badge bg-emerald-50 text-emerald-700 border border-emerald-200 mb-2';
+                            badgeEl.innerHTML = '<i class="fa-solid fa-circle-check me-1"></i> ' + this.t('status_available_to_lease');
+                        }
+                        if (contactSection) contactSection.style.display = 'block';
+                        if (occupiedSection) occupiedSection.style.display = 'none';
+                        if (inquireBtn) inquireBtn.style.display = 'inline-flex';
+
+                        // Prellenar datos en el formulario de contacto de la propiedad
+                        const propIdInput = document.getElementById('modal-inquiry-prop-id');
+                        const propNameInput = document.getElementById('modal-inquiry-prop-name');
+                        const msgInput = document.getElementById('modal-inquiry-message');
+                        if (propIdInput) propIdInput.value = prop.id;
+                        if (propNameInput) propNameInput.value = prop.name;
+                        if (msgInput) {
+                            msgInput.value = this.lang === 'es' 
+                                ? `Hola, me interesa agendar una visita para la propiedad "${prop.name}" (${prop.city}).`
+                                : `Hello, I am interested in scheduling a tour for the property "${prop.name}" (${prop.city}).`;
+                        }
+                    }
+
                     if (window.bootstrap && window.bootstrap.Modal) {
                         const modal = new window.bootstrap.Modal(document.getElementById('propertyModal'));
                         modal.show();
+                    }
+                },
+                submitPropertyInquiry() {
+                    const propName = document.getElementById('modal-inquiry-prop-name')?.value || 'la propiedad';
+                    if (window.Swal) {
+                        window.Swal.fire({
+                            icon: 'success',
+                            title: this.lang === 'es' ? '¡Solicitud Enviada con Éxito!' : 'Request Sent Successfully!',
+                            text: this.lang === 'es' 
+                                ? `Hemos recibido tu solicitud de contacto para ${propName}. Un asesor se pondrá en contacto contigo a la brevedad.`
+                                : `We have received your inquiry for ${propName}. An agent will contact you shortly.`,
+                            confirmButtonColor: '#4f46e5',
+                            confirmButtonText: 'OK'
+                        });
+                    }
+                    if (window.bootstrap) {
+                        const modalEl = document.getElementById('propertyModal');
+                        const modal = window.bootstrap.Modal.getInstance(modalEl);
+                        if (modal) modal.hide();
+                    }
+                    const form = document.getElementById('property-inquiry-form');
+                    if (form) form.reset();
+                },
+                openContactForCurrentProp() {
+                    if (!this.currentSelectedProp) return;
+                    const prop = this.currentSelectedProp;
+                    const selector = document.getElementById('contact-prop-selector');
+                    if (selector) {
+                        selector.value = prop.id;
+                        selector.dispatchEvent(new Event('change'));
+                    }
+                    if (window.bootstrap && window.bootstrap.Modal) {
+                        const contactModal = new window.bootstrap.Modal(document.getElementById('contactModal'));
+                        contactModal.show();
+                    }
+                },
+                onContactPropertyChange(event) {
+                    const selectEl = event.target;
+                    const selectedOption = selectEl.options[selectEl.selectedIndex];
+                    const isRented = selectedOption ? selectedOption.dataset.rented === 'true' : false;
+                    const noticeEl = document.getElementById('contact-occupied-notice');
+                    const fieldsEl = document.getElementById('contact-form-fields');
+                    const messageEl = document.getElementById('contact-message-input');
+
+                    if (isRented) {
+                        // OCUPADA/RENTADA: Ocultar campos y botón de contacto, mostrar aviso explicativo
+                        if (noticeEl) noticeEl.style.display = 'block';
+                        if (fieldsEl) fieldsEl.style.display = 'none';
+                    } else {
+                        // DISPONIBLE o CONSULTA GENERAL: Mostrar formulario de contacto
+                        if (noticeEl) noticeEl.style.display = 'none';
+                        if (fieldsEl) fieldsEl.style.display = 'block';
+                        if (selectedOption && selectedOption.value && messageEl) {
+                            const propName = selectedOption.dataset.name || '';
+                            const propCity = selectedOption.dataset.city || '';
+                            messageEl.value = this.lang === 'es' 
+                                ? `Hola, deseo consultar disponibilidad y requisitos para la propiedad "${propName}" (${propCity}).`
+                                : `Hello, I would like to inquire about availability for property "${propName}" (${propCity}).`;
+                        }
                     }
                 },
                 simulateTenantAction() {

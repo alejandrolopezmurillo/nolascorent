@@ -130,4 +130,50 @@ class LandingPageTest extends TestCase
         $response->assertSee('/images/apartment_interior_bg.jpg');
         $this->assertFileExists(public_path('images/apartment_interior_bg.jpg'));
     }
+
+    public function test_landing_page_has_conditional_contact_form_sections_for_available_and_occupied_properties(): void
+    {
+        $user = User::factory()->create();
+
+        // 1. Available property
+        $availableProp = Property::factory()->create([
+            'user_id' => $user->id,
+            'name' => 'Casa Disponible Norte',
+            'status' => 'available',
+        ]);
+
+        // 2. Occupied / Rented property
+        $occupiedProp = Property::factory()->create([
+            'user_id' => $user->id,
+            'name' => 'Apartamento Rentado Centro',
+            'status' => 'occupied',
+        ]);
+        $tenant = Tenant::factory()->create();
+        Lease::factory()->create([
+            'property_id' => $occupiedProp->id,
+            'tenant_id' => $tenant->id,
+            'status' => 'active',
+        ]);
+
+        $response = $this->get('/');
+
+        $response->assertStatus(200);
+
+        // Verification of property modal dynamic sections
+        $response->assertSee('id="modal-prop-contact-section"', false);
+        $response->assertSee('id="modal-prop-occupied-section"', false);
+        $response->assertSee('id="property-inquiry-form"', false);
+        $response->assertSee('id="modal-prop-inquire-btn"', false);
+
+        // Verification of contact modal property selector and occupied notice
+        $response->assertSee('id="contact-prop-selector"', false);
+        $response->assertSee('id="contact-occupied-notice"', false);
+        $response->assertSee('id="contact-form-fields"', false);
+
+        // Verification of properties in catalog cards
+        $response->assertSee('Casa Disponible Norte');
+        $response->assertSee('Apartamento Rentado Centro');
+        $response->assertSee('Contacto Habilitado');
+        $response->assertSee('Sin Formulario');
+    }
 }
