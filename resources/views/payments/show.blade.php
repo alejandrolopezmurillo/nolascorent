@@ -90,8 +90,21 @@
                         </tr>
                         @if($payment->late_fee_applied > 0)
                             <tr>
-                                <td colspan="4" class="text-danger fw-semibold">
-                                    <i class="fa-solid fa-triangle-exclamation me-1"></i> Recargo por Mora Contractual Liquidada
+                                <td colspan="4">
+                                    <div class="text-danger fw-semibold">
+                                        <i class="fa-solid fa-triangle-exclamation me-1"></i> Recargo por Mora Contractual Liquidada
+                                    </div>
+                                    <div class="text-muted small" style="font-size: 0.72rem;">
+                                        Aplicado automáticamente según cláusula del Contrato #{{ $payment->lease_id }}:
+                                        @if($payment->lease->late_fee_type === 'daily')
+                                            Mora diaria de ${{ number_format($payment->lease->late_fee_amount, 2) }} USD tras {{ $payment->lease->grace_period_days }} días de gracia
+                                        @elseif($payment->lease->late_fee_type === 'fixed')
+                                            Monto fijo de ${{ number_format($payment->lease->late_fee_amount, 2) }} USD tras {{ $payment->lease->grace_period_days }} días de gracia
+                                        @elseif($payment->lease->late_fee_type === 'percentage')
+                                            {{ $payment->lease->late_fee_amount }}% tras {{ $payment->lease->grace_period_days }} días de gracia
+                                        @endif
+                                        (Vence el día {{ $payment->lease->due_day ?? 5 }} de cada mes).
+                                    </div>
                                 </td>
                                 <td class="text-end fw-bold text-danger">${{ number_format($payment->late_fee_applied, 2) }}</td>
                             </tr>
@@ -104,6 +117,27 @@
                         </tr>
                     </tfoot>
                 </table>
+            </div>
+
+            <!-- Lease Policy Summary -->
+            <div class="p-3 bg-slate-50 rounded-3 border mb-4 small d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <span class="fw-bold text-dark d-flex align-items-center gap-1.5">
+                        <i class="fa-solid fa-scale-balanced text-indigo-600"></i>
+                        Cláusula de Mora del Contrato Vinculado (#{{ $payment->lease_id }})
+                    </span>
+                    <span class="text-muted">
+                        Tipo: <strong>{{ ucfirst($payment->lease->late_fee_type) }}</strong> ·
+                        Tarifa: <strong>${{ number_format($payment->lease->late_fee_amount, 2) }}{{ $payment->lease->late_fee_type === 'daily' ? '/día' : '' }}</strong> ·
+                        Tolerancia: <strong>{{ $payment->lease->grace_period_days }} días de gracia</strong> ·
+                        Día mensual de vencimiento: <strong>Día {{ $payment->lease->due_day ?? 5 }}</strong>
+                    </span>
+                </div>
+                <div>
+                    <span class="badge {{ $payment->late_fee_applied > 0 ? 'bg-danger text-white' : 'bg-success text-white' }} px-2.5 py-1">
+                        {{ $payment->late_fee_applied > 0 ? 'Mora aplicada: +$' . number_format($payment->late_fee_applied, 2) : 'Sin mora aplicable' }}
+                    </span>
+                </div>
             </div>
 
             @if($payment->notes)

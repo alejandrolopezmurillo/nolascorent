@@ -125,6 +125,17 @@
                                     <span class="small {{ $p->late_fee_applied > 0 ? 'text-danger fw-bold' : 'text-muted' }}">
                                         ${{ number_format($p->late_fee_applied, 2) }}
                                     </span>
+                                    <div class="text-muted" style="font-size: 0.68rem;" title="Cláusula de mora estipulada en el contrato">
+                                        @if($p->lease->late_fee_type === 'daily')
+                                            ${{ number_format($p->lease->late_fee_amount, 0) }}/d ({{ $p->lease->grace_period_days }}d gracia)
+                                        @elseif($p->lease->late_fee_type === 'fixed')
+                                            Fijo ${{ number_format($p->lease->late_fee_amount, 0) }}
+                                        @elseif($p->lease->late_fee_type === 'percentage')
+                                            {{ $p->lease->late_fee_amount }}%
+                                        @else
+                                            Sin recargo
+                                        @endif
+                                    </div>
                                 </td>
 
                                 <td>

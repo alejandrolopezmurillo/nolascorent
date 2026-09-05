@@ -77,6 +77,30 @@
                         <label class="form-label fw-bold small text-dark">Notas / Referencia Bancaria</label>
                         <textarea name="notes" rows="3" class="form-control rounded-3">{{ old('notes', $payment->notes) }}</textarea>
                     </div>
+
+                    <!-- Late Fee Clause & Applied Info -->
+                    <div class="col-12">
+                        <div class="p-3.5 rounded-3 border bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div>
+                                <span class="fw-bold text-dark small d-flex align-items-center gap-1.5">
+                                    <i class="fa-solid fa-clock-rotate-left text-amber-600"></i>
+                                    Cláusula de Mora del Contrato Asignado
+                                </span>
+                                <div class="text-muted small mt-1">
+                                    Tipo: <strong>{{ ucfirst($payment->lease->late_fee_type) }}</strong> ·
+                                    Monto: <strong>${{ number_format($payment->lease->late_fee_amount, 2) }}{{ $payment->lease->late_fee_type === 'daily' ? '/día' : '' }}</strong> ·
+                                    Gracia: <strong>{{ $payment->lease->grace_period_days }} días</strong> ·
+                                    Día de cobro: <strong>Día {{ $payment->lease->due_day ?? 5 }} de cada mes</strong>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <span class="text-muted small d-block">Mora actual liquidada:</span>
+                                <span class="badge fs-6 {{ $payment->late_fee_applied > 0 ? 'bg-danger text-white' : 'bg-success text-white' }} px-2.5 py-1">
+                                    +${{ number_format($payment->late_fee_applied, 2) }} USD
+                                </span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">

@@ -244,7 +244,7 @@ class DailyLateFeeAndMonthlyGenerationTest extends TestCase
     public function test_sync_preregistered_data_command(): void
     {
         $landlord = User::factory()->create(['email' => 'test@example.com']);
-        $property = Property::factory()->create(['user_id' => $landlord->id]);
+        $property = Property::factory()->create(['user_id' => $landlord->id, 'property_type' => 'apartment']);
         $tenant = Tenant::factory()->create();
 
         // Old unaligned lease
@@ -279,7 +279,7 @@ class DailyLateFeeAndMonthlyGenerationTest extends TestCase
         $this->assertEquals('2026-08-05', Carbon::parse($payment->due_date)->format('Y-m-d'));
 
         // Multifamily property created
-        $multifamily = Property::where('property_type', 'multifamily')->first();
+        $multifamily = Property::where('name', 'Residencial Multifamiliar Las Palmas')->first();
         $this->assertNotNull($multifamily);
         $this->assertEquals(125.00, (float) $multifamily->monthly_rent);
         $this->assertEquals(3, $multifamily->leases()->count());

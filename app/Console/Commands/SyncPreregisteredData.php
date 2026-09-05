@@ -70,7 +70,7 @@ class SyncPreregisteredData extends Command
         // 3. Asegurar propiedad multifamiliar pre-registrada con inquilinos a $125/mes
         $landlord = User::where('email', 'test@example.com')->first() ?? User::first();
         if ($landlord) {
-            $multifamily = Property::where('property_type', 'multifamily')->first();
+            $multifamily = Property::where('name', 'Residencial Multifamiliar Las Palmas')->first();
 
             if (! $multifamily) {
                 $this->info('Creando propiedad multifamiliar pre-registrada a $125/mes...');
