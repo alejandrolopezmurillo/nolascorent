@@ -137,6 +137,10 @@
                                         <span class="badge border rounded-pill px-2 py-1 small" style="background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 600;">
                                             ${{ $l->late_fee_amount }} fijos / {{ $l->grace_period_days }}d gracia
                                         </span>
+                                    @elseif($l->late_fee_type === 'daily')
+                                        <span class="badge border rounded-pill px-2 py-1 small" style="background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 600;">
+                                            ${{ $l->late_fee_amount }}/día / {{ $l->grace_period_days }}d gracia
+                                        </span>
                                     @else
                                         <span class="badge border rounded-pill px-2 py-1 small" style="background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 600;">
                                             {{ $l->late_fee_amount }}% / {{ $l->grace_period_days }}d gracia

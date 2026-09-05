@@ -107,9 +107,10 @@
                                 <div class="col-md-4">
                                     <label class="form-label small fw-bold text-dark">Tipo de Recargo</label>
                                     <select name="late_fee_type" class="form-select form-select-sm rounded-3">
-                                        <option value="none" @selected($lease->late_fee_type === 'none')>Ninguno</option>
+                                        <option value="daily" @selected($lease->late_fee_type === 'daily')>Recargo Diario ($/día tras gracia)</option>
                                         <option value="fixed" @selected($lease->late_fee_type === 'fixed')>Monto Fijo ($)</option>
                                         <option value="percentage" @selected($lease->late_fee_type === 'percentage')>Porcentaje (%)</option>
+                                        <option value="none" @selected($lease->late_fee_type === 'none')>Ninguno</option>
                                     </select>
                                 </div>
 

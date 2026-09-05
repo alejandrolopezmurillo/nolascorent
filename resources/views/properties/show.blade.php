@@ -229,7 +229,7 @@
     </div>
 
     <!-- Modal: Agregar Inquilino y Contrato (Multifamiliar / Unidades) -->
-    <div class="modal fade" id="addMultifamilyLeaseModal" tabindex="-1" aria-labelledby="addMultifamilyLeaseModalLabel" aria-hidden="true" x-data="{ tenantMode: 'existing', lateFeeType: 'none' }">
+    <div class="modal fade" id="addMultifamilyLeaseModal" tabindex="-1" aria-labelledby="addMultifamilyLeaseModalLabel" aria-hidden="true" x-data="{ tenantMode: 'existing', lateFeeType: 'daily' }">
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
                 <div class="modal-header p-4 text-white" style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);">
@@ -273,9 +273,9 @@
                     <div class="mb-4 p-3 rounded-3 border bg-white shadow-2xs">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <label class="form-label small fw-bold text-dark mb-0">
-                                <i class="fa-solid fa-user-check text-indigo-600 me-1"></i> Selección del Arrendatario
+                                <i class="fa-solid fa-user-check text-indigo-600 me-1"></i> Arrendatario Asignado
                             </label>
-                            <div class="d-flex gap-2">
+                            <div class="btn-group btn-group-sm p-0.5 bg-slate-100 rounded-pill border">
                                 <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold transition"
                                         :class="tenantMode === 'existing' ? 'btn-primary shadow-2xs' : 'btn-light border text-muted'"
                                         @click="tenantMode = 'existing'">
@@ -341,7 +341,7 @@
                             <div class="col-md-6">
                                 <label class="form-label small text-muted mb-1">Canon Mensual ($) *</label>
                                 <input type="number" step="0.01" min="0" name="monthly_rent" required class="form-control rounded-3 fw-bold"
-                                       value="{{ $isMultifamily ? '' : $property->monthly_rent }}" placeholder="0.00">
+                                       value="{{ $isMultifamily ? '125.00' : $property->monthly_rent }}" placeholder="125.00">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small text-muted mb-1">Depósito de Garantía ($)</label>
@@ -362,18 +362,25 @@
                             <div class="col-md-4">
                                 <label class="form-label small text-muted mb-1">Cláusula de Mora</label>
                                 <select name="late_fee_type" x-model="lateFeeType" class="form-select rounded-3">
-                                    <option value="none">Sin recargo</option>
+                                    <option value="daily">Recargo Diario ($/día)</option>
                                     <option value="fixed">Monto Fijo ($)</option>
                                     <option value="percentage">Porcentaje (%)</option>
+                                    <option value="none">Sin recargo</option>
                                 </select>
                             </div>
                             <div class="col-md-4" x-show="lateFeeType !== 'none'" style="display: none;">
-                                <label class="form-label small text-muted mb-1">Valor de Recargo</label>
-                                <input type="number" step="0.01" min="0" name="late_fee_amount" value="0" class="form-control rounded-3">
+                                <label class="form-label small text-muted mb-1">Valor de Recargo ($ o %)</label>
+                                <input type="number" step="0.01" min="0" name="late_fee_amount" value="5" class="form-control rounded-3">
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label small text-muted mb-1">Días de Gracia</label>
-                                <input type="number" min="0" name="grace_period_days" value="3" required class="form-control rounded-3">
+                                <input type="number" min="0" name="grace_period_days" value="10" required class="form-control rounded-3">
+                            </div>
+                            <div class="col-12" x-show="lateFeeType === 'daily'">
+                                <div class="small text-muted bg-slate-50 p-2.5 rounded-2 border">
+                                    <i class="fa-solid fa-clock text-amber-600 me-1"></i>
+                                    <strong>Mora diaria tras 10 días:</strong> Tras el vencimiento (día 5) y los 10 días de gracia, se acumularán $5 USD por cada día de retraso ($130 el primer día tras gracia, $135 el segundo, etc.).
+                                </div>
                             </div>
                         </div>
                     </div>

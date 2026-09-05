@@ -37,22 +37,25 @@ class ApplyLateFees extends Command
                 continue;
             }
 
-            // Already applied?
-            if ((float) $payment->late_fee_applied > 0) {
+            // For fixed or percentage, skip if already applied. For daily, check if fee has increased.
+            if ($lease->late_fee_type !== 'daily' && (float) $payment->late_fee_applied > 0) {
                 continue;
             }
 
             $fee = $lateFeeService->calculate($lease, $due, $today);
-            if ($fee > 0) {
+            if ($fee > (float) $payment->late_fee_applied) {
+                $isFirstApplication = ((float) $payment->late_fee_applied <= 0);
                 $payment->late_fee_applied = $fee;
                 $payment->status = 'overdue';
                 $payment->save();
 
-                try {
-                    $payment->lease->tenant->notify(new LateFeeAppliedNotification($lease, $payment, $fee));
-                    $lease->property->landlord->notify(new LateFeeAppliedNotification($lease, $payment, $fee));
-                } catch (\Throwable $e) {
-                    $this->warn("Notification failed for payment #{$payment->id}: ".$e->getMessage());
+                if ($isFirstApplication) {
+                    try {
+                        $payment->lease->tenant->notify(new LateFeeAppliedNotification($lease, $payment, $fee));
+                        $lease->property->landlord->notify(new LateFeeAppliedNotification($lease, $payment, $fee));
+                    } catch (\Throwable $e) {
+                        $this->warn("Notification failed for payment #{$payment->id}: ".$e->getMessage());
+                    }
                 }
 
                 $applied++;

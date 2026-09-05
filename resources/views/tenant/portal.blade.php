@@ -183,6 +183,8 @@
                                                     Sin recargos
                                                 @elseif($lease->late_fee_type === 'fixed')
                                                     ${{ $lease->late_fee_amount }} tras {{ $lease->grace_period_days }}d
+                                                @elseif($lease->late_fee_type === 'daily')
+                                                    ${{ $lease->late_fee_amount }}/día tras {{ $lease->grace_period_days }}d
                                                 @else
                                                     {{ $lease->late_fee_amount }}% tras {{ $lease->grace_period_days }}d
                                                 @endif

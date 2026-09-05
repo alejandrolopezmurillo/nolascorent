@@ -69,7 +69,7 @@
                         <label class="form-label fw-bold small text-dark">Canon Mensual ($ USD) <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text">$</span>
-                            <input type="number" step="0.01" name="monthly_rent" value="{{ old('monthly_rent') }}" class="form-control rounded-end-3" placeholder="0.00" required>
+                            <input type="number" step="0.01" name="monthly_rent" value="{{ old('monthly_rent', 125) }}" class="form-control rounded-end-3" placeholder="125.00" required>
                         </div>
                     </div>
 
@@ -84,7 +84,7 @@
                     <div class="col-md-4">
                         <label class="form-label fw-bold small text-dark">Estado del Contrato <span class="text-danger">*</span></label>
                         <select name="status" class="form-select rounded-3">
-                            <option value="active" @selected(old('status') === 'active')>Vigente (Active)</option>
+                            <option value="active" @selected(old('status', 'active') === 'active')>Vigente (Active)</option>
                             <option value="draft" @selected(old('status') === 'draft')>Borrador (Draft)</option>
                             <option value="expired" @selected(old('status') === 'expired')>Vencido (Expired)</option>
                             <option value="terminated" @selected(old('status') === 'terminated')>Finalizado (Terminated)</option>
@@ -94,29 +94,38 @@
                     <!-- Late Fee Policy Section -->
                     <div class="col-12">
                         <div class="p-3.5 rounded-3 bg-light border">
-                            <h6 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+                            <h6 class="fw-bold text-dark mb-2 d-flex align-items-center gap-2">
                                 <i class="fa-solid fa-clock-rotate-left text-amber-600"></i>
                                 Política de Recargos por Mora Contractual
                             </h6>
+                            <p class="text-muted small mb-3">Estipula cómo se calcularán los recargos cuando los pagos se realicen después de la fecha límite y del periodo de gracia.</p>
 
                             <div class="row g-3">
                                 <div class="col-md-4">
                                     <label class="form-label small fw-bold text-dark">Tipo de Recargo</label>
                                     <select name="late_fee_type" class="form-select form-select-sm rounded-3">
-                                        <option value="none" @selected(old('late_fee_type') === 'none')>Ninguno</option>
+                                        <option value="daily" @selected(old('late_fee_type', 'daily') === 'daily')>Recargo Diario ($/día tras gracia)</option>
                                         <option value="fixed" @selected(old('late_fee_type') === 'fixed')>Monto Fijo ($)</option>
                                         <option value="percentage" @selected(old('late_fee_type') === 'percentage')>Porcentaje (%)</option>
+                                        <option value="none" @selected(old('late_fee_type') === 'none')>Ninguno</option>
                                     </select>
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label small fw-bold text-dark">Valor del Recargo</label>
-                                    <input type="number" step="0.01" name="late_fee_amount" value="{{ old('late_fee_amount', 50) }}" class="form-control form-control-sm rounded-3" placeholder="Ej: 50 o 5">
+                                    <label class="form-label small fw-bold text-dark">Valor del Recargo ($ o %)</label>
+                                    <input type="number" step="0.01" name="late_fee_amount" value="{{ old('late_fee_amount', 5) }}" class="form-control form-control-sm rounded-3" placeholder="Ej: 5 o 50">
                                 </div>
 
                                 <div class="col-md-4">
                                     <label class="form-label small fw-bold text-dark">Días de Gracia</label>
-                                    <input type="number" name="grace_period_days" value="{{ old('grace_period_days', 3) }}" class="form-control form-control-sm rounded-3" min="0" required>
+                                    <input type="number" name="grace_period_days" value="{{ old('grace_period_days', 10) }}" class="form-control form-control-sm rounded-3" min="0" required>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="small text-muted bg-white p-2.5 rounded-2 border">
+                                        <i class="fa-solid fa-circle-info text-primary me-1"></i>
+                                        <strong>Regla de cálculo diario:</strong> Para un canon de <strong>$125 USD</strong> con vencimiento el <strong>día 5</strong> y <strong>10 días de gracia</strong> (hasta el día 15), si el inquilino paga el día 16 acumulará <strong>$5 USD</strong> (total $130), el día 17 acumulará <strong>$10 USD</strong> (total $135), y así sucesivamente.
+                                    </div>
                                 </div>
                             </div>
                         </div>

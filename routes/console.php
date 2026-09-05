@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('rent:send-reminders')->dailyAt('08:00');
 Schedule::command('rent:apply-late-fees')->dailyAt('09:00');
+Schedule::command('rent:generate-monthly')->monthlyOn(5, '00:01');

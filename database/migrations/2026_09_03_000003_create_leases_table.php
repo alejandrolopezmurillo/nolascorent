@@ -17,7 +17,7 @@ return new class extends Migration
             $table->decimal('monthly_rent', 10, 2);
             $table->decimal('security_deposit', 10, 2)->default(0);
             $table->enum('status', ['draft', 'active', 'expired', 'terminated'])->default('active');
-            $table->enum('late_fee_type', ['none', 'fixed', 'percentage'])->default('none');
+            $table->enum('late_fee_type', ['none', 'fixed', 'percentage', 'daily'])->default('none');
             $table->decimal('late_fee_amount', 10, 2)->nullable();
             $table->integer('grace_period_days')->default(3);
             $table->date('next_due_date')->nullable();

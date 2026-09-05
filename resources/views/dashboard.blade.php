@@ -41,10 +41,18 @@
                     </div>
 
                     <div class="d-flex flex-wrap flex-md-column align-items-start align-items-md-end gap-2 shrink-0">
-                        <div class="px-3 py-2 rounded-3 border d-flex align-items-center gap-2 shadow-2xs"
-                             style="background: #f8fafc; border-color: #e2e8f0; color: #000000 !important; font-size: 0.8rem; font-weight: 700;">
-                            <i class="fa-regular fa-clock" style="color: #4f46e5 !important;"></i>
-                            <span id="dash-moment" style="color: #000000 !important;"></span>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <form action="{{ route('payments.generateMonthly') }}" method="POST" class="d-inline" onsubmit="return confirm('¿Deseas generar los cobros mensuales (vencimiento día 5) para todos los contratos activos?');">
+                                @csrf
+                                <button type="submit" class="btn btn-sm rounded-pill px-3 py-1.5 shadow-2xs fw-bold text-dark border bg-white">
+                                    <i class="fa-solid fa-calendar-check text-indigo-600 me-1"></i> Generar Cobros del Mes (Día 5)
+                                </button>
+                            </form>
+                            <div class="px-3 py-2 rounded-3 border d-flex align-items-center gap-2 shadow-2xs"
+                                 style="background: #f8fafc; border-color: #e2e8f0; color: #000000 !important; font-size: 0.8rem; font-weight: 700;">
+                                <i class="fa-regular fa-clock" style="color: #4f46e5 !important;"></i>
+                                <span id="dash-moment" style="color: #000000 !important;"></span>
+                            </div>
                         </div>
                         <div class="d-flex align-items-center gap-2">
                             <span class="px-2.5 py-1 rounded-pill fw-bold"

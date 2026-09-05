@@ -34,6 +34,7 @@
             <tr><th>Late Fee</th><td colspan="3">
                 @if($lease->late_fee_type === 'none') No late fee
                 @elseif($lease->late_fee_type === 'fixed') ${{ number_format($lease->late_fee_amount,2) }} after {{ $lease->grace_period_days }} days grace
+                @elseif($lease->late_fee_type === 'daily') ${{ number_format($lease->late_fee_amount,2) }}/day after {{ $lease->grace_period_days }} days grace
                 @else {{ $lease->late_fee_amount }}% of rent after {{ $lease->grace_period_days }} days grace
                 @endif
             </td></tr>

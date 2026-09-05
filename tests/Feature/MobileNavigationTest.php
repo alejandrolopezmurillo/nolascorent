@@ -30,13 +30,12 @@ class MobileNavigationTest extends TestCase
         $resLogin->assertStatus(200);
         $resLogin->assertSee('Navegación Móvil Autenticación');
         $resLogin->assertSee(route('home'));
-        $resLogin->assertSee(route('register'));
 
-        // Register
-        $resRegister = $this->get(route('register'));
-        $resRegister->assertStatus(200);
-        $resRegister->assertSee('Navegación Móvil Autenticación');
-        $resRegister->assertSee(route('login'));
+        // Forgot password
+        $resForgot = $this->get(route('password.request'));
+        $resForgot->assertStatus(200);
+        $resForgot->assertSee('Navegación Móvil Autenticación');
+        $resForgot->assertSee(route('login'));
     }
 
     public function test_backoffice_dashboard_and_crud_render_mobile_fixed_bottom_dock(): void

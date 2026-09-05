@@ -37,6 +37,18 @@ class LateFeeService
             return round($rent * ($percent / 100), 2);
         }
 
+        if ($lease->late_fee_type === 'daily') {
+            $effectiveDueDate = $effectiveDue->copy()->startOfDay();
+            $paidDateDay = $paidDate->copy()->startOfDay();
+            $daysLate = (int) $effectiveDueDate->diffInDays($paidDateDay, false);
+
+            if ($daysLate > 0) {
+                return round($daysLate * (float) $lease->late_fee_amount, 2);
+            }
+
+            return 0.0;
+        }
+
         return 0.0;
     }
 

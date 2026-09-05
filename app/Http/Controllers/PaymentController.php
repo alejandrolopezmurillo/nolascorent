@@ -140,4 +140,56 @@ class PaymentController extends Controller
 
         return redirect()->route('payments.index')->with('success', 'Payment deleted.');
     }
+
+    public function generateMonthlyCharges(Request $request, LateFeeService $lateFeeService): RedirectResponse
+    {
+        $year = (int) $request->input('year', Carbon::now()->year);
+        $month = (int) $request->input('month', Carbon::now()->month);
+        $dueDay = (int) $request->input('due_day', 5);
+
+        $dueDate = Carbon::create($year, $month, $dueDay)->startOfDay();
+        $today = Carbon::today();
+
+        $leases = Lease::with(['property', 'tenant'])
+            ->whereHas('property', fn ($q) => $q->where('user_id', $request->user()->id))
+            ->where('status', 'active')
+            ->get();
+
+        $generated = 0;
+        foreach ($leases as $lease) {
+            $exists = Payment::where('lease_id', $lease->id)
+                ->whereYear('due_date', $year)
+                ->whereMonth('due_date', $month)
+                ->exists();
+
+            if ($exists) {
+                continue;
+            }
+
+            $payment = Payment::create([
+                'lease_id' => $lease->id,
+                'amount' => $lease->monthly_rent,
+                'due_date' => $dueDate->format('Y-m-d'),
+                'status' => 'pending',
+                'late_fee_applied' => 0.00,
+                'notes' => 'Cobro mensual automático - Mes '.$dueDate->translatedFormat('F Y'),
+            ]);
+
+            if ($today->greaterThan($dueDate)) {
+                $fee = $lateFeeService->calculate($lease, $dueDate, $today);
+                if ($fee > 0) {
+                    $payment->late_fee_applied = $fee;
+                    $payment->status = 'overdue';
+                    $payment->save();
+                }
+            }
+
+            $lease->next_due_date = $dueDate->copy()->addMonth()->day($dueDay)->format('Y-m-d');
+            $lease->save();
+
+            $generated++;
+        }
+
+        return redirect()->back()->with('success', "Se generaron exitosamente {$generated} cobros de renta para este mes con vencimiento el día {$dueDay}.");
+    }
 }

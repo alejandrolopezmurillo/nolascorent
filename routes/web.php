@@ -34,6 +34,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::post('/tenants/{tenant}/regenerate', [TenantController::class, 'regenerateLink'])->name('tenants.regenerate');
     Route::resource('leases', LeaseController::class);
     Route::resource('payments', PaymentController::class);
+    Route::post('/payments/generate-monthly', [PaymentController::class, 'generateMonthlyCharges'])->name('payments.generateMonthly');
 
     Route::get('/documents', [DocumentController::class, 'index'])->name('documents.index');
     Route::get('/documents/create', [DocumentController::class, 'create'])->name('documents.create');

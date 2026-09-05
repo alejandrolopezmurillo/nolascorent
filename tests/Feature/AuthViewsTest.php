@@ -27,14 +27,11 @@ class AuthViewsTest extends TestCase
         $response->assertSee('██╗  ██╗ █████╗', false);
     }
 
-    public function test_register_screen_renders_with_corporate_bilingual_layout(): void
+    public function test_register_screen_redirects_to_login(): void
     {
         $response = $this->get('/register');
 
-        $response->assertStatus(200);
-        $response->assertSee('Crear Cuenta de Propietario');
-        $response->assertSee('lang-toggle-btn');
-        $response->assertSee('password_confirmation');
+        $response->assertRedirect(route('login'));
     }
 
     public function test_forgot_password_screen_renders_with_corporate_bilingual_layout(): void

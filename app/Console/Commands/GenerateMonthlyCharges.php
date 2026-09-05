@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\Lease;
+use App\Models\Payment;
+use App\Services\LateFeeService;
+use Carbon\Carbon;
+use Illuminate\Console\Command;
+
+class GenerateMonthlyCharges extends Command
+{
+    protected $signature = 'rent:generate-monthly 
+                            {--month= : Target month (1-12, defaults to current month)} 
+                            {--year= : Target year (YYYY, defaults to current year)} 
+                            {--due-day=5 : Day of month when rent is due (defaults to 5)}';
+
+    protected $description = 'Generate monthly rent charges for active leases (defaults due on day 5)';
+
+    public function handle(LateFeeService $lateFeeService): int
+    {
+        $year = (int) ($this->option('year') ?: Carbon::now()->year);
+        $month = (int) ($this->option('month') ?: Carbon::now()->month);
+        $dueDay = (int) ($this->option('due-day') ?: 5);
+
+        $dueDate = Carbon::create($year, $month, $dueDay)->startOfDay();
+        $today = Carbon::today();
+
+        $this->info("Generando cobros de arrendamiento para {$dueDate->format('Y-m-d')} (vencimiento día {$dueDay})...");
+
+        $activeLeases = Lease::with(['property', 'tenant'])
+            ->where('status', 'active')
+            ->get();
+
+        $generated = 0;
+        $skipped = 0;
+
+        foreach ($activeLeases as $lease) {
+            // Check if payment already exists for this lease in the same year and month
+            $exists = Payment::where('lease_id', $lease->id)
+                ->whereYear('due_date', $year)
+                ->whereMonth('due_date', $month)
+                ->exists();
+
+            if ($exists) {
+                $skipped++;
+
+                continue;
+            }
+
+            $payment = Payment::create([
+                'lease_id' => $lease->id,
+                'amount' => $lease->monthly_rent,
+                'due_date' => $dueDate->format('Y-m-d'),
+                'status' => 'pending',
+                'late_fee_applied' => 0.00,
+                'notes' => 'Cobro mensual automático - Mes '.$dueDate->translatedFormat('F Y'),
+            ]);
+
+            // If past due and late fee applies
+            if ($today->greaterThan($dueDate)) {
+                $fee = $lateFeeService->calculate($lease, $dueDate, $today);
+                if ($fee > 0) {
+                    $payment->late_fee_applied = $fee;
+                    $payment->status = 'overdue';
+                    $payment->save();
+                }
+            }
+
+            // Update next due date on lease to next month's day 5
+            $lease->next_due_date = $dueDate->copy()->addMonth()->day($dueDay)->format('Y-m-d');
+            $lease->save();
+
+            $generated++;
+            $this->line("Cobro creado para contrato #{$lease->id} - {$lease->property->name} ({$lease->tenant->full_name}) por \${$lease->monthly_rent}");
+        }
+
+        $this->info("Proceso completado: {$generated} cobros generados, {$skipped} omitidos (ya existentes).");
+
+        return self::SUCCESS;
+    }
+}
