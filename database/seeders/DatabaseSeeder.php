@@ -147,7 +147,7 @@ class DatabaseSeeder extends Seeder
                             'status' => 'active',
                             'late_fee_type' => 'daily',
                             'late_fee_amount' => 5.00,
-                            'grace_period_days' => 10,
+                            'grace_period_days' => 0,
                             'start_date' => now()->subMonths(3)->startOfMonth(),
                             'end_date' => now()->addMonths(9)->endOfMonth(),
                             'next_due_date' => now()->day <= 5 ? now()->day(5)->format('Y-m-d') : now()->addMonth()->day(5)->format('Y-m-d'),
@@ -176,10 +176,10 @@ class DatabaseSeeder extends Seeder
                         Payment::factory()->create([
                             'lease_id' => $lease->id,
                             'amount' => 125.00,
-                            'status' => 'pending',
+                            'status' => now()->day >= 5 ? 'overdue' : 'pending',
                             'due_date' => now()->day(5)->format('Y-m-d'),
                             'payment_date' => null,
-                            'late_fee_applied' => 0.00,
+                            'late_fee_applied' => now()->day >= 5 ? 5.00 : 0.00,
                             'notes' => "Cuota mensual {$unit} - Vence el día 5.",
                         ]);
                     }
@@ -193,7 +193,7 @@ class DatabaseSeeder extends Seeder
                         'status' => 'active',
                         'late_fee_type' => 'daily',
                         'late_fee_amount' => 5.00,
-                        'grace_period_days' => 10,
+                        'grace_period_days' => 0,
                         'start_date' => now()->subMonths(3),
                         'end_date' => now()->addMonths(9),
                         'next_due_date' => now()->day <= 5 ? now()->day(5)->format('Y-m-d') : now()->addMonth()->day(5)->format('Y-m-d'),
@@ -221,10 +221,10 @@ class DatabaseSeeder extends Seeder
                     Payment::factory()->create([
                         'lease_id' => $lease->id,
                         'amount' => $lease->monthly_rent,
-                        'status' => 'pending',
+                        'status' => now()->day >= 5 ? 'overdue' : 'pending',
                         'due_date' => now()->day(5)->format('Y-m-d'),
                         'payment_date' => null,
-                        'late_fee_applied' => 0.00,
+                        'late_fee_applied' => now()->day >= 5 ? 5.00 : 0.00,
                     ]);
 
                     // Create a maintenance request

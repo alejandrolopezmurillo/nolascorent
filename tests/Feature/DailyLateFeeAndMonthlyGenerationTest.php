@@ -273,7 +273,7 @@ class DailyLateFeeAndMonthlyGenerationTest extends TestCase
         $this->assertEquals(5, $lease->due_day);
         $this->assertEquals('daily', $lease->late_fee_type);
         $this->assertEquals(5.00, (float) $lease->late_fee_amount);
-        $this->assertEquals(10, $lease->grace_period_days);
+        $this->assertEquals(0, $lease->grace_period_days);
 
         $payment->refresh();
         $this->assertEquals('2026-08-05', Carbon::parse($payment->due_date)->format('Y-m-d'));
@@ -283,5 +283,46 @@ class DailyLateFeeAndMonthlyGenerationTest extends TestCase
         $this->assertNotNull($multifamily);
         $this->assertEquals(125.00, (float) $multifamily->monthly_rent);
         $this->assertEquals(3, $multifamily->leases()->count());
+    }
+
+    public function test_payments_index_automatically_applies_late_fee_on_due_date(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-09-05 10:00:00'));
+
+        $landlord = User::factory()->create();
+        $property = Property::factory()->create(['user_id' => $landlord->id]);
+        $tenant = Tenant::factory()->create();
+
+        $lease = Lease::factory()->create([
+            'property_id' => $property->id,
+            'tenant_id' => $tenant->id,
+            'monthly_rent' => 125.00,
+            'status' => 'active',
+            'due_day' => 5,
+            'late_fee_type' => 'daily',
+            'late_fee_amount' => 5.00,
+            'grace_period_days' => 0,
+        ]);
+
+        $payment = Payment::factory()->create([
+            'lease_id' => $lease->id,
+            'amount' => 125.00,
+            'due_date' => '2026-09-05',
+            'status' => 'pending',
+            'late_fee_applied' => 0.00,
+        ]);
+
+        $this->actingAs($landlord);
+
+        $response = $this->get(route('payments.index'));
+        $response->assertOk();
+
+        $payment->refresh();
+        $this->assertEquals(5.00, (float) $payment->late_fee_applied);
+        $this->assertEquals('overdue', $payment->status);
+
+        $response->assertSee('$130.00');
+
+        Carbon::setTestNow();
     }
 }

@@ -12,8 +12,29 @@ use Illuminate\View\View;
 
 class PaymentController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, LateFeeService $lateFeeService): View
     {
+        $today = Carbon::today();
+
+        // Automatically calculate and apply late fee for payments due on or before today
+        $duePayments = Payment::with('lease')
+            ->whereHas('lease.property', fn ($q) => $q->where('user_id', $request->user()->id))
+            ->whereIn('status', ['pending', 'overdue'])
+            ->where('due_date', '<=', $today)
+            ->get();
+
+        foreach ($duePayments as $p) {
+            if ($p->lease) {
+                $evalDate = $p->payment_date ? Carbon::parse($p->payment_date) : $today;
+                $fee = $lateFeeService->calculate($p->lease, Carbon::parse($p->due_date), $evalDate);
+                if ($fee > 0 && ((float) $p->late_fee_applied !== (float) $fee || $p->status !== 'overdue')) {
+                    $p->late_fee_applied = $fee;
+                    $p->status = 'overdue';
+                    $p->save();
+                }
+            }
+        }
+
         $payments = Payment::with(['lease.property', 'lease.tenant'])
             ->whereHas('lease.property', fn ($q) => $q->where('user_id', $request->user()->id))
             ->latest()

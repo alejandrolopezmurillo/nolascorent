@@ -31,7 +31,7 @@ class SyncPreregisteredData extends Command
             $lease->due_day = 5;
             $lease->late_fee_type = 'daily';
             $lease->late_fee_amount = 5.00;
-            $lease->grace_period_days = 10;
+            $lease->grace_period_days = 0;
 
             // Calcular próximo vencimiento en día 5
             $nextDueDate = $today->day <= 5
@@ -121,7 +121,7 @@ class SyncPreregisteredData extends Command
                         'end_date' => $today->copy()->addMonths(9)->endOfMonth()->format('Y-m-d'),
                         'late_fee_type' => 'daily',
                         'late_fee_amount' => 5.00,
-                        'grace_period_days' => 10,
+                        'grace_period_days' => 0,
                         'next_due_date' => $today->day <= 5
                             ? Carbon::create($today->year, $today->month, 5)->format('Y-m-d')
                             : Carbon::create($today->year, $today->month, 5)->addMonth()->format('Y-m-d'),
