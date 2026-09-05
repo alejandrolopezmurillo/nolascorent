@@ -21,7 +21,7 @@
                 'due_day' => (int) ($l->due_day ?? 5),
                 'late_fee_type' => $l->late_fee_type ?? 'daily',
                 'late_fee_amount' => (float) ($l->late_fee_amount ?? 5.00),
-                'grace_period_days' => (int) ($l->grace_period_days ?? 10),
+                'grace_period_days' => (int) ($l->grace_period_days ?? 0),
                 'property_name' => $l->property->name ?? 'Inmueble',
                 'tenant_name' => $l->tenant->full_name ?? 'Inquilino',
             ]];
@@ -343,6 +343,7 @@
                                 <span x-text="lateFeeMessage"></span>
                             </div>
                         </div>
+                        <input type="hidden" name="late_fee_applied" :value="lateFeeCalculated">
                     </div>
 
                     <!-- Notes -->

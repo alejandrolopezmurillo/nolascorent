@@ -378,12 +378,12 @@
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label small text-muted mb-1">Días de Gracia</label>
-                                <input type="number" min="0" name="grace_period_days" value="10" required class="form-control rounded-3">
+                                <input type="number" min="0" name="grace_period_days" value="0" required class="form-control rounded-3">
                             </div>
                             <div class="col-12" x-show="lateFeeType === 'daily'">
                                 <div class="small text-muted bg-slate-50 p-2.5 rounded-2 border">
                                     <i class="fa-solid fa-clock text-amber-600 me-1"></i>
-                                    <strong>Mora diaria tras 10 días:</strong> Tras el vencimiento (día 5) y los 10 días de gracia, se acumularán $5 USD por cada día de retraso ($130 el primer día tras gracia, $135 el segundo, etc.).
+                                    <strong>Mora diaria en vencimiento:</strong> En la fecha de corte mensual (día 5) se aplicará automáticamente el recargo diario ($130 total con $5 USD de mora), acumulando $5 USD por cada día de retraso.
                                 </div>
                             </div>
                         </div>

@@ -74,7 +74,9 @@ class LateFeeService
     {
         $lease = $payment->lease;
         $due = Carbon::parse($payment->due_date);
-        $paid = $payment->payment_date ? Carbon::parse($payment->payment_date) : Carbon::now();
+        $paid = ($payment->status === 'paid' && $payment->payment_date)
+            ? Carbon::parse($payment->payment_date)
+            : Carbon::now();
 
         $fee = $this->calculate($lease, $due, $paid);
         $payment->late_fee_applied = $fee;
@@ -84,5 +86,43 @@ class LateFeeService
         $payment->save();
 
         return $fee;
+    }
+
+    /**
+     * Synchronize and apply late fees for all pending or overdue payments due on or before today.
+     */
+    public function syncDuePayments(?int $userId = null): void
+    {
+        $today = Carbon::today();
+
+        $query = Payment::with('lease')
+            ->whereIn('status', ['pending', 'overdue'])
+            ->whereDate('due_date', '<=', $today);
+
+        if ($userId !== null) {
+            $query->whereHas('lease.property', fn ($q) => $q->where('user_id', $userId));
+        }
+
+        $duePayments = $query->get();
+
+        foreach ($duePayments as $p) {
+            if ($p->lease) {
+                if ($p->lease->grace_period_days > 0) {
+                    $p->lease->grace_period_days = 0;
+                    $p->lease->save();
+                }
+
+                $evalDate = ($p->status === 'paid' && $p->payment_date)
+                    ? Carbon::parse($p->payment_date)
+                    : $today;
+
+                $fee = $this->calculate($p->lease, Carbon::parse($p->due_date), $evalDate);
+                if ($fee > 0 && ((float) $p->late_fee_applied !== (float) $fee || $p->status !== 'overdue')) {
+                    $p->late_fee_applied = $fee;
+                    $p->status = 'overdue';
+                    $p->save();
+                }
+            }
+        }
     }
 }

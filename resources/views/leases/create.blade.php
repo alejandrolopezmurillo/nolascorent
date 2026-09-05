@@ -126,13 +126,13 @@
 
                                 <div class="col-md-4">
                                     <label class="form-label small fw-bold text-dark">Días de Gracia</label>
-                                    <input type="number" name="grace_period_days" value="{{ old('grace_period_days', 10) }}" class="form-control form-control-sm rounded-3" min="0" required>
+                                    <input type="number" name="grace_period_days" value="{{ old('grace_period_days', 0) }}" class="form-control form-control-sm rounded-3" min="0" required>
                                 </div>
 
                                 <div class="col-12">
                                     <div class="small text-muted bg-white p-2.5 rounded-2 border">
                                         <i class="fa-solid fa-circle-info text-primary me-1"></i>
-                                        <strong>Regla de cálculo diario:</strong> Para un canon de <strong>$125 USD</strong> con vencimiento el <strong>día 5</strong> y <strong>10 días de gracia</strong> (hasta el día 15), si el inquilino paga el día 16 acumulará <strong>$5 USD</strong> (total $130), el día 17 acumulará <strong>$10 USD</strong> (total $135), y así sucesivamente.
+                                        <strong>Regla de cálculo diario:</strong> Para un canon de <strong>$125 USD</strong> con vencimiento el <strong>día 5</strong> y <strong>0 días de gracia</strong>, en la misma fecha de vencimiento (día 5) se liquidará <strong>$5 USD</strong> de mora (total $130), acumulando $5 USD adicionales por cada día transcurrido.
                                     </div>
                                 </div>
                             </div>

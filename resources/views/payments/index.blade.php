@@ -41,6 +41,7 @@
                     <div>
                         <div class="text-muted small" style="font-size: 0.75rem;" x-text="t('payments_stat_collected')">Total Recaudado</div>
                         <div class="heading-font fw-bold fs-4 text-emerald-600">${{ number_format($totalCollected ?? 0, 2) }}</div>
+                        <div class="small text-muted" style="font-size: 0.70rem;">Cobros efectivamente acreditados</div>
                     </div>
                 </div>
             </div>
@@ -53,6 +54,7 @@
                     <div>
                         <div class="text-muted small" style="font-size: 0.75rem;" x-text="t('payments_stat_pending')">Saldo Exigible</div>
                         <div class="heading-font fw-bold fs-4 text-amber-600">${{ number_format($totalPending ?? 0, 2) }}</div>
+                        <div class="small text-muted" style="font-size: 0.70rem;">Canon pendiente + moras acumuladas</div>
                     </div>
                 </div>
             </div>
@@ -65,6 +67,9 @@
                     <div>
                         <div class="text-muted small" style="font-size: 0.75rem;" x-text="t('payments_stat_overdue')">Moras Aplicadas</div>
                         <div class="heading-font fw-bold fs-4 text-rose-600">${{ number_format($totalLateFees ?? 0, 2) }}</div>
+                        <div class="small text-muted" style="font-size: 0.70rem;">
+                            {{ $overduePaymentsCount ?? 0 }} {{ ($overduePaymentsCount ?? 0) === 1 ? 'cuota con recargo' : 'cuotas con recargo' }}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -123,11 +128,11 @@
 
                                 <td>
                                     <span class="small {{ $p->late_fee_applied > 0 ? 'text-danger fw-bold' : 'text-muted' }}">
-                                        ${{ number_format($p->late_fee_applied, 2) }}
+                                        {{ $p->late_fee_applied > 0 ? '+$' . number_format($p->late_fee_applied, 2) : '$0.00' }}
                                     </span>
                                     <div class="text-muted" style="font-size: 0.68rem;" title="Cláusula de mora estipulada en el contrato">
                                         @if($p->lease->late_fee_type === 'daily')
-                                            ${{ number_format($p->lease->late_fee_amount, 0) }}/d ({{ $p->lease->grace_period_days }}d gracia)
+                                            ${{ number_format($p->lease->late_fee_amount, 0) }}/d (Día {{ $p->lease->due_day ?? 5 }})
                                         @elseif($p->lease->late_fee_type === 'fixed')
                                             Fijo ${{ number_format($p->lease->late_fee_amount, 0) }}
                                         @elseif($p->lease->late_fee_type === 'percentage')
@@ -139,7 +144,14 @@
                                 </td>
 
                                 <td>
-                                    <div class="fw-bold text-dark">${{ number_format($p->amount + $p->late_fee_applied, 2) }}</div>
+                                    <div class="fw-bold {{ $p->late_fee_applied > 0 ? 'text-danger' : 'text-dark' }}">
+                                        ${{ number_format($p->amount + $p->late_fee_applied, 2) }}
+                                    </div>
+                                    @if($p->late_fee_applied > 0)
+                                        <div class="text-muted" style="font-size: 0.68rem;">
+                                            ${{ number_format($p->amount, 0) }} + ${{ number_format($p->late_fee_applied, 0) }} mora
+                                        </div>
+                                    @endif
                                 </td>
 
                                 <td>

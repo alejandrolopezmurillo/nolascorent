@@ -9,6 +9,7 @@ use App\Models\Payment;
 use App\Models\Property;
 use App\Models\Tenant;
 use App\Services\BalanceCalculator;
+use App\Services\LateFeeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -16,9 +17,10 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request, BalanceCalculator $calculator): View
+    public function index(Request $request, BalanceCalculator $calculator, LateFeeService $lateFeeService): View
     {
         $user = $request->user();
+        $lateFeeService->syncDuePayments($user->id);
 
         $properties = Property::where('user_id', $user->id);
         $totalProperties = (clone $properties)->count();

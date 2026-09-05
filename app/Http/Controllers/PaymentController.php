@@ -14,44 +14,31 @@ class PaymentController extends Controller
 {
     public function index(Request $request, LateFeeService $lateFeeService): View
     {
-        $today = Carbon::today();
-
-        // Automatically calculate and apply late fee for payments due on or before today
-        $duePayments = Payment::with('lease')
-            ->whereHas('lease.property', fn ($q) => $q->where('user_id', $request->user()->id))
-            ->whereIn('status', ['pending', 'overdue'])
-            ->where('due_date', '<=', $today)
-            ->get();
-
-        foreach ($duePayments as $p) {
-            if ($p->lease) {
-                $evalDate = $p->payment_date ? Carbon::parse($p->payment_date) : $today;
-                $fee = $lateFeeService->calculate($p->lease, Carbon::parse($p->due_date), $evalDate);
-                if ($fee > 0 && ((float) $p->late_fee_applied !== (float) $fee || $p->status !== 'overdue')) {
-                    $p->late_fee_applied = $fee;
-                    $p->status = 'overdue';
-                    $p->save();
-                }
-            }
-        }
+        $lateFeeService->syncDuePayments($request->user()->id);
 
         $payments = Payment::with(['lease.property', 'lease.tenant'])
             ->whereHas('lease.property', fn ($q) => $q->where('user_id', $request->user()->id))
             ->latest()
             ->paginate(20);
 
-        $totalCollected = Payment::whereHas('lease.property', fn ($q) => $q->where('user_id', $request->user()->id))
+        $totalCollected = (float) (Payment::whereHas('lease.property', fn ($q) => $q->where('user_id', $request->user()->id))
             ->where('status', 'paid')
-            ->sum('amount');
+            ->selectRaw('SUM(amount + COALESCE(late_fee_applied, 0)) as total')
+            ->value('total') ?? 0);
 
-        $totalPending = Payment::whereHas('lease.property', fn ($q) => $q->where('user_id', $request->user()->id))
+        $totalPending = (float) (Payment::whereHas('lease.property', fn ($q) => $q->where('user_id', $request->user()->id))
             ->whereIn('status', ['pending', 'overdue'])
-            ->sum('amount');
+            ->selectRaw('SUM(amount + COALESCE(late_fee_applied, 0)) as total')
+            ->value('total') ?? 0);
 
-        $totalLateFees = Payment::whereHas('lease.property', fn ($q) => $q->where('user_id', $request->user()->id))
-            ->sum('late_fee_applied');
+        $totalLateFees = (float) (Payment::whereHas('lease.property', fn ($q) => $q->where('user_id', $request->user()->id))
+            ->sum('late_fee_applied') ?? 0);
 
-        return view('payments.index', compact('payments', 'totalCollected', 'totalPending', 'totalLateFees'));
+        $overduePaymentsCount = Payment::whereHas('lease.property', fn ($q) => $q->where('user_id', $request->user()->id))
+            ->where('status', 'overdue')
+            ->count();
+
+        return view('payments.index', compact('payments', 'totalCollected', 'totalPending', 'totalLateFees', 'overduePaymentsCount'));
     }
 
     public function create(Request $request): View
@@ -76,6 +63,7 @@ class PaymentController extends Controller
             'status' => ['required', 'in:pending,paid,partial,overdue'],
             'method' => ['nullable', 'string', 'max:50'],
             'notes' => ['nullable', 'string'],
+            'late_fee_applied' => ['nullable', 'numeric', 'min:0'],
         ]);
 
         $lease = Lease::with('property')->findOrFail($validated['lease_id']);
@@ -94,11 +82,18 @@ class PaymentController extends Controller
         $payment = Payment::create($validated);
 
         // Auto calculate late fee if payment is paid, overdue, or due_date has arrived/passed
-        $effectivePaymentDate = ! empty($validated['payment_date'])
+        $effectivePaymentDate = ($validated['status'] === 'paid' && ! empty($validated['payment_date']))
             ? Carbon::parse($validated['payment_date'])
             : Carbon::now();
 
-        $lateFee = $lateFeeService->calculate($lease, Carbon::parse($validated['due_date']), $effectivePaymentDate);
+        $providedLateFee = isset($validated['late_fee_applied']) && $validated['late_fee_applied'] !== null
+            ? (float) $validated['late_fee_applied']
+            : null;
+
+        $lateFee = $providedLateFee !== null && $providedLateFee > 0
+            ? $providedLateFee
+            : $lateFeeService->calculate($lease, Carbon::parse($validated['due_date']), $effectivePaymentDate);
+
         if ($lateFee > 0) {
             $payment->late_fee_applied = $lateFee;
             if ($validated['status'] === 'pending') {
