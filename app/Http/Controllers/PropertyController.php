@@ -56,7 +56,12 @@ class PropertyController extends Controller
     {
         $this->authorizeProperty($request, $property);
 
-        $property->load(['leases.tenant', 'maintenanceRequests']);
+        $property->load([
+            'leases.tenant',
+            'leases.payments',
+            'maintenanceRequests',
+            'expenses' => fn ($q) => $q->orderBy('expense_date', 'desc')->orderBy('id', 'desc'),
+        ]);
         $tenants = Tenant::orderBy('first_name')->get();
 
         return view('properties.show', compact('property', 'tenants'));

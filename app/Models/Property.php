@@ -77,4 +77,12 @@ class Property extends Model
     {
         return $this->hasMany(MaintenanceRequest::class);
     }
+
+    /**
+     * @return HasMany<Expense, Property>
+     */
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(Expense::class)->orderBy('expense_date', 'desc');
+    }
 }

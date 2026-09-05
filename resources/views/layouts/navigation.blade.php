@@ -71,6 +71,12 @@
             <span x-text="currentLang === 'es' ? 'Pagos' : 'Payments'">Pagos</span>
         </a>
 
+        <a href="{{ route('expenses.index') }}" @click="sidebarOpen = false"
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('expenses.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+            <i class="fa-solid fa-receipt w-5 text-center {{ request()->routeIs('expenses.*') ? 'text-white' : 'text-slate-400' }}"></i>
+            <span x-text="currentLang === 'es' ? 'Gastos' : 'Expenses'">Gastos</span>
+        </a>
+
         <a href="{{ route('documents.index') }}" @click="sidebarOpen = false"
            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('documents.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-file-pdf w-5 text-center {{ request()->routeIs('documents.*') ? 'text-white' : 'text-slate-400' }}"></i>
@@ -175,6 +181,12 @@
            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('payments.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-money-bill-wave w-5 text-center {{ request()->routeIs('payments.*') ? 'text-white' : 'text-slate-400' }}"></i>
             <span x-text="currentLang === 'es' ? 'Pagos' : 'Payments'">Pagos</span>
+        </a>
+
+        <a href="{{ route('expenses.index') }}"
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('expenses.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+            <i class="fa-solid fa-receipt w-5 text-center {{ request()->routeIs('expenses.*') ? 'text-white' : 'text-slate-400' }}"></i>
+            <span x-text="currentLang === 'es' ? 'Gastos' : 'Expenses'">Gastos</span>
         </a>
 
         <a href="{{ route('documents.index') }}"

@@ -99,7 +99,53 @@
             $isMultifamily = $property->property_type === 'multifamily';
             $activeLeases = $property->leases->where('status', 'active');
             $totalMonthlyRent = $isMultifamily && $activeLeases->isNotEmpty() ? $activeLeases->sum('monthly_rent') : $property->monthly_rent;
+            $propertyRevenue = (float) $property->leases->flatMap->payments->where('status', 'paid')->sum('amount');
+            $propertyExpensesTotal = (float) $property->expenses->sum('amount');
+            $propertyNetIncome = $propertyRevenue - $propertyExpensesTotal;
+            $expenseCategories = \App\Models\Expense::categories();
         @endphp
+
+        <!-- Financial Summary Cards (Ingresos vs Gastos vs Utilidad Neta) -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="bg-white p-3.5 rounded-4 border shadow-2xs d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted small fw-semibold d-block text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">Ingresos Cobrados</span>
+                        <div class="fs-4 fw-bold text-dark mt-0.5">${{ number_format($propertyRevenue, 2) }}</div>
+                        <span class="text-emerald-600 small" style="font-size: 0.72rem;"><i class="fa-solid fa-arrow-down-left me-1"></i>Pagos confirmados</span>
+                    </div>
+                    <div class="w-12 h-12 rounded-3 bg-emerald-50 text-emerald-600 d-flex align-items-center justify-content-center fs-5 shadow-2xs" style="width: 46px; height: 46px;">
+                        <i class="fa-solid fa-money-bill-trend-up"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="bg-white p-3.5 rounded-4 border shadow-2xs d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted small fw-semibold d-block text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">Gastos Operativos</span>
+                        <div class="fs-4 fw-bold text-rose-600 mt-0.5">${{ number_format($propertyExpensesTotal, 2) }}</div>
+                        <span class="text-rose-500 small" style="font-size: 0.72rem;"><i class="fa-solid fa-receipt me-1"></i>{{ $property->expenses->count() }} {{ $property->expenses->count() === 1 ? 'gasto registrado' : 'gastos registrados' }}</span>
+                    </div>
+                    <div class="w-12 h-12 rounded-3 bg-rose-50 text-rose-600 d-flex align-items-center justify-content-center fs-5 shadow-2xs" style="width: 46px; height: 46px;">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="bg-white p-3.5 rounded-4 border shadow-2xs d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted small fw-semibold d-block text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">Flujo Operativo Neto</span>
+                        <div class="fs-4 fw-bold mt-0.5 {{ $propertyNetIncome >= 0 ? 'text-indigo-600' : 'text-danger' }}">
+                            ${{ number_format($propertyNetIncome, 2) }}
+                        </div>
+                        <span class="text-muted small" style="font-size: 0.72rem;"><i class="fa-solid fa-scale-balanced me-1"></i>Ingresos - Gastos</span>
+                    </div>
+                    <div class="w-12 h-12 rounded-3 {{ $propertyNetIncome >= 0 ? 'bg-indigo-50 text-indigo-600' : 'bg-danger bg-opacity-10 text-danger' }} d-flex align-items-center justify-content-center fs-5 shadow-2xs" style="width: 46px; height: 46px;">
+                        <i class="fa-solid fa-vault"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         @if($isMultifamily)
             <!-- Multifamily Dedicated Command Banner -->
@@ -225,6 +271,118 @@
                     </div>
                 </div>
             </div>
+        </div>
+
+        <!-- Gastos Operativos del Inmueble -->
+        <div class="bg-white rounded-4 border shadow-2xs p-4 mt-4">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 mb-4">
+                <div>
+                    <h5 class="heading-font fw-bold text-dark mb-1 d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-receipt text-indigo-600"></i>
+                        <span>Gastos y Egresos Operativos del Inmueble</span>
+                        <span class="badge bg-slate-100 text-slate-700 border rounded-pill" style="font-size: 0.72rem;">{{ $property->expenses->count() }}</span>
+                    </h5>
+                    <p class="text-muted small mb-0">
+                        Historial de reparaciones, servicios públicos, impuestos y compras atribuidas exclusivamente a este inmueble.
+                    </p>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                    <a href="{{ route('expenses.index', ['property_id' => $property->id]) }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1.5" style="font-size: 0.78rem;">
+                        <i class="fa-solid fa-up-right-from-square me-1"></i> Ver en Libro Mayor
+                    </a>
+                    <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 py-1.5 fw-semibold shadow-2xs d-inline-flex align-items-center gap-1.5"
+                            style="background: #4f46e5; border-color: #4f46e5; font-size: 0.8rem;"
+                            data-bs-toggle="modal" data-bs-target="#addExpenseModal">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>+ Registrar Gasto</span>
+                    </button>
+                </div>
+            </div>
+
+            @if($property->expenses->isEmpty())
+                <div class="text-center py-5 border rounded-3 bg-light bg-opacity-40">
+                    <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 d-inline-flex align-items-center justify-content-center mb-3">
+                        <i class="fa-solid fa-receipt fs-4"></i>
+                    </div>
+                    <h6 class="fw-bold text-dark mb-1">Sin gastos registrados para este inmueble</h6>
+                    <p class="text-muted small mb-3">Lleva el control de costos operativos, reparaciones, suministros y facturas asociadas.</p>
+                    <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 py-1.5 fw-semibold"
+                            style="background: #4f46e5; border-color: #4f46e5;"
+                            data-bs-toggle="modal" data-bs-target="#addExpenseModal">
+                        <i class="fa-solid fa-plus me-1"></i> Registrar Primer Gasto
+                    </button>
+                </div>
+            @else
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-slate-50 text-slate-600 text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                            <tr>
+                                <th class="py-3 px-3">Fecha</th>
+                                <th class="py-3 px-3">Categoría</th>
+                                <th class="py-3 px-3">Descripción / Proveedor</th>
+                                <th class="py-3 px-3 text-end">Monto</th>
+                                <th class="py-3 px-3 text-center">Comprobante</th>
+                                <th class="py-3 px-3 text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @foreach($property->expenses as $expense)
+                                @php
+                                    $catMeta = $expense->categoryMeta();
+                                @endphp
+                                <tr>
+                                    <td class="px-3 py-3 small text-dark fw-semibold">
+                                        <i class="fa-regular fa-calendar text-slate-400 me-1.5"></i>{{ $expense->expense_date ? $expense->expense_date->format('d/m/Y') : '-' }}
+                                    </td>
+                                    <td class="px-3 py-3">
+                                        <span class="badge rounded-pill px-2.5 py-1 fw-semibold d-inline-flex align-items-center gap-1.5 border {{ $catMeta['color'] }}"
+                                              style="font-size: 0.72rem;">
+                                            <i class="fa-solid {{ $catMeta['icon'] }}"></i>
+                                            <span x-text="currentLang === 'es' ? '{{ $catMeta['label'] }}' : '{{ $catMeta['label_en'] }}'">
+                                                {{ $catMeta['label'] }}
+                                            </span>
+                                        </span>
+                                    </td>
+                                    <td class="px-3 py-3">
+                                        <div class="fw-semibold text-dark small">{{ $expense->description ?: 'Gasto operativo general' }}</div>
+                                        @if($expense->vendor)
+                                            <div class="text-muted small" style="font-size: 0.72rem;">
+                                                <i class="fa-solid fa-store me-1 text-slate-400"></i>{{ $expense->vendor }}
+                                            </div>
+                                        @endif
+                                    </td>
+                                    <td class="px-3 py-3 text-end fw-bold text-rose-600">
+                                        -${{ number_format($expense->amount, 2) }}
+                                    </td>
+                                    <td class="px-3 py-3 text-center">
+                                        @if($expense->receipt_path)
+                                            <a href="{{ route('expenses.receipt', $expense) }}" target="_blank"
+                                               class="btn btn-xs btn-outline-indigo rounded-pill px-2.5 py-1 text-indigo-600 border-indigo-200 hover:bg-indigo-50"
+                                               style="font-size: 0.72rem;" title="Ver comprobante adjunto">
+                                                <i class="fa-solid fa-paperclip me-1"></i> Recibo
+                                            </a>
+                                        @else
+                                            <span class="text-slate-300 small" style="font-size: 0.72rem;">Sin adjunto</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-3 py-3 text-end">
+                                        <form action="{{ route('expenses.destroy', $expense) }}" method="POST" class="d-inline"
+                                              onsubmit="return confirm('¿Seguro que deseas eliminar este gasto de ${{ number_format($expense->amount, 2) }}?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <input type="hidden" name="redirect_to" value="property">
+                                            <button type="submit" class="btn btn-xs btn-outline-danger rounded-pill px-2 py-1"
+                                                    style="font-size: 0.72rem;" title="Eliminar gasto">
+                                                <i class="fa-regular fa-trash-can"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
         </div>
     </div>
 
@@ -396,6 +554,99 @@
                         </button>
                         <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm" style="background: #4f46e5; border-color: #4f46e5;">
                             <i class="fa-solid fa-check me-1.5"></i> Crear Contrato y Asignar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Registrar Gasto de la Propiedad -->
+    <div class="modal fade" id="addExpenseModal" tabindex="-1" aria-labelledby="addExpenseModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-md modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+                <div class="modal-header p-4 text-white" style="background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%);">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="w-10 h-10 rounded-3 bg-white bg-opacity-10 d-flex align-items-center justify-content-center text-indigo-200">
+                            <i class="fa-solid fa-receipt fs-5"></i>
+                        </div>
+                        <div>
+                            <h5 class="heading-font fw-bold mb-0 text-white" id="addExpenseModalLabel">
+                                Registrar Gasto de Propiedad
+                            </h5>
+                            <p class="small text-indigo-200 mb-0">
+                                Inmueble: <strong>{{ $property->name }}</strong>
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <form action="{{ route('expenses.store') }}" method="POST" enctype="multipart/form-data" class="p-4 bg-light bg-opacity-25">
+                    @csrf
+                    <input type="hidden" name="property_id" value="{{ $property->id }}">
+                    <input type="hidden" name="redirect_to" value="property">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">
+                                Categoría del Gasto *
+                            </label>
+                            <select name="category" required class="form-select rounded-3">
+                                @foreach($expenseCategories as $catKey => $catData)
+                                    <option value="{{ $catKey }}">
+                                        {{ $catData['label'] }} / {{ $catData['label_en'] }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">
+                                Monto ($ USD) *
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white">$</span>
+                                <input type="number" step="0.01" min="0.01" name="amount" required class="form-control rounded-end-3 fw-bold" placeholder="0.00">
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">
+                                Fecha del Gasto *
+                            </label>
+                            <input type="date" name="expense_date" value="{{ now()->format('Y-m-d') }}" required class="form-control rounded-3">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-dark mb-1">
+                                Proveedor / Técnico (Opcional)
+                            </label>
+                            <input type="text" name="vendor" class="form-control rounded-3" placeholder="Ej: Fontanería López, CFE, Pinturas...">
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-bold text-dark mb-1">
+                                Descripción o Detalle
+                            </label>
+                            <textarea name="description" rows="2" class="form-control rounded-3" placeholder="Ej: Reparación de fuga en baño, compra de cerradura, pintura de fachada..."></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-bold text-dark mb-1">
+                                <i class="fa-solid fa-paperclip text-indigo-600 me-1"></i> Comprobante o Factura (PDF / Imagen)
+                            </label>
+                            <input type="file" name="receipt" class="form-control rounded-3" accept=".pdf,.jpg,.jpeg,.png,.webp">
+                            <div class="form-text small text-muted">Formatos: PDF, JPG, PNG, WEBP (Máx. 10MB). Se guardará en el almacén digital seguro.</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end align-items-center gap-2 pt-3 mt-3 border-top">
+                        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm" style="background: #4f46e5; border-color: #4f46e5;">
+                            <i class="fa-solid fa-check me-1.5"></i> Guardar Gasto
                         </button>
                     </div>
                 </form>
