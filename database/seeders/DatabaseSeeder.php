@@ -112,6 +112,20 @@ class DatabaseSeeder extends Seeder
                 'status' => 'available',
                 'description' => 'Loft estilo Soho con techos altos de 4 metros, ventanales industriales y piso de madera.',
             ],
+            [
+                'user_id' => $landlord->id,
+                'name' => 'Residencial Multifamiliar Las Palmas',
+                'address' => 'Calle 45 # 12-80, Sector El Rosal',
+                'city' => 'Metropolis',
+                'state' => 'NY',
+                'zip' => '10005',
+                'property_type' => 'multifamily',
+                'bedrooms' => 6,
+                'bathrooms' => 6,
+                'monthly_rent' => 125.00,
+                'status' => 'occupied',
+                'description' => 'Complejo multifamiliar con unidades residenciales independientes de $125 USD/mes, vencimiento día 5 de cada mes y mora de $5 USD/día tras 10 días de gracia.',
+            ],
         ];
 
         foreach ($propertyData as $index => $pData) {
@@ -120,52 +134,108 @@ class DatabaseSeeder extends Seeder
 
             // Create assigned tenant and active lease for occupied properties
             if ($property->status === 'occupied') {
-                $tenant = Tenant::factory()->create();
-                $lease = Lease::factory()->create([
-                    'property_id' => $property->id,
-                    'tenant_id' => $tenant->id,
-                    'monthly_rent' => $property->monthly_rent,
-                    'status' => 'active',
-                    'start_date' => now()->subMonths(3),
-                    'end_date' => now()->addMonths(9),
-                ]);
+                if ($property->property_type === 'multifamily') {
+                    $units = ['Apto 101', 'Apto 102', 'Apto 103'];
+                    foreach ($units as $unit) {
+                        $tenant = Tenant::factory()->create();
+                        $lease = Lease::factory()->create([
+                            'property_id' => $property->id,
+                            'tenant_id' => $tenant->id,
+                            'unit_number' => $unit,
+                            'monthly_rent' => 125.00,
+                            'due_day' => 5,
+                            'status' => 'active',
+                            'late_fee_type' => 'daily',
+                            'late_fee_amount' => 5.00,
+                            'grace_period_days' => 10,
+                            'start_date' => now()->subMonths(3)->startOfMonth(),
+                            'end_date' => now()->addMonths(9)->endOfMonth(),
+                            'next_due_date' => now()->day <= 5 ? now()->day(5)->format('Y-m-d') : now()->addMonth()->day(5)->format('Y-m-d'),
+                        ]);
 
-                // Create verified payment records
-                Payment::factory()->create([
-                    'lease_id' => $lease->id,
-                    'amount' => $lease->monthly_rent,
-                    'status' => 'paid',
-                    'due_date' => now()->subMonths(2),
-                    'payment_date' => now()->subMonths(2)->addDays(2),
-                    'late_fee_applied' => 0.00,
-                ]);
+                        Payment::factory()->create([
+                            'lease_id' => $lease->id,
+                            'amount' => 125.00,
+                            'status' => 'paid',
+                            'due_date' => now()->subMonths(2)->day(5)->format('Y-m-d'),
+                            'payment_date' => now()->subMonths(2)->day(5)->format('Y-m-d'),
+                            'late_fee_applied' => 0.00,
+                            'notes' => "Cuota {$unit} cancelada a tiempo.",
+                        ]);
 
-                Payment::factory()->create([
-                    'lease_id' => $lease->id,
-                    'amount' => $lease->monthly_rent,
-                    'status' => 'paid',
-                    'due_date' => now()->subMonth(),
-                    'payment_date' => now()->subMonth()->addDays(1),
-                    'late_fee_applied' => 0.00,
-                ]);
+                        Payment::factory()->create([
+                            'lease_id' => $lease->id,
+                            'amount' => 125.00,
+                            'status' => 'paid',
+                            'due_date' => now()->subMonth()->day(5)->format('Y-m-d'),
+                            'payment_date' => now()->subMonth()->day(6)->format('Y-m-d'),
+                            'late_fee_applied' => 0.00,
+                            'notes' => "Cuota {$unit} cancelada en periodo de gracia.",
+                        ]);
 
-                Payment::factory()->create([
-                    'lease_id' => $lease->id,
-                    'amount' => $lease->monthly_rent,
-                    'status' => 'pending',
-                    'due_date' => now()->addDays(5),
-                    'payment_date' => null,
-                    'late_fee_applied' => 0.00,
-                ]);
+                        Payment::factory()->create([
+                            'lease_id' => $lease->id,
+                            'amount' => 125.00,
+                            'status' => 'pending',
+                            'due_date' => now()->day(5)->format('Y-m-d'),
+                            'payment_date' => null,
+                            'late_fee_applied' => 0.00,
+                            'notes' => "Cuota mensual {$unit} - Vence el día 5.",
+                        ]);
+                    }
+                } else {
+                    $tenant = Tenant::factory()->create();
+                    $lease = Lease::factory()->create([
+                        'property_id' => $property->id,
+                        'tenant_id' => $tenant->id,
+                        'monthly_rent' => $property->monthly_rent,
+                        'due_day' => 5,
+                        'status' => 'active',
+                        'late_fee_type' => 'daily',
+                        'late_fee_amount' => 5.00,
+                        'grace_period_days' => 10,
+                        'start_date' => now()->subMonths(3),
+                        'end_date' => now()->addMonths(9),
+                        'next_due_date' => now()->day <= 5 ? now()->day(5)->format('Y-m-d') : now()->addMonth()->day(5)->format('Y-m-d'),
+                    ]);
 
-                // Create a maintenance request
-                MaintenanceRequest::factory()->create([
-                    'property_id' => $property->id,
-                    'tenant_id' => $tenant->id,
-                    'lease_id' => $lease->id,
-                    'status' => 'in_progress',
-                    'priority' => 'medium',
-                ]);
+                    // Create verified payment records
+                    Payment::factory()->create([
+                        'lease_id' => $lease->id,
+                        'amount' => $lease->monthly_rent,
+                        'status' => 'paid',
+                        'due_date' => now()->subMonths(2)->day(5)->format('Y-m-d'),
+                        'payment_date' => now()->subMonths(2)->day(7)->format('Y-m-d'),
+                        'late_fee_applied' => 0.00,
+                    ]);
+
+                    Payment::factory()->create([
+                        'lease_id' => $lease->id,
+                        'amount' => $lease->monthly_rent,
+                        'status' => 'paid',
+                        'due_date' => now()->subMonth()->day(5)->format('Y-m-d'),
+                        'payment_date' => now()->subMonth()->day(6)->format('Y-m-d'),
+                        'late_fee_applied' => 0.00,
+                    ]);
+
+                    Payment::factory()->create([
+                        'lease_id' => $lease->id,
+                        'amount' => $lease->monthly_rent,
+                        'status' => 'pending',
+                        'due_date' => now()->day(5)->format('Y-m-d'),
+                        'payment_date' => null,
+                        'late_fee_applied' => 0.00,
+                    ]);
+
+                    // Create a maintenance request
+                    MaintenanceRequest::factory()->create([
+                        'property_id' => $property->id,
+                        'tenant_id' => $tenant->id,
+                        'lease_id' => $lease->id,
+                        'status' => 'in_progress',
+                        'priority' => 'medium',
+                    ]);
+                }
             }
         }
     }

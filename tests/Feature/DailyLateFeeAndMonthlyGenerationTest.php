@@ -240,4 +240,48 @@ class DailyLateFeeAndMonthlyGenerationTest extends TestCase
         // 1 day after due date -> $10 fee (2 days late)
         $this->assertEquals(10.0, $service->calculate($lease, $dueDate, Carbon::parse('2026-09-06')));
     }
+
+    public function test_sync_preregistered_data_command(): void
+    {
+        $landlord = User::factory()->create(['email' => 'test@example.com']);
+        $property = Property::factory()->create(['user_id' => $landlord->id]);
+        $tenant = Tenant::factory()->create();
+
+        // Old unaligned lease
+        $lease = Lease::factory()->create([
+            'property_id' => $property->id,
+            'tenant_id' => $tenant->id,
+            'monthly_rent' => 2000.00,
+            'due_day' => 18,
+            'late_fee_type' => 'fixed',
+            'late_fee_amount' => 50.00,
+            'grace_period_days' => 2,
+        ]);
+
+        // Old unaligned payment due on the 22nd
+        $payment = Payment::factory()->create([
+            'lease_id' => $lease->id,
+            'amount' => 2000.00,
+            'due_date' => '2026-08-22',
+            'status' => 'pending',
+            'late_fee_applied' => 0.00,
+        ]);
+
+        $this->artisan('rent:sync-data')->assertExitCode(0);
+
+        $lease->refresh();
+        $this->assertEquals(5, $lease->due_day);
+        $this->assertEquals('daily', $lease->late_fee_type);
+        $this->assertEquals(5.00, (float) $lease->late_fee_amount);
+        $this->assertEquals(10, $lease->grace_period_days);
+
+        $payment->refresh();
+        $this->assertEquals('2026-08-05', Carbon::parse($payment->due_date)->format('Y-m-d'));
+
+        // Multifamily property created
+        $multifamily = Property::where('property_type', 'multifamily')->first();
+        $this->assertNotNull($multifamily);
+        $this->assertEquals(125.00, (float) $multifamily->monthly_rent);
+        $this->assertEquals(3, $multifamily->leases()->count());
+    }
 }
