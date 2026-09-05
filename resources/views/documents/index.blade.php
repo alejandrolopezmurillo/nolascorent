@@ -9,9 +9,16 @@
                     Repositorio oficial de contratos, adendas, recibos y notificaciones en PDF
                 </p>
             </div>
-            <a href="{{ route('documents.create') }}" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs" style="background: #4f46e5; border-color: #4f46e5;">
-                <i class="fa-solid fa-plus me-1"></i> <span x-text="t('docs_btn_new')">+ Generar Documento</span>
-            </a>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-sm btn-success rounded-pill px-3 shadow-2xs fw-semibold" data-bs-toggle="modal" data-bs-target="#uploadContractModal" style="background: #059669; border-color: #059669;">
+                    <i class="fa-solid fa-camera me-1"></i>
+                    <i class="fa-solid fa-cloud-arrow-up me-1"></i>
+                    <span x-text="currentLang === 'es' ? 'Subir o Tomar Foto al Contrato' : 'Upload or Photo Contract'">Subir o Tomar Foto al Contrato</span>
+                </button>
+                <a href="{{ route('documents.create') }}" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs" style="background: #4f46e5; border-color: #4f46e5;">
+                    <i class="fa-solid fa-plus me-1"></i> <span x-text="t('docs_btn_new')">+ Generar Documento</span>
+                </a>
+            </div>
         </div>
     </x-slot>
 
@@ -19,6 +26,23 @@
         @if(session('success'))
             <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-2xs mb-4" role="alert">
                 <i class="fa-solid fa-circle-check me-2"></i> {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-2xs mb-4" role="alert">
+                <i class="fa-solid fa-circle-exclamation me-2"></i> {{ session('error') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
+        @if($errors->any())
+            <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-2xs mb-4" role="alert">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                @foreach($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         @endif
@@ -42,15 +66,48 @@
                     </thead>
                     <tbody>
                         @forelse($documents as $doc)
+                            @php
+                                $source = $doc->data['source'] ?? null;
+                                $isCamera = $source === 'camera_photo';
+                                $isUpload = $source === 'file_upload';
+                                $isImage = preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $doc->file_path);
+                            @endphp
                             <tr>
                                 <td class="ps-4">
                                     <div class="d-flex align-items-center gap-2">
-                                        <div class="w-9 h-9 rounded-3 bg-rose-50 text-rose-600 d-flex align-items-center justify-content-center shrink-0">
-                                            <i class="fa-solid fa-file-pdf"></i>
+                                        <div class="w-9 h-9 rounded-3 {{ $isCamera ? 'bg-emerald-50 text-emerald-600' : ($isUpload ? 'bg-indigo-50 text-indigo-600' : 'bg-rose-50 text-rose-600') }} d-flex align-items-center justify-content-center shrink-0">
+                                            @if($isCamera)
+                                                <i class="fa-solid fa-camera"></i>
+                                            @elseif($isImage)
+                                                <i class="fa-solid fa-image"></i>
+                                            @elseif($isUpload)
+                                                <i class="fa-solid fa-file-arrow-up"></i>
+                                            @else
+                                                <i class="fa-solid fa-file-pdf"></i>
+                                            @endif
                                         </div>
                                         <div>
-                                            <div class="fw-bold text-dark text-capitalize small">{{ $doc->type === 'lease' ? 'Contrato de Arrendamiento' : ($doc->type === 'addendum' ? 'Adenda Contractual' : 'Notificación Oficial') }}</div>
-                                            <div class="text-muted small" style="font-size: 0.72rem;">PDF Certificado</div>
+                                            <div class="fw-bold text-dark text-capitalize small">
+                                                @if($isCamera)
+                                                    <span>Fotografía de Contrato</span>
+                                                @elseif($isUpload)
+                                                    <span>Contrato Digitalizado</span>
+                                                @else
+                                                    {{ $doc->type === 'lease' ? 'Contrato de Arrendamiento' : ($doc->type === 'addendum' ? 'Adenda Contractual' : 'Notificación Oficial') }}
+                                                @endif
+                                            </div>
+                                            <div class="text-muted small" style="font-size: 0.72rem;">
+                                                @if(!empty($doc->data['original_name']))
+                                                    <span class="text-truncate d-inline-block" style="max-width: 220px;" title="{{ $doc->data['original_name'] }}">
+                                                        {{ $doc->data['original_name'] }}
+                                                    </span>
+                                                @else
+                                                    <span>PDF Oficial</span>
+                                                @endif
+                                                @if(!empty($doc->data['file_size']))
+                                                    · {{ number_format($doc->data['file_size'] / 1024, 1) }} KB
+                                                @endif
+                                            </div>
                                         </div>
                                     </div>
                                 </td>
@@ -75,13 +132,17 @@
 
                                 <td class="text-end pe-4">
                                     <div class="d-inline-flex gap-1.5 flex-nowrap">
+                                        <a href="{{ route('documents.preview', $doc) }}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 py-1 shadow-2xs fw-semibold" style="font-size: 0.78rem;" title="Ver archivo en nueva pestaña">
+                                            <i class="fa-solid fa-eye me-1"></i>
+                                            <span x-text="currentLang === 'es' ? 'Ver Archivo' : 'View File'">Ver Archivo</span>
+                                        </a>
                                         <a href="{{ route('documents.download', $doc) }}" class="btn btn-sm btn-outline-danger rounded-pill px-2.5 py-1 shadow-2xs fw-semibold" style="font-size: 0.78rem;">
                                             <span x-text="currentLang === 'es' ? 'Descargar' : 'Download'">Descargar</span>
                                         </a>
                                         <a href="{{ route('documents.show', $doc) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
-                                            <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>
+                                            <span x-text="currentLang === 'es' ? 'Ficha' : 'Details'">Ficha</span>
                                         </a>
-                                        <form method="POST" action="{{ route('documents.destroy', $doc) }}" onsubmit="return confirm('¿Confirmas eliminar este documento PDF?')" class="d-inline">
+                                        <form method="POST" action="{{ route('documents.destroy', $doc) }}" onsubmit="return confirm('¿Confirmas eliminar este documento del almacén?')" class="d-inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-danger shadow-2xs fw-semibold" style="font-size: 0.78rem;">
@@ -95,10 +156,15 @@
                             <tr>
                                 <td colspan="6" class="text-center py-5 text-muted">
                                     <i class="fa-solid fa-file-pdf fa-2x mb-2 text-slate-300"></i>
-                                    <p class="mb-2 fw-semibold" x-text="t('docs_empty_title')">No hay documentos generados aún.</p>
-                                    <a href="{{ route('documents.create') }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #4f46e5; border-color: #4f46e5;" x-text="t('docs_empty_btn')">
-                                        Generar Primer Documento
-                                    </a>
+                                    <p class="mb-2 fw-semibold" x-text="t('docs_empty_title')">No hay documentos registrados aún en el almacén.</p>
+                                    <div class="d-flex justify-content-center gap-2 mt-3">
+                                        <button type="button" class="btn btn-sm btn-success rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#uploadContractModal" style="background: #059669; border-color: #059669;">
+                                            <i class="fa-solid fa-cloud-arrow-up me-1"></i> Subir o Tomar Foto al Contrato
+                                        </button>
+                                        <a href="{{ route('documents.create') }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #4f46e5; border-color: #4f46e5;" x-text="t('docs_empty_btn')">
+                                            Generar Primer Documento
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                         @endforelse
@@ -113,4 +179,311 @@
             @endif
         </div>
     </div>
+
+    <!-- Modal: Subir Contrato o Tomar Foto -->
+    <div class="modal fade" id="uploadContractModal" tabindex="-1" aria-labelledby="uploadContractModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content rounded-4 border-0 shadow-xl overflow-hidden" x-data="contractUploadModal()">
+                <div class="modal-header border-0 py-3 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="p-2 rounded-circle bg-emerald-500 bg-opacity-20 text-emerald-400">
+                            <i class="fa-solid fa-file-contract fs-5"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title fw-bold text-white mb-0" id="uploadContractModalLabel">
+                                Guardar Contrato en el Almacén del Sistema
+                            </h5>
+                            <small class="text-slate-300" style="font-size: 0.75rem;">Sube un archivo digital o toma una fotografía con la cámara</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" @click="stopCamera()"></button>
+                </div>
+
+                <form method="POST" action="{{ route('documents.upload') }}" enctype="multipart/form-data">
+                    @csrf
+                    <div class="modal-body p-4 bg-white">
+                        <!-- 1. Relacionar con Contrato -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-dark mb-1">
+                                <i class="fa-solid fa-file-signature text-indigo-600 me-1"></i> Contrato de Arrendamiento a Relacionar <span class="text-danger">*</span>
+                            </label>
+                            @if(isset($leases) && $leases->isNotEmpty())
+                                <select name="lease_id" class="form-select rounded-3 shadow-2xs" required>
+                                    <option value="">Selecciona el contrato correspondiente...</option>
+                                    @foreach($leases as $l)
+                                        <option value="{{ $l->id }}">
+                                            Contrato #{{ $l->id }} — {{ $l->property->name ?? 'Propiedad' }} (Inquilino: {{ $l->tenant->full_name ?? '—' }}) — [{{ ucfirst($l->status) }}]
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <div class="form-text small text-muted">El archivo o foto quedará almacenado y asociado a este contrato y a su inquilino.</div>
+                            @else
+                                <div class="alert alert-warning small mb-0 rounded-3">
+                                    <i class="fa-solid fa-triangle-exclamation me-1"></i> No se encontraron contratos activos en tu portafolio. Primero crea un contrato para poder asociarle documentos.
+                                </div>
+                            @endif
+                        </div>
+
+                        <!-- 2. Tipo de Documento -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-dark mb-1">
+                                <i class="fa-solid fa-tag text-indigo-600 me-1"></i> Tipo de Documento Legal
+                            </label>
+                            <select name="type" class="form-select rounded-3 shadow-2xs" required>
+                                <option value="lease" selected>Contrato de Arrendamiento (Firmado / Físico / Digital)</option>
+                                <option value="addendum">Adenda o Anexo Contractual</option>
+                                <option value="notice">Notificación Oficial / Acta de Entrega</option>
+                            </select>
+                        </div>
+
+                        <!-- 3. Selector de Método: Subir Archivo vs Tomar Foto con Cámara -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-dark mb-1">
+                                <i class="fa-solid fa-photo-film text-indigo-600 me-1"></i> Método de Captura del Contrato
+                            </label>
+                            <div class="d-flex gap-2 p-1 bg-light rounded-3 border mb-3">
+                                <button type="button" class="btn btn-sm flex-fill rounded-2 fw-semibold transition"
+                                        :class="tab === 'file' ? 'bg-white shadow-2xs text-indigo-600 font-bold' : 'text-slate-600'"
+                                        @click="switchTab('file')">
+                                    <i class="fa-solid fa-file-arrow-up me-1"></i> Subir Archivo (PDF / Imagen)
+                                </button>
+                                <button type="button" class="btn btn-sm flex-fill rounded-2 fw-semibold transition"
+                                        :class="tab === 'camera' ? 'bg-white shadow-2xs text-emerald-600 font-bold' : 'text-slate-600'"
+                                        @click="switchTab('camera')">
+                                    <i class="fa-solid fa-camera me-1"></i> Tomar Foto con la Cámara
+                                </button>
+                            </div>
+
+                            <!-- Pestaña 1: Subir Archivo -->
+                            <div x-show="tab === 'file'" x-cloak class="p-3 border rounded-3 bg-light">
+                                <label class="form-label fw-bold small text-dark mb-1">Seleccionar archivo desde el equipo:</label>
+                                <input type="file" name="file" id="contractFileInput" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx" class="form-control rounded-3" @change="onFileSelected($event)">
+                                <div class="form-text small text-muted mt-1">
+                                    <i class="fa-solid fa-circle-info me-1"></i> Formatos aceptados: PDF, JPG, PNG, WEBP, DOC, DOCX. Tamaño máx.: 20 MB.
+                                </div>
+
+                                <template x-if="fileInfo">
+                                    <div class="mt-3 p-2 bg-white rounded-3 border d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <template x-if="fileInfo.isImage">
+                                                <img :src="fileInfo.preview" class="rounded object-fit-cover" style="width: 44px; height: 44px;">
+                                            </template>
+                                            <template x-if="!fileInfo.isImage">
+                                                <div class="w-10 h-10 rounded bg-rose-50 text-rose-600 d-flex align-items-center justify-content-center">
+                                                    <i class="fa-solid fa-file-pdf"></i>
+                                                </div>
+                                            </template>
+                                            <div>
+                                                <strong class="small text-dark d-block text-truncate" style="max-width: 260px;" x-text="fileInfo.name"></strong>
+                                                <span class="text-muted small" x-text="fileInfo.size"></span>
+                                            </div>
+                                        </div>
+                                        <button type="button" class="btn btn-sm text-danger" @click="clearFile()"><i class="fa-solid fa-xmark"></i></button>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <!-- Pestaña 2: Tomar Foto con Cámara -->
+                            <div x-show="tab === 'camera'" x-cloak class="p-3 border rounded-3 bg-light">
+                                <!-- Botón para Cámara de Teléfono Móvil / Tablet (Atributo capture) -->
+                                <div class="mb-3">
+                                    <button type="button" class="btn btn-outline-success w-100 py-2.5 rounded-3 fw-semibold shadow-2xs" onclick="document.getElementById('mobileCameraInput').click()">
+                                        <i class="fa-solid fa-camera-retro me-1.5 fs-5 align-middle"></i>
+                                        <span>Abrir Cámara del Dispositivo (Móvil / Tablet)</span>
+                                    </button>
+                                    <input type="file" id="mobileCameraInput" accept="image/*" capture="environment" class="d-none" @change="onMobileCameraSelected($event)">
+                                    <div class="text-center text-muted small mt-1" style="font-size: 0.75rem;">
+                                        En celulares o tablets abre la cámara principal al instante para fotografiar el contrato.
+                                    </div>
+                                </div>
+
+                                <div class="position-relative my-2 text-center">
+                                    <hr class="text-slate-300 my-2">
+                                    <span class="position-absolute top-50 start-50 translate-middle bg-light px-2 text-muted small" style="font-size: 0.72rem;">O USAR CÁMARA WEB EN VIVO</span>
+                                </div>
+
+                                <!-- Contenedor de Video Webcam en Vivo -->
+                                <div class="text-center">
+                                    <template x-if="errorMessage">
+                                        <div class="alert alert-warning small py-2 mb-2" x-text="errorMessage"></div>
+                                    </template>
+
+                                    <!-- Video stream -->
+                                    <div x-show="isCameraRunning" class="rounded-3 overflow-hidden bg-black mb-2 shadow-sm position-relative">
+                                        <video id="contractWebcamVideo" autoplay playsinline class="w-100" style="max-height: 280px; object-fit: contain;"></video>
+                                        <div class="position-absolute bottom-2 start-50 translate-middle-x">
+                                            <button type="button" class="btn btn-danger rounded-pill px-4 py-2 shadow fw-bold" @click="capturePhoto()">
+                                                <i class="fa-solid fa-circle-dot me-1"></i> Capturar Fotografía
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Botones de Control Webcam -->
+                                    <div class="d-flex justify-content-center gap-2 mb-2" x-show="!capturedPhoto && !isCameraRunning">
+                                        <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold" style="background: #4f46e5; border-color: #4f46e5;" @click="startCamera()">
+                                            <i class="fa-solid fa-video me-1.5"></i>
+                                            <span x-text="isCameraStarting ? 'Iniciando Cámara...' : 'Activar Cámara Web'">Activar Cámara Web</span>
+                                        </button>
+                                    </div>
+
+                                    <!-- Foto Capturada Preview -->
+                                    <template x-if="capturedPhoto">
+                                        <div class="p-3 bg-white rounded-3 border text-center">
+                                            <span class="badge bg-emerald-100 text-emerald-800 mb-2 px-3 py-1.5 rounded-pill">
+                                                <i class="fa-solid fa-circle-check me-1"></i> Fotografía del contrato capturada con éxito
+                                            </span>
+                                            <div>
+                                                <img :src="capturedPhoto" class="img-fluid rounded border shadow-sm" style="max-height: 240px; object-fit: contain;">
+                                            </div>
+                                            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill mt-3 px-3" @click="retakePhoto()">
+                                                <i class="fa-solid fa-rotate-left me-1"></i> Tomar Otra Foto
+                                            </button>
+                                        </div>
+                                    </template>
+
+                                    <input type="hidden" name="camera_photo" id="contractCameraPhotoInput" value="">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4. Notas o Descripción Adicional -->
+                        <div class="mb-2">
+                            <label class="form-label fw-bold small text-dark mb-1">
+                                <i class="fa-solid fa-comment-dots text-indigo-600 me-1"></i> Notas o Descripción (Opcional)
+                            </label>
+                            <input type="text" name="notes" class="form-control rounded-3" placeholder="Ej: Contrato físico firmado con cédulas autenticadas ante notaría...">
+                        </div>
+                    </div>
+
+                    <div class="modal-footer bg-light border-0 py-3">
+                        <button type="button" class="btn btn-outline-secondary rounded-3 px-3" data-bs-dismiss="modal" @click="stopCamera()">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn btn-success rounded-3 px-4 fw-semibold shadow-sm" style="background: #059669; border-color: #059669;">
+                            <i class="fa-solid fa-cloud-arrow-up me-1.5"></i> Guardar en Almacén del Sistema
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script de soporte para la cámara y carga de contratos -->
+    <script>
+        function contractUploadModal() {
+            return {
+                tab: 'file',
+                stream: null,
+                isCameraStarting: false,
+                isCameraRunning: false,
+                capturedPhoto: null,
+                fileInfo: null,
+                errorMessage: null,
+                switchTab(newTab) {
+                    this.tab = newTab;
+                    this.errorMessage = null;
+                    if (newTab !== 'camera') {
+                        this.stopCamera();
+                    }
+                },
+                async startCamera() {
+                    this.errorMessage = null;
+                    this.isCameraStarting = true;
+                    try {
+                        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                            throw new Error('La cámara no está disponible o requiere protocolo seguro (HTTPS). En móviles puedes usar el botón de arriba.');
+                        }
+                        this.stream = await navigator.mediaDevices.getUserMedia({
+                            video: {
+                                facingMode: { ideal: 'environment' },
+                                width: { ideal: 1280 },
+                                height: { ideal: 720 }
+                            }
+                        });
+                        const videoEl = document.getElementById('contractWebcamVideo');
+                        if (videoEl) {
+                            videoEl.srcObject = this.stream;
+                            await videoEl.play();
+                        }
+                        this.isCameraRunning = true;
+                    } catch (err) {
+                        console.error(err);
+                        this.errorMessage = err.message || 'No se pudo acceder a la cámara.';
+                        this.isCameraRunning = false;
+                    } finally {
+                        this.isCameraStarting = false;
+                    }
+                },
+                capturePhoto() {
+                    const videoEl = document.getElementById('contractWebcamVideo');
+                    if (!videoEl || !this.isCameraRunning) return;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = videoEl.videoWidth || 640;
+                    canvas.height = videoEl.videoHeight || 480;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+                    this.capturedPhoto = dataUrl;
+                    const photoInput = document.getElementById('contractCameraPhotoInput');
+                    if (photoInput) photoInput.value = dataUrl;
+                    this.stopCamera();
+                },
+                retakePhoto() {
+                    this.capturedPhoto = null;
+                    const photoInput = document.getElementById('contractCameraPhotoInput');
+                    if (photoInput) photoInput.value = '';
+                    this.startCamera();
+                },
+                stopCamera() {
+                    if (this.stream) {
+                        this.stream.getTracks().forEach(track => track.stop());
+                        this.stream = null;
+                    }
+                    this.isCameraRunning = false;
+                },
+                onMobileCameraSelected(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        this.capturedPhoto = e.target.result;
+                        const photoInput = document.getElementById('contractCameraPhotoInput');
+                        if (photoInput) photoInput.value = e.target.result;
+                        this.stopCamera();
+                    };
+                    reader.readAsDataURL(file);
+                },
+                onFileSelected(event) {
+                    const file = event.target.files[0];
+                    if (file) {
+                        this.fileInfo = {
+                            name: file.name,
+                            size: (file.size / 1024).toFixed(1) + ' KB',
+                            isImage: file.type.startsWith('image/'),
+                            preview: file.type.startsWith('image/') ? URL.createObjectURL(file) : null
+                        };
+                    } else {
+                        this.fileInfo = null;
+                    }
+                },
+                clearFile() {
+                    const input = document.getElementById('contractFileInput');
+                    if (input) input.value = '';
+                    this.fileInfo = null;
+                }
+            };
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const modalEl = document.getElementById('uploadContractModal');
+            if (modalEl) {
+                modalEl.addEventListener('hidden.bs.modal', () => {
+                    const alpineComponent = modalEl.querySelector('[x-data]');
+                    if (alpineComponent && alpineComponent.__x) {
+                        alpineComponent.__x.$data.stopCamera();
+                    }
+                });
+            }
+        });
+    </script>
 </x-app-layout>
