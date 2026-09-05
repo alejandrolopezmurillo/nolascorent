@@ -22,6 +22,7 @@
                 'late_fee_type' => $l->late_fee_type ?? 'daily',
                 'late_fee_amount' => (float) ($l->late_fee_amount ?? 5.00),
                 'grace_period_days' => (int) ($l->grace_period_days ?? 0),
+                'late_fee_rules' => $l->late_fee_rules ?? [],
                 'property_name' => $l->property->name ?? 'Inmueble',
                 'tenant_name' => $l->tenant->full_name ?? 'Inquilino',
             ]];
@@ -94,10 +95,10 @@
             calculateLateFee() {
                 const lease = this.leases[this.selectedLeaseId];
                 const rent = parseFloat(this.amount) || 0;
-                if (!lease || lease.late_fee_type === 'none' || !lease.late_fee_amount) {
+                if (!lease) {
                     this.lateFeeCalculated = 0;
                     this.totalPayable = rent;
-                    this.lateFeeMessage = 'Sin cláusula de recargo por mora.';
+                    this.lateFeeMessage = 'Sin contrato seleccionado.';
                     return;
                 }
 
@@ -124,55 +125,73 @@
                 const dueObj = new Date(parseInt(dParts[0]), parseInt(dParts[1]) - 1, parseInt(dParts[2]));
                 dueObj.setHours(0,0,0,0);
 
-                const grace = parseInt(lease.grace_period_days) || 0;
-                const effectiveDueObj = new Date(dueObj.getTime());
-                effectiveDueObj.setDate(effectiveDueObj.getDate() + grace);
-
                 const diffTime = effectiveEvalDate.getTime() - dueObj.getTime();
                 const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
 
-                let fee = 0;
-                if (grace === 0) {
-                    if (effectiveEvalDate.getTime() >= dueObj.getTime()) {
-                        if (lease.late_fee_type === 'fixed') {
-                            fee = parseFloat(lease.late_fee_amount);
-                        } else if (lease.late_fee_type === 'percentage') {
-                            fee = Math.round(rent * (parseFloat(lease.late_fee_amount) / 100) * 100) / 100;
-                        } else if (lease.late_fee_type === 'daily') {
-                            const daysLate = Math.max(1, diffDays + 1);
-                            fee = daysLate * parseFloat(lease.late_fee_amount);
-                        }
+                const rules = (lease.late_fee_rules && lease.late_fee_rules.length > 0)
+                    ? lease.late_fee_rules
+                    : [{
+                        type: lease.late_fee_type,
+                        amount: lease.late_fee_amount,
+                        grace_period_days: lease.grace_period_days
+                    }];
+
+                let totalFee = 0;
+                let activeRulesCount = 0;
+
+                for (const rule of rules) {
+                    const ruleType = rule.type || 'none';
+                    const ruleAmount = parseFloat(rule.amount) || 0;
+                    const grace = parseInt(rule.grace_period_days) || 0;
+
+                    if (ruleType === 'none' || ruleAmount <= 0) {
+                        continue;
                     }
-                } else {
-                    if (effectiveEvalDate.getTime() > effectiveDueObj.getTime()) {
-                        if (lease.late_fee_type === 'fixed') {
-                            fee = parseFloat(lease.late_fee_amount);
-                        } else if (lease.late_fee_type === 'percentage') {
-                            fee = Math.round(rent * (parseFloat(lease.late_fee_amount) / 100) * 100) / 100;
-                        } else if (lease.late_fee_type === 'daily') {
-                            const postGraceDiffTime = effectiveEvalDate.getTime() - effectiveDueObj.getTime();
-                            const postGraceDays = Math.floor(postGraceDiffTime / (1000 * 60 * 60 * 24));
-                            if (postGraceDays > 0) {
-                                fee = postGraceDays * parseFloat(lease.late_fee_amount);
+
+                    activeRulesCount++;
+                    const effectiveDueObj = new Date(dueObj.getTime());
+                    effectiveDueObj.setDate(effectiveDueObj.getDate() + grace);
+
+                    if (grace === 0) {
+                        if (effectiveEvalDate.getTime() >= dueObj.getTime()) {
+                            if (ruleType === 'fixed') {
+                                totalFee += ruleAmount;
+                            } else if (ruleType === 'percentage') {
+                                totalFee += Math.round(rent * (ruleAmount / 100) * 100) / 100;
+                            } else if (ruleType === 'daily') {
+                                const daysLate = Math.max(1, diffDays + 1);
+                                totalFee += daysLate * ruleAmount;
+                            }
+                        }
+                    } else {
+                        if (effectiveEvalDate.getTime() > effectiveDueObj.getTime()) {
+                            if (ruleType === 'fixed') {
+                                totalFee += ruleAmount;
+                            } else if (ruleType === 'percentage') {
+                                totalFee += Math.round(rent * (ruleAmount / 100) * 100) / 100;
+                            } else if (ruleType === 'daily') {
+                                const postGraceDiffTime = effectiveEvalDate.getTime() - effectiveDueObj.getTime();
+                                const postGraceDays = Math.floor(postGraceDiffTime / (1000 * 60 * 60 * 24));
+                                if (postGraceDays > 0) {
+                                    totalFee += postGraceDays * ruleAmount;
+                                }
                             }
                         }
                     }
                 }
 
-                this.lateFeeCalculated = Math.round(fee * 100) / 100;
+                this.lateFeeCalculated = Math.round(totalFee * 100) / 100;
                 this.totalPayable = Math.round((rent + this.lateFeeCalculated) * 100) / 100;
 
-                if (this.lateFeeCalculated > 0) {
+                if (activeRulesCount === 0) {
+                    this.lateFeeMessage = 'Sin cláusula de recargo por mora aplicable.';
+                } else if (this.lateFeeCalculated > 0) {
                     if (this.status === 'pending') {
                         this.status = 'overdue';
                     }
-                    this.lateFeeMessage = `Fórmula de mora aplicada automáticamente: +$${this.lateFeeCalculated.toFixed(2)} USD (vencimiento alcanzado).`;
+                    this.lateFeeMessage = `Mora contractual aplicada (${rules.length > 1 ? rules.length + ' reglas' : 'regla activa'}): +$${this.lateFeeCalculated.toFixed(2)} USD (vencimiento alcanzado).`;
                 } else {
-                    if (grace > 0 && effectiveEvalDate.getTime() >= dueObj.getTime() && effectiveEvalDate.getTime() <= effectiveDueObj.getTime()) {
-                        this.lateFeeMessage = `Dentro del periodo de gracia permitido (${grace} días de tolerancia).`;
-                    } else {
-                        this.lateFeeMessage = 'Al día, cuota sin mora aplicable.';
-                    }
+                    this.lateFeeMessage = 'Al día o dentro del periodo de tolerancia de gracia.';
                 }
             }
          }">

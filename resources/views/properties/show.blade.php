@@ -387,7 +387,21 @@
     </div>
 
     <!-- Modal: Agregar Inquilino y Contrato (Multifamiliar / Unidades) -->
-    <div class="modal fade" id="addMultifamilyLeaseModal" tabindex="-1" aria-labelledby="addMultifamilyLeaseModalLabel" aria-hidden="true" x-data="{ tenantMode: 'existing', lateFeeType: 'daily' }">
+    <div class="modal fade" id="addMultifamilyLeaseModal" tabindex="-1" aria-labelledby="addMultifamilyLeaseModalLabel" aria-hidden="true"
+         x-data="{
+            tenantMode: 'existing',
+            lateFeeRules: [
+                { type: 'daily', amount: 5, grace_period_days: 0 }
+            ],
+            addLateFeeRule() {
+                this.lateFeeRules.push({ type: 'daily', amount: 5, grace_period_days: 0 });
+            },
+            removeLateFeeRule(index) {
+                if (this.lateFeeRules.length > 1) {
+                    this.lateFeeRules.splice(index, 1);
+                }
+            }
+         }">
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
                 <div class="modal-header p-4 text-white" style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);">
@@ -519,30 +533,57 @@
                             </div>
                         </div>
 
-                        <!-- Late Fee Terms -->
-                        <div class="row g-3 mt-1 pt-2 border-top">
-                            <div class="col-md-4">
-                                <label class="form-label small text-muted mb-1">Cláusula de Mora</label>
-                                <select name="late_fee_type" x-model="lateFeeType" class="form-select rounded-3">
-                                    <option value="daily">Recargo Diario ($/día)</option>
-                                    <option value="fixed">Monto Fijo ($)</option>
-                                    <option value="percentage">Porcentaje (%)</option>
-                                    <option value="none">Sin recargo</option>
-                                </select>
+                        <!-- Late Fee Terms (Multi-Rule) -->
+                        <div class="mt-3 pt-3 border-top">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                <label class="form-label small fw-bold text-dark mb-0 d-flex align-items-center gap-1.5">
+                                    <i class="fa-solid fa-clock-rotate-left text-amber-600"></i>
+                                    <span>Política de Recargos por Mora</span>
+                                </label>
+                                <button type="button" @click="addLateFeeRule()" class="btn btn-sm btn-outline-primary rounded-pill px-2.5 py-0.5 small fw-semibold d-inline-flex align-items-center gap-1" style="font-size: 0.75rem;">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>Agregar Regla</span>
+                                </button>
                             </div>
-                            <div class="col-md-4" x-show="lateFeeType !== 'none'" style="display: none;">
-                                <label class="form-label small text-muted mb-1">Valor de Recargo ($ o %)</label>
-                                <input type="number" step="0.01" min="0" name="late_fee_amount" value="5" class="form-control rounded-3">
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label small text-muted mb-1">Días de Gracia</label>
-                                <input type="number" min="0" name="grace_period_days" value="0" required class="form-control rounded-3">
-                            </div>
-                            <div class="col-12" x-show="lateFeeType === 'daily'">
-                                <div class="small text-muted bg-slate-50 p-2.5 rounded-2 border">
-                                    <i class="fa-solid fa-clock text-amber-600 me-1"></i>
-                                    <strong>Mora diaria en vencimiento:</strong> En la fecha de corte mensual (día 5) se aplicará automáticamente el recargo diario ($130 total con $5 USD de mora), acumulando $5 USD por cada día de retraso.
-                                </div>
+
+                            <!-- Hidden fallbacks for legacy sync -->
+                            <input type="hidden" name="late_fee_type" :value="lateFeeRules[0]?.type || 'none'">
+                            <input type="hidden" name="late_fee_amount" :value="lateFeeRules[0]?.amount || 0">
+                            <input type="hidden" name="grace_period_days" :value="lateFeeRules[0]?.grace_period_days || 0">
+
+                            <div class="d-flex flex-column gap-2.5">
+                                <template x-for="(rule, index) in lateFeeRules" :key="index">
+                                    <div class="p-2.5 rounded-3 bg-white border shadow-2xs">
+                                        <div class="d-flex justify-content-between align-items-center mb-1.5 pb-1 border-bottom">
+                                            <span class="badge rounded-pill bg-light text-dark border px-2 py-0.5 small fw-semibold" style="font-size: 0.7rem;" x-text="'Regla #' + (index + 1)"></span>
+                                            <template x-if="lateFeeRules.length > 1">
+                                                <button type="button" @click="removeLateFeeRule(index)" class="btn btn-sm btn-outline-danger border-0 p-0 text-danger" title="Eliminar regla" style="font-size: 0.72rem;">
+                                                    <i class="fa-solid fa-trash-can me-1"></i> Quitar
+                                                </button>
+                                            </template>
+                                        </div>
+
+                                        <div class="row g-2">
+                                            <div class="col-md-5">
+                                                <label class="form-label text-muted mb-1" style="font-size: 0.72rem;">Tipo</label>
+                                                <select :name="'late_fee_rules[' + index + '][type]'" x-model="rule.type" class="form-select form-select-sm rounded-3">
+                                                    <option value="daily">Recargo Diario ($/día tras gracia)</option>
+                                                    <option value="fixed">Monto Fijo ($)</option>
+                                                    <option value="percentage">Porcentaje (%)</option>
+                                                    <option value="none">Sin recargo</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label text-muted mb-1" style="font-size: 0.72rem;">Valor ($ o %)</label>
+                                                <input type="number" step="0.01" min="0" :name="'late_fee_rules[' + index + '][amount]'" x-model="rule.amount" :disabled="rule.type === 'none'" class="form-control form-control-sm rounded-3">
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label text-muted mb-1" style="font-size: 0.72rem;">Días Gracia</label>
+                                                <input type="number" min="0" :name="'late_fee_rules[' + index + '][grace_period_days]'" x-model="rule.grace_period_days" required class="form-control form-control-sm rounded-3">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
                             </div>
                         </div>
                     </div>

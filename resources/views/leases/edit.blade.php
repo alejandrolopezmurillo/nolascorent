@@ -103,33 +103,90 @@
                         </select>
                     </div>
 
-                    <!-- Late Fee Policy Section -->
-                    <div class="col-12">
+                    <!-- Late Fee Policy Section (Multi-Rule) -->
+                    @php
+                        $currentRules = old('late_fee_rules', ! empty($lease->late_fee_rules) ? $lease->late_fee_rules : [
+                            [
+                                'type' => $lease->late_fee_type ?? 'daily',
+                                'amount' => $lease->late_fee_amount ?? 5,
+                                'grace_period_days' => $lease->grace_period_days ?? 0,
+                            ]
+                        ]);
+                    @endphp
+                    <div class="col-12" x-data="{
+                        rules: {{ Js::from($currentRules) }},
+                        addRule() {
+                            this.rules.push({
+                                type: 'daily',
+                                amount: 5,
+                                grace_period_days: 0
+                            });
+                        },
+                        removeRule(index) {
+                            if (this.rules.length > 1) {
+                                this.rules.splice(index, 1);
+                            }
+                        }
+                    }">
                         <div class="p-3.5 rounded-3 bg-light border">
-                            <h6 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
-                                <i class="fa-solid fa-clock-rotate-left text-amber-600"></i>
-                                Política de Recargos por Mora Contractual
-                            </h6>
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                                    <i class="fa-solid fa-clock-rotate-left text-amber-600"></i>
+                                    Política de Recargos por Mora Contractual
+                                </h6>
+                                <button type="button" @click="addRule()" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fw-semibold d-inline-flex align-items-center gap-1.5 shadow-2xs">
+                                    <i class="fa-solid fa-plus text-primary"></i>
+                                    <span>Agregar Regla de Mora</span>
+                                </button>
+                            </div>
+                            <p class="text-muted small mb-3">Estipula una o más reglas acumulativas para calcular los recargos por mora (tipo de recargo, valor y días de gracia).</p>
 
-                            <div class="row g-3">
-                                <div class="col-md-4">
-                                    <label class="form-label small fw-bold text-dark">Tipo de Recargo</label>
-                                    <select name="late_fee_type" class="form-select form-select-sm rounded-3">
-                                        <option value="daily" @selected($lease->late_fee_type === 'daily')>Recargo Diario ($/día tras gracia)</option>
-                                        <option value="fixed" @selected($lease->late_fee_type === 'fixed')>Monto Fijo ($)</option>
-                                        <option value="percentage" @selected($lease->late_fee_type === 'percentage')>Porcentaje (%)</option>
-                                        <option value="none" @selected($lease->late_fee_type === 'none')>Ninguno</option>
-                                    </select>
-                                </div>
+                            <!-- Hidden fallbacks for legacy sync -->
+                            <input type="hidden" name="late_fee_type" :value="rules[0]?.type || 'none'">
+                            <input type="hidden" name="late_fee_amount" :value="rules[0]?.amount || 0">
+                            <input type="hidden" name="grace_period_days" :value="rules[0]?.grace_period_days || 0">
 
-                                <div class="col-md-4">
-                                    <label class="form-label small fw-bold text-dark">Valor del Recargo</label>
-                                    <input type="number" step="0.01" name="late_fee_amount" value="{{ old('late_fee_amount', $lease->late_fee_amount) }}" class="form-control form-control-sm rounded-3">
-                                </div>
+                            <div class="d-flex flex-column gap-3">
+                                <template x-for="(rule, index) in rules" :key="index">
+                                    <div class="bg-white p-3 rounded-3 border shadow-2xs position-relative">
+                                        <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom">
+                                            <span class="badge rounded-pill bg-light text-dark border px-2.5 py-1 small fw-semibold" x-text="'Regla #' + (index + 1)"></span>
+                                            <template x-if="rules.length > 1">
+                                                <button type="button" @click="removeRule(index)" class="btn btn-sm btn-outline-danger border-0 rounded-pill px-2 py-0.5 small d-inline-flex align-items-center gap-1" title="Eliminar regla">
+                                                    <i class="fa-solid fa-trash-can"></i> <span style="font-size: 0.72rem;">Quitar</span>
+                                                </button>
+                                            </template>
+                                        </div>
 
-                                <div class="col-md-4">
-                                    <label class="form-label small fw-bold text-dark">Días de Gracia</label>
-                                    <input type="number" name="grace_period_days" value="{{ old('grace_period_days', $lease->grace_period_days) }}" class="form-control form-control-sm rounded-3" min="0" required>
+                                        <div class="row g-3">
+                                            <div class="col-md-4">
+                                                <label class="form-label small fw-bold text-dark">Tipo de Recargo</label>
+                                                <select :name="'late_fee_rules[' + index + '][type]'" x-model="rule.type" class="form-select form-select-sm rounded-3">
+                                                    <option value="daily">Recargo Diario ($/día tras gracia)</option>
+                                                    <option value="fixed">Monto Fijo ($)</option>
+                                                    <option value="percentage">Porcentaje (%)</option>
+                                                    <option value="none">Ninguno</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <label class="form-label small fw-bold text-dark">Valor del Recargo ($ o %)</label>
+                                                <input type="number" step="0.01" min="0" :name="'late_fee_rules[' + index + '][amount]'" x-model="rule.amount" :disabled="rule.type === 'none'" class="form-control form-control-sm rounded-3" placeholder="Ej: 5 o 50">
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <label class="form-label small fw-bold text-dark">Días de Gracia</label>
+                                                <input type="number" min="0" :name="'late_fee_rules[' + index + '][grace_period_days]'" x-model="rule.grace_period_days" class="form-control form-control-sm rounded-3" placeholder="0" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <div class="mt-3">
+                                <div class="small text-muted bg-white p-2.5 rounded-2 border">
+                                    <i class="fa-solid fa-circle-info text-primary me-1"></i>
+                                    <strong>Múltiples reglas:</strong> Puedes configurar 1 o más reglas (ej. fija tras 3 días de gracia y diaria tras 5 días). Se liquidarán y acumularán de forma transparente en cada cobro.
                                 </div>
                             </div>
                         </div>

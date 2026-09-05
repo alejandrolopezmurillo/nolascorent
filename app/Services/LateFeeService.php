@@ -15,11 +15,48 @@ class LateFeeService
     {
         $paidDate ??= Carbon::now();
 
-        if ($lease->late_fee_type === 'none' || empty($lease->late_fee_amount)) {
+        $rules = $lease->late_fee_rules;
+        if (! empty($rules) && is_array($rules)) {
+            $totalFee = 0.0;
+            foreach ($rules as $rule) {
+                $totalFee += $this->calculateSingleRule(
+                    $rule['type'] ?? 'none',
+                    (float) ($rule['amount'] ?? 0),
+                    (int) ($rule['grace_period_days'] ?? 0),
+                    (float) $lease->monthly_rent,
+                    $dueDate,
+                    $paidDate
+                );
+            }
+
+            return round($totalFee, 2);
+        }
+
+        return round($this->calculateSingleRule(
+            $lease->late_fee_type ?? 'none',
+            (float) ($lease->late_fee_amount ?? 0),
+            (int) ($lease->grace_period_days ?? 0),
+            (float) $lease->monthly_rent,
+            $dueDate,
+            $paidDate
+        ), 2);
+    }
+
+    /**
+     * Calculate fee for a single policy rule.
+     */
+    public function calculateSingleRule(
+        string $type,
+        float $amount,
+        int $graceDays,
+        float $monthlyRent,
+        Carbon $dueDate,
+        Carbon $paidDate
+    ): float {
+        if ($type === 'none' || $amount <= 0) {
             return 0.0;
         }
 
-        $graceDays = (int) ($lease->grace_period_days ?? 0);
         $effectiveDue = $dueDate->copy()->addDays($graceDays)->startOfDay();
         $paidDateDay = $paidDate->copy()->startOfDay();
 
@@ -33,24 +70,21 @@ class LateFeeService
             }
         }
 
-        if ($lease->late_fee_type === 'fixed') {
-            return (float) $lease->late_fee_amount;
+        if ($type === 'fixed') {
+            return $amount;
         }
 
-        if ($lease->late_fee_type === 'percentage') {
-            $rent = (float) $lease->monthly_rent;
-            $percent = (float) $lease->late_fee_amount;
-
-            return round($rent * ($percent / 100), 2);
+        if ($type === 'percentage') {
+            return round($monthlyRent * ($amount / 100), 2);
         }
 
-        if ($lease->late_fee_type === 'daily') {
+        if ($type === 'daily') {
             $daysLate = $graceDays === 0
                 ? (int) $effectiveDue->diffInDays($paidDateDay, false) + 1
                 : (int) $effectiveDue->diffInDays($paidDateDay, false);
 
             if ($daysLate > 0) {
-                return round($daysLate * (float) $lease->late_fee_amount, 2);
+                return round($daysLate * $amount, 2);
             }
 
             return 0.0;

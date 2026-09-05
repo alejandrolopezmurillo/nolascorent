@@ -45,9 +45,13 @@ class LeaseController extends Controller
             'monthly_rent' => ['required', 'numeric', 'min:0'],
             'security_deposit' => ['nullable', 'numeric', 'min:0'],
             'status' => ['required', 'in:draft,active,expired,terminated'],
-            'late_fee_type' => ['required', 'in:none,fixed,percentage,daily'],
+            'late_fee_type' => ['nullable', 'in:none,fixed,percentage,daily'],
             'late_fee_amount' => ['nullable', 'numeric', 'min:0'],
-            'grace_period_days' => ['required', 'integer', 'min:0'],
+            'grace_period_days' => ['nullable', 'integer', 'min:0'],
+            'late_fee_rules' => ['nullable', 'array'],
+            'late_fee_rules.*.type' => ['nullable', 'in:none,fixed,percentage,daily'],
+            'late_fee_rules.*.amount' => ['nullable', 'numeric', 'min:0'],
+            'late_fee_rules.*.grace_period_days' => ['nullable', 'integer', 'min:0'],
             'due_day' => ['nullable', 'integer', 'min:1', 'max:31'],
             'next_due_date' => ['nullable', 'date'],
         ];
@@ -81,9 +85,7 @@ class LeaseController extends Controller
             unset($validated['new_first_name'], $validated['new_last_name'], $validated['new_email'], $validated['new_phone'], $validated['new_portal_code']);
         }
 
-        if ($validated['late_fee_type'] === 'none') {
-            $validated['late_fee_amount'] = null;
-        }
+        $this->processLateFeeRules($validated, $request);
 
         $validated['due_day'] = (int) ($validated['due_day'] ?? 5);
 
@@ -134,16 +136,18 @@ class LeaseController extends Controller
             'monthly_rent' => ['required', 'numeric', 'min:0'],
             'security_deposit' => ['nullable', 'numeric', 'min:0'],
             'status' => ['required', 'in:draft,active,expired,terminated'],
-            'late_fee_type' => ['required', 'in:none,fixed,percentage,daily'],
+            'late_fee_type' => ['nullable', 'in:none,fixed,percentage,daily'],
             'late_fee_amount' => ['nullable', 'numeric', 'min:0'],
-            'grace_period_days' => ['required', 'integer', 'min:0'],
+            'grace_period_days' => ['nullable', 'integer', 'min:0'],
+            'late_fee_rules' => ['nullable', 'array'],
+            'late_fee_rules.*.type' => ['nullable', 'in:none,fixed,percentage,daily'],
+            'late_fee_rules.*.amount' => ['nullable', 'numeric', 'min:0'],
+            'late_fee_rules.*.grace_period_days' => ['nullable', 'integer', 'min:0'],
             'due_day' => ['nullable', 'integer', 'min:1', 'max:31'],
             'next_due_date' => ['nullable', 'date'],
         ]);
 
-        if ($validated['late_fee_type'] === 'none') {
-            $validated['late_fee_amount'] = null;
-        }
+        $this->processLateFeeRules($validated, $request);
 
         $lease->update($validated);
 
@@ -156,6 +160,56 @@ class LeaseController extends Controller
         $lease->delete();
 
         return redirect()->route('leases.index')->with('success', 'Lease deleted.');
+    }
+
+    private function processLateFeeRules(array &$validated, Request $request): void
+    {
+        $rawRules = $request->input('late_fee_rules');
+
+        if (! empty($rawRules) && is_array($rawRules)) {
+            $normalized = [];
+            foreach ($rawRules as $rule) {
+                if (! is_array($rule)) {
+                    continue;
+                }
+                $type = in_array($rule['type'] ?? '', ['none', 'fixed', 'percentage', 'daily'], true)
+                    ? $rule['type']
+                    : 'none';
+
+                $amount = ($type === 'none') ? null : (isset($rule['amount']) && is_numeric($rule['amount']) ? (float) $rule['amount'] : 0.0);
+                $grace = isset($rule['grace_period_days']) && is_numeric($rule['grace_period_days']) ? max(0, (int) $rule['grace_period_days']) : 0;
+
+                $normalized[] = [
+                    'type' => $type,
+                    'amount' => $amount,
+                    'grace_period_days' => $grace,
+                ];
+            }
+
+            if (! empty($normalized)) {
+                $validated['late_fee_rules'] = $normalized;
+                $validated['late_fee_type'] = $normalized[0]['type'];
+                $validated['late_fee_amount'] = $normalized[0]['amount'];
+                $validated['grace_period_days'] = $normalized[0]['grace_period_days'];
+
+                return;
+            }
+        }
+
+        $type = $validated['late_fee_type'] ?? 'none';
+        $amount = ($type === 'none') ? null : (float) ($validated['late_fee_amount'] ?? 0);
+        $grace = (int) ($validated['grace_period_days'] ?? 0);
+
+        $validated['late_fee_rules'] = [
+            [
+                'type' => $type,
+                'amount' => $amount,
+                'grace_period_days' => $grace,
+            ],
+        ];
+        $validated['late_fee_type'] = $type;
+        $validated['late_fee_amount'] = $amount;
+        $validated['grace_period_days'] = $grace;
     }
 
     private function authorizeLease(Request $request, Lease $lease): void

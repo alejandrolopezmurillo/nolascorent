@@ -83,6 +83,41 @@
                             {{ $lease->start_date->format('d/m/Y') }} → {{ $lease->end_date->format('d/m/Y') }}
                         </span>
                     </div>
+
+                    <!-- Late Fee Policy Breakdown -->
+                    <div class="mt-3 pt-2 border-top">
+                        <div class="d-flex align-items-center flex-wrap gap-2">
+                            <span class="badge rounded-pill bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-1 small fw-semibold">
+                                <i class="fa-solid fa-clock-rotate-left me-1 text-amber-600"></i> Política de Mora:
+                            </span>
+                            @php
+                                $displayRules = ! empty($lease->late_fee_rules) ? $lease->late_fee_rules : [
+                                    [
+                                        'type' => $lease->late_fee_type ?? 'none',
+                                        'amount' => $lease->late_fee_amount,
+                                        'grace_period_days' => $lease->grace_period_days ?? 0,
+                                    ]
+                                ];
+                            @endphp
+                            @foreach($displayRules as $i => $r)
+                                @if(($r['type'] ?? 'none') !== 'none')
+                                    <span class="badge rounded-pill bg-light text-dark border px-2.5 py-1 small">
+                                        <strong>Regla #{{ $i + 1 }}:</strong>
+                                        @if($r['type'] === 'daily')
+                                            ${{ number_format($r['amount'] ?? 0, 2) }}/día
+                                        @elseif($r['type'] === 'fixed')
+                                            Fijo ${{ number_format($r['amount'] ?? 0, 2) }}
+                                        @elseif($r['type'] === 'percentage')
+                                            {{ $r['amount'] }}% del canon
+                                        @endif
+                                        <span class="text-muted ms-1">(tras {{ $r['grace_period_days'] ?? 0 }} días gracia)</span>
+                                    </span>
+                                @else
+                                    <span class="badge rounded-pill bg-light text-muted border px-2.5 py-1 small">Sin recargo</span>
+                                @endif
+                            @endforeach
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

@@ -25,6 +25,7 @@ class Lease extends Model
         'late_fee_type',
         'late_fee_amount',
         'grace_period_days',
+        'late_fee_rules',
         'due_day',
         'next_due_date',
     ];
@@ -39,6 +40,7 @@ class Lease extends Model
             'security_deposit' => 'decimal:2',
             'late_fee_amount' => 'decimal:2',
             'grace_period_days' => 'integer',
+            'late_fee_rules' => 'array',
             'due_day' => 'integer',
         ];
     }
