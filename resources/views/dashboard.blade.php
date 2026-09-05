@@ -42,9 +42,12 @@
 
                     <div class="d-flex flex-wrap flex-md-column align-items-start align-items-md-end gap-2 shrink-0">
                         <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <button type="button" data-bs-toggle="modal" data-bs-target="#sendEmailModal" class="btn btn-sm rounded-pill px-3 py-1.5 shadow-2xs fw-bold text-white border-0" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); font-size: 0.82rem;">
+                                <i class="fa-solid fa-paper-plane me-1"></i> <span x-text="t('act_send_email')">Enviar Correo</span>
+                            </button>
                             <form action="{{ route('payments.generateMonthly') }}" method="POST" class="d-inline" onsubmit="return confirm('¿Deseas generar los cobros mensuales (vencimiento día 5) para todos los contratos activos?');">
                                 @csrf
-                                <button type="submit" class="btn btn-sm rounded-pill px-3 py-1.5 shadow-2xs fw-bold text-dark border bg-white">
+                                <button type="submit" class="btn btn-sm rounded-pill px-3 py-1.5 shadow-2xs fw-bold text-dark border bg-white" style="font-size: 0.82rem;">
                                     <i class="fa-solid fa-calendar-check text-indigo-600 me-1"></i> Generar Cobros del Mes (Día 5)
                                 </button>
                             </form>
@@ -96,173 +99,248 @@
                 </div>
             @endif
 
-            <!-- Executive KPI Metric Cards (Odometer + Database Totals) -->
+            <!-- Executive Module Metric Cards (Card + Matching Themed Button Directly Underneath) -->
             <div class="row g-3 mb-4">
-                <!-- Properties -->
-                <div class="col-xl-2 col-md-4 col-6">
-                    <a href="{{ route('properties.index') }}" class="text-decoration-none text-reset d-block h-100">
-                        <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden">
-                            <div class="position-absolute top-0 start-0 end-0" style="height: 3px; background: #4f46e5;"></div>
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="small fw-bold text-slate-500 uppercase tracking-wider" style="font-size: 0.72rem;" x-text="t('kpi_properties')">Propiedades</span>
-                                <div class="p-2 rounded-2 bg-indigo-50 text-indigo-600" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
-                                    <i class="fa-solid fa-building text-sm"></i>
-                                </div>
-                            </div>
-                            <div>
-                                <div id="odometer-props" class="odometer text-slate-900 fs-3 mb-0">{{ $totalProperties }}</div>
-                                <div class="small text-muted mt-1" style="font-size: 0.75rem;">
-                                    <span class="fw-semibold text-emerald-600">{{ $occupied }}</span> <span x-text="t('kpi_occ_short')">ocup.</span> •
-                                    <span class="fw-semibold text-slate-600">{{ $available }}</span> <span x-text="t('kpi_avail_short')">disp.</span>
-                                </div>
+                <!-- 1. Propiedades (#4f46e5) -->
+                <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-12">
+                    <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden"
+                         style="border-top: 4px solid #4f46e5 !important;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small fw-bold text-uppercase tracking-wider" style="font-size: 0.75rem; color: #4f46e5; letter-spacing: 0.05em;" x-text="t('kpi_properties')">
+                                Propiedades
+                            </span>
+                            <div class="p-2 rounded-3" style="background: #eef2ff; color: #4f46e5; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fa-solid fa-building text-sm"></i>
                             </div>
                         </div>
-                    </a>
-                </div>
-
-                <!-- Active Leases -->
-                <div class="col-xl-2 col-md-4 col-6">
-                    <a href="{{ route('leases.index') }}" class="text-decoration-none text-reset d-block h-100">
-                        <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden">
-                            <div class="position-absolute top-0 start-0 end-0" style="height: 3px; background: #10b981;"></div>
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="small fw-bold text-slate-500 uppercase tracking-wider" style="font-size: 0.72rem;" x-text="t('kpi_leases')">Contratos</span>
-                                <div class="p-2 rounded-2 bg-emerald-50 text-emerald-600" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
-                                    <i class="fa-solid fa-file-signature text-sm"></i>
-                                </div>
-                            </div>
-                            <div>
-                                <div id="odometer-leases" class="odometer text-slate-900 fs-3 mb-0">{{ $activeLeases }}</div>
-                                <div class="small text-emerald-700 fw-semibold mt-1" style="font-size: 0.75rem;">
-                                    <i class="fa-solid fa-circle-check me-1"></i> <span x-text="t('kpi_active_contracts')">Vigentes</span>
-                                </div>
+                        <div class="mb-3">
+                            <div id="odometer-props" class="odometer heading-font fw-bold text-slate-900 fs-3 mb-0">{{ $totalProperties }}</div>
+                            <div class="small text-muted mt-1" style="font-size: 0.75rem;">
+                                <span class="fw-semibold text-emerald-600">{{ $occupied }}</span> <span x-text="t('kpi_occ_short')">ocup.</span> •
+                                <span class="fw-semibold text-slate-600">{{ $available }}</span> <span x-text="t('kpi_avail_short')">disp.</span>
                             </div>
                         </div>
-                    </a>
+                        <div class="pt-2 border-top">
+                            <a href="{{ route('properties.index') }}" class="btn w-100 rounded-3 text-white fw-bold py-2 shadow-2xs d-flex align-items-center justify-content-center gap-2 transition"
+                               style="background: #4f46e5; border-color: #4f46e5; font-size: 0.85rem;">
+                                <i class="fa-solid fa-building"></i>
+                                <span x-text="t('kpi_properties')">Propiedades</span>
+                                <i class="fa-solid fa-arrow-right ms-auto" style="font-size: 0.72rem; opacity: 0.85;"></i>
+                            </a>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Tenants -->
-                <div class="col-xl-2 col-md-4 col-6">
-                    <a href="{{ route('tenants.index') }}" class="text-decoration-none text-reset d-block h-100">
-                        <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden">
-                            <div class="position-absolute top-0 start-0 end-0" style="height: 3px; background: #06b6d4;"></div>
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="small fw-bold text-slate-500 uppercase tracking-wider" style="font-size: 0.72rem;" x-text="t('kpi_tenants')">Inquilinos</span>
-                                <div class="p-2 rounded-2 bg-cyan-50 text-cyan-600" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
-                                    <i class="fa-solid fa-users text-sm"></i>
-                                </div>
-                            </div>
-                            <div>
-                                <div id="odometer-tenants" class="odometer text-slate-900 fs-3 mb-0">{{ $tenants }}</div>
-                                <div class="small text-muted mt-1" style="font-size: 0.75rem;">
-                                    <span x-text="t('kpi_token_access')">Tokens únicos</span>
-                                </div>
+                <!-- 2. Inquilinos (#06b6d4) -->
+                <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-12">
+                    <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden"
+                         style="border-top: 4px solid #06b6d4 !important;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small fw-bold text-uppercase tracking-wider" style="font-size: 0.75rem; color: #06b6d4; letter-spacing: 0.05em;" x-text="t('kpi_tenants')">
+                                Inquilinos
+                            </span>
+                            <div class="p-2 rounded-3" style="background: #ecfeff; color: #06b6d4; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fa-solid fa-users text-sm"></i>
                             </div>
                         </div>
-                    </a>
-                </div>
-
-                <!-- Total Revenue Collected -->
-                <div class="col-xl-2 col-md-4 col-6">
-                    <a href="{{ route('payments.index') }}" class="text-decoration-none text-reset d-block h-100">
-                        <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden">
-                            <div class="position-absolute top-0 start-0 end-0" style="height: 3px; background: #059669;"></div>
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="small fw-bold text-slate-500 uppercase tracking-wider" style="font-size: 0.72rem;" x-text="t('dash_kpi_revenue')">Recaudación Cobrada</span>
-                                <div class="p-2 rounded-2 bg-emerald-50 text-emerald-600" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
-                                    <i class="fa-solid fa-money-bill-trend-up text-sm"></i>
-                                </div>
-                            </div>
-                            <div>
-                                <div class="heading-font fw-bold fs-4 text-emerald-700 mb-0">
-                                    ${{ number_format($totalCollected ?? 0, 2) }}
-                                </div>
-                                <div class="small text-muted mt-1 text-truncate" style="font-size: 0.73rem;">
-                                    <span x-text="t('dash_kpi_expected')">Canon Activo:</span> ${{ number_format($monthlyRevenueExpected ?? 0, 2) }}
-                                </div>
+                        <div class="mb-3">
+                            <div id="odometer-tenants" class="odometer heading-font fw-bold text-slate-900 fs-3 mb-0">{{ $tenants }}</div>
+                            <div class="small text-muted mt-1" style="font-size: 0.75rem;">
+                                <span x-text="t('kpi_token_access')">Tokens únicos de acceso al portal</span>
                             </div>
                         </div>
-                    </a>
+                        <div class="pt-2 border-top">
+                            <a href="{{ route('tenants.index') }}" class="btn w-100 rounded-3 text-white fw-bold py-2 shadow-2xs d-flex align-items-center justify-content-center gap-2 transition"
+                               style="background: #06b6d4; border-color: #06b6d4; font-size: 0.85rem;">
+                                <i class="fa-solid fa-users"></i>
+                                <span x-text="t('kpi_tenants')">Inquilinos</span>
+                                <i class="fa-solid fa-arrow-right ms-auto" style="font-size: 0.72rem; opacity: 0.85;"></i>
+                            </a>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Overdue Payments -->
-                <div class="col-xl-2 col-md-4 col-6">
-                    <a href="{{ route('payments.index') }}" class="text-decoration-none text-reset d-block h-100">
-                        <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden">
-                            <div class="position-absolute top-0 start-0 end-0" style="height: 3px; background: #ef4444;"></div>
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="small fw-bold text-slate-500 uppercase tracking-wider" style="font-size: 0.72rem;" x-text="t('kpi_overdue')">Vencidos</span>
-                                <div class="p-2 rounded-2 bg-rose-50 text-rose-600" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
-                                    <i class="fa-solid fa-triangle-exclamation text-sm"></i>
-                                </div>
-                            </div>
-                            <div>
-                                <div id="odometer-overdue" class="odometer text-slate-900 fs-3 mb-0">{{ $overduePayments }}</div>
-                                <div class="small mt-1" style="font-size: 0.75rem;">
-                                    @if($overduePayments > 0)
-                                        <span class="text-rose-600 fw-bold" x-text="t('kpi_action_required')">Acción requerida</span>
-                                    @else
-                                        <span class="text-emerald-600 fw-semibold" x-text="t('kpi_all_current')">Cartera al día</span>
-                                    @endif
-                                </div>
+                <!-- 3. Contratos (#10b981) -->
+                <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-12">
+                    <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden"
+                         style="border-top: 4px solid #10b981 !important;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small fw-bold text-uppercase tracking-wider" style="font-size: 0.75rem; color: #10b981; letter-spacing: 0.05em;" x-text="t('kpi_leases')">
+                                Contratos
+                            </span>
+                            <div class="p-2 rounded-3" style="background: #ecfdf5; color: #10b981; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fa-solid fa-file-signature text-sm"></i>
                             </div>
                         </div>
-                    </a>
-                </div>
-
-                <!-- Total Balance / Due -->
-                <div class="col-xl-2 col-md-4 col-6">
-                    <a href="{{ route('payments.index') }}" class="text-decoration-none text-reset d-block h-100">
-                        <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden">
-                            <div class="position-absolute top-0 start-0 end-0" style="height: 3px; background: #8b5cf6;"></div>
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="small fw-bold text-slate-500 uppercase tracking-wider" style="font-size: 0.72rem;" x-text="t('kpi_balance')">Balance Total</span>
-                                <div class="p-2 rounded-2 bg-purple-50 text-purple-600" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
-                                    <i class="fa-solid fa-wallet text-sm"></i>
-                                </div>
-                            </div>
-                            <div>
-                                <div class="heading-font fw-bold fs-4 text-slate-900 mb-0">
-                                    ${{ number_format($totalBalance, 2) }}
-                                </div>
-                                <div class="small text-muted mt-1 text-truncate" style="font-size: 0.73rem;">
-                                    <span x-text="t('kpi_due_label')">Exigible:</span> ${{ number_format($totalDue, 2) }}
-                                </div>
+                        <div class="mb-3">
+                            <div id="odometer-leases" class="odometer heading-font fw-bold text-slate-900 fs-3 mb-0">{{ $activeLeases }}</div>
+                            <div class="small text-muted mt-1" style="font-size: 0.75rem;">
+                                <span class="fw-semibold text-emerald-700"><i class="fa-solid fa-circle-check me-1"></i> <span x-text="t('kpi_active_contracts')">Vigentes</span></span> • ${{ number_format($monthlyRevenueExpected ?? 0, 2) }}/mes
                             </div>
                         </div>
-                    </a>
+                        <div class="pt-2 border-top">
+                            <a href="{{ route('leases.index') }}" class="btn w-100 rounded-3 text-white fw-bold py-2 shadow-2xs d-flex align-items-center justify-content-center gap-2 transition"
+                               style="background: #10b981; border-color: #10b981; font-size: 0.85rem;">
+                                <i class="fa-solid fa-file-signature"></i>
+                                <span x-text="t('kpi_leases')">Contratos</span>
+                                <i class="fa-solid fa-arrow-right ms-auto" style="font-size: 0.72rem; opacity: 0.85;"></i>
+                            </a>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Quick Actions Toolbar -->
-            <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
-                <a href="{{ route('properties.index') }}" class="btn btn-primary d-inline-flex align-items-center gap-2 py-2 px-3 fw-semibold small shadow-2xs" style="border-radius: 10px; background: #4f46e5; border-color: #4f46e5;">
-                    <i class="fa-solid fa-building"></i> <span x-text="t('act_nav_properties')">Propiedades</span>
-                </a>
-                <a href="{{ route('tenants.index') }}" class="btn btn-success d-inline-flex align-items-center gap-2 py-2 px-3 fw-semibold small shadow-2xs" style="border-radius: 10px; background: #10b981; border-color: #10b981;">
-                    <i class="fa-solid fa-users"></i> <span x-text="t('act_nav_tenants')">Inquilinos</span>
-                </a>
-                <a href="{{ route('leases.index') }}" class="btn text-white d-inline-flex align-items-center gap-2 py-2 px-3 fw-semibold small shadow-2xs" style="border-radius: 10px; background: #6366f1;">
-                    <i class="fa-solid fa-file-signature"></i> <span x-text="t('act_nav_leases')">Contratos</span>
-                </a>
-                <a href="{{ route('payments.index') }}" class="btn text-white d-inline-flex align-items-center gap-2 py-2 px-3 fw-semibold small shadow-2xs" style="border-radius: 10px; background: #f59e0b;">
-                    <i class="fa-solid fa-money-bill-wave"></i> <span x-text="t('act_nav_payments')">Pagos</span>
-                </a>
-                <a href="{{ route('reports.index') }}" class="btn text-white d-inline-flex align-items-center gap-2 py-2 px-3 fw-semibold small shadow-2xs" style="border-radius: 10px; background: #8b5cf6;">
-                    <i class="fa-solid fa-chart-pie"></i> <span x-text="t('act_nav_reports')">Reportes</span>
-                </a>
-                <button type="button" data-bs-toggle="modal" data-bs-target="#sendEmailModal" class="btn text-white d-inline-flex align-items-center gap-2 py-2 px-3 fw-semibold small shadow-2xs" style="border-radius: 10px; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); border: none;">
-                    <i class="fa-solid fa-paper-plane"></i> <span x-text="t('act_send_email')">Enviar Correo</span>
-                </button>
-                <a href="{{ route('documents.index') }}" class="btn btn-dark d-inline-flex align-items-center gap-2 py-2 px-3 fw-semibold small shadow-2xs" style="border-radius: 10px;">
-                    <i class="fa-solid fa-file-pdf"></i> <span x-text="t('act_nav_docs')">Documentos</span>
-                </a>
-                <a href="{{ route('maintenance.index') }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 py-2 px-3 fw-semibold small ms-auto shadow-2xs" style="border-radius: 10px;">
-                    <i class="fa-solid fa-screwdriver-wrench"></i> <span x-text="t('act_view_maintenance')">Mantenimiento</span>
-                    @if(isset($openMaintenance) && $openMaintenance > 0)
-                        <span class="badge rounded-pill bg-amber-500 text-dark fw-bold" style="font-size: 0.72rem;">{{ $openMaintenance }}</span>
-                    @endif
-                </a>
+                <!-- 4. Pagos (#f59e0b) -->
+                <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-12">
+                    <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden"
+                         style="border-top: 4px solid #f59e0b !important;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small fw-bold text-uppercase tracking-wider" style="font-size: 0.75rem; color: #d97706; letter-spacing: 0.05em;" x-text="t('act_nav_payments')">
+                                Pagos
+                            </span>
+                            <div class="p-2 rounded-3" style="background: #fffbeb; color: #d97706; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fa-solid fa-money-bill-wave text-sm"></i>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="heading-font fw-bold fs-3 text-amber-700 mb-0">${{ number_format($totalCollected ?? 0, 2) }}</div>
+                            <div class="small mt-1" style="font-size: 0.75rem;">
+                                @if($overduePayments > 0)
+                                    <span class="text-rose-600 fw-bold">{{ $overduePayments }} vencidos</span> • <span class="text-muted">{{ $pendingPayments }} pend.</span>
+                                @else
+                                    <span class="text-emerald-600 fw-semibold"><i class="fa-solid fa-circle-check me-1"></i> Cartera al día</span>
+                                @endif
+                            </div>
+                        </div>
+                        <div class="pt-2 border-top">
+                            <a href="{{ route('payments.index') }}" class="btn w-100 rounded-3 text-white fw-bold py-2 shadow-2xs d-flex align-items-center justify-content-center gap-2 transition"
+                               style="background: #f59e0b; border-color: #f59e0b; font-size: 0.85rem;">
+                                <i class="fa-solid fa-money-bill-wave"></i>
+                                <span x-text="t('act_nav_payments')">Pagos</span>
+                                <i class="fa-solid fa-arrow-right ms-auto" style="font-size: 0.72rem; opacity: 0.85;"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Gastos (#e11d48) -->
+                <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-12">
+                    <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden"
+                         style="border-top: 4px solid #e11d48 !important;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small fw-bold text-uppercase tracking-wider" style="font-size: 0.75rem; color: #e11d48; letter-spacing: 0.05em;" x-text="t('kpi_expenses')">
+                                Gastos
+                            </span>
+                            <div class="p-2 rounded-3" style="background: #fff1f2; color: #e11d48; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fa-solid fa-receipt text-sm"></i>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="heading-font fw-bold fs-3 text-rose-700 mb-0">${{ number_format($totalExpenses ?? 0, 2) }}</div>
+                            <div class="small text-muted mt-1" style="font-size: 0.75rem;">
+                                <span>{{ $expensesCount ?? 0 }} egresos con comprobante</span>
+                            </div>
+                        </div>
+                        <div class="pt-2 border-top">
+                            <a href="{{ route('expenses.index') }}" class="btn w-100 rounded-3 text-white fw-bold py-2 shadow-2xs d-flex align-items-center justify-content-center gap-2 transition"
+                               style="background: #e11d48; border-color: #e11d48; font-size: 0.85rem;">
+                                <i class="fa-solid fa-receipt"></i>
+                                <span x-text="t('kpi_expenses')">Gastos</span>
+                                <i class="fa-solid fa-arrow-right ms-auto" style="font-size: 0.72rem; opacity: 0.85;"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. Documentos (#0284c7) -->
+                <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-12">
+                    <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden"
+                         style="border-top: 4px solid #0284c7 !important;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small fw-bold text-uppercase tracking-wider" style="font-size: 0.75rem; color: #0284c7; letter-spacing: 0.05em;" x-text="t('kpi_documents')">
+                                Documentos
+                            </span>
+                            <div class="p-2 rounded-3" style="background: #f0f9ff; color: #0284c7; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fa-solid fa-folder-open text-sm"></i>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div id="odometer-docs" class="heading-font fw-bold fs-3 text-sky-700 mb-0">{{ $documentsCount ?? 0 }}</div>
+                            <div class="small text-muted mt-1" style="font-size: 0.75rem;">
+                                <span>Contratos PDF y recibos oficiales con QR</span>
+                            </div>
+                        </div>
+                        <div class="pt-2 border-top">
+                            <a href="{{ route('documents.index') }}" class="btn w-100 rounded-3 text-white fw-bold py-2 shadow-2xs d-flex align-items-center justify-content-center gap-2 transition"
+                               style="background: #0284c7; border-color: #0284c7; font-size: 0.85rem;">
+                                <i class="fa-solid fa-folder-open"></i>
+                                <span x-text="t('kpi_documents')">Documentos</span>
+                                <i class="fa-solid fa-arrow-right ms-auto" style="font-size: 0.72rem; opacity: 0.85;"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 7. Mantenimiento (#ea580c) -->
+                <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-12">
+                    <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden"
+                         style="border-top: 4px solid #ea580c !important;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small fw-bold text-uppercase tracking-wider" style="font-size: 0.75rem; color: #ea580c; letter-spacing: 0.05em;" x-text="t('kpi_maintenance')">
+                                Mantenimiento
+                            </span>
+                            <div class="p-2 rounded-3" style="background: #fff7ed; color: #ea580c; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fa-solid fa-screwdriver-wrench text-sm"></i>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div id="odometer-maint" class="heading-font fw-bold fs-3 text-orange-700 mb-0">{{ $openMaintenance ?? 0 }}</div>
+                            <div class="small mt-1" style="font-size: 0.75rem;">
+                                @if(($openMaintenance ?? 0) > 0)
+                                    <span class="text-orange-700 fw-bold">Atención requerida</span> • <span class="text-muted">Tickets activos</span>
+                                @else
+                                    <span class="text-emerald-600 fw-semibold"><i class="fa-solid fa-circle-check me-1"></i> Todo operativo</span>
+                                @endif
+                            </div>
+                        </div>
+                        <div class="pt-2 border-top">
+                            <a href="{{ route('maintenance.index') }}" class="btn w-100 rounded-3 text-white fw-bold py-2 shadow-2xs d-flex align-items-center justify-content-center gap-2 transition"
+                               style="background: #ea580c; border-color: #ea580c; font-size: 0.85rem;">
+                                <i class="fa-solid fa-screwdriver-wrench"></i>
+                                <span x-text="t('kpi_maintenance')">Mantenimiento</span>
+                                <i class="fa-solid fa-arrow-right ms-auto" style="font-size: 0.72rem; opacity: 0.85;"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 8. Reportes (#8b5cf6) -->
+                <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-12">
+                    <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden"
+                         style="border-top: 4px solid #8b5cf6 !important;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small fw-bold text-uppercase tracking-wider" style="font-size: 0.75rem; color: #8b5cf6; letter-spacing: 0.05em;" x-text="t('kpi_reports')">
+                                Reportes
+                            </span>
+                            <div class="p-2 rounded-3" style="background: #f5f3ff; color: #8b5cf6; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fa-solid fa-chart-pie text-sm"></i>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="heading-font fw-bold fs-3 text-purple-700 mb-0">${{ number_format($totalBalance ?? 0, 2) }}</div>
+                            <div class="small text-muted mt-1 text-truncate" style="font-size: 0.75rem;">
+                                <span x-text="t('kpi_due_label')">Exigible:</span> ${{ number_format($totalDue ?? 0, 2) }} • <span>Informes XML</span>
+                            </div>
+                        </div>
+                        <div class="pt-2 border-top">
+                            <a href="{{ route('reports.index') }}" class="btn w-100 rounded-3 text-white fw-bold py-2 shadow-2xs d-flex align-items-center justify-content-center gap-2 transition"
+                               style="background: #8b5cf6; border-color: #8b5cf6; font-size: 0.85rem;">
+                                <i class="fa-solid fa-chart-pie"></i>
+                                <span x-text="t('kpi_reports')">Reportes</span>
+                                <i class="fa-solid fa-arrow-right ms-auto" style="font-size: 0.72rem; opacity: 0.85;"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Filter & Search Toolbar (Real-time reactive + Select2 & jQuery UI) -->
@@ -891,6 +969,8 @@
                 set('odometer-tenants', {{ (int)$tenants }});
                 set('odometer-overdue', {{ (int)$overduePayments }});
                 set('odometer-pending', {{ (int)$pendingPayments }});
+                set('odometer-docs', {{ (int)$documentsCount }});
+                set('odometer-maint', {{ (int)$openMaintenance }});
             }, 300);
         });
     </script>

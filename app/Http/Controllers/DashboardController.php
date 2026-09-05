@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Mail\DashboardEmailNotification;
+use App\Models\Document;
+use App\Models\Expense;
 use App\Models\Lease;
 use App\Models\MaintenanceRequest;
 use App\Models\Payment;
 use App\Models\Property;
+use App\Models\Report;
 use App\Models\Tenant;
 use App\Services\BalanceCalculator;
 use App\Services\LateFeeService;
@@ -54,6 +57,15 @@ class DashboardController extends Controller
         $totalDue = (float) $activeLeaseModels->sum(fn ($lease) => $calculator->totalDue($lease));
         $monthlyRevenueExpected = (float) $activeLeaseModels->sum('monthly_rent');
 
+        $expenses = Expense::whereHas('property', fn ($q) => $q->where('user_id', $user->id));
+        $totalExpenses = (float) (clone $expenses)->sum('amount');
+        $expensesCount = (clone $expenses)->count();
+
+        $documents = Document::whereHas('lease.property', fn ($q) => $q->where('user_id', $user->id));
+        $documentsCount = (clone $documents)->count();
+
+        $reportsCount = Report::where('user_id', $user->id)->count();
+
         return view('dashboard', compact(
             'totalProperties',
             'occupied',
@@ -70,7 +82,11 @@ class DashboardController extends Controller
             'recentMaintenance',
             'totalBalance',
             'totalDue',
-            'monthlyRevenueExpected'
+            'monthlyRevenueExpected',
+            'totalExpenses',
+            'expensesCount',
+            'documentsCount',
+            'reportsCount'
         ));
     }
 

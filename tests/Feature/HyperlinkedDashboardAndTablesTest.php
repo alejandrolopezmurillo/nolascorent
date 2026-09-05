@@ -285,4 +285,32 @@ class HyperlinkedDashboardAndTablesTest extends TestCase
             'priority' => 'low',
         ]);
     }
+
+    public function test_dashboard_renders_eight_module_cards_with_matching_colored_buttons(): void
+    {
+        $landlord = User::factory()->create();
+        $this->actingAs($landlord);
+
+        $response = $this->get(route('dashboard'));
+
+        $response->assertOk();
+        $response->assertSee(route('properties.index'));
+        $response->assertSee(route('tenants.index'));
+        $response->assertSee(route('leases.index'));
+        $response->assertSee(route('payments.index'));
+        $response->assertSee(route('expenses.index'));
+        $response->assertSee(route('documents.index'));
+        $response->assertSee(route('maintenance.index'));
+        $response->assertSee(route('reports.index'));
+
+        // Verify color identity bindings for cards and buttons
+        $response->assertSee('#4f46e5'); // Propiedades
+        $response->assertSee('#06b6d4'); // Inquilinos
+        $response->assertSee('#10b981'); // Contratos
+        $response->assertSee('#f59e0b'); // Pagos
+        $response->assertSee('#e11d48'); // Gastos
+        $response->assertSee('#0284c7'); // Documentos
+        $response->assertSee('#ea580c'); // Mantenimiento
+        $response->assertSee('#8b5cf6'); // Reportes
+    }
 }
