@@ -403,8 +403,8 @@
                                                 <div class="small text-muted moment-from" data-date="{{ $payment->due_date ? $payment->due_date->toIsoString() : '' }}"></div>
                                             </td>
                                             <td class="text-end pe-4">
-                                                <a href="{{ route('payments.show', $payment) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-muted hover:text-dark transition shadow-2xs" title="Ver Detalle">
-                                                    <i class="fa-solid fa-eye text-xs"></i>
+                                                <a href="{{ route('payments.show', $payment) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
+                                                    <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>
                                                 </a>
                                             </td>
                                         </tr>
@@ -490,8 +490,8 @@
                                                     @endif
                                                 </td>
                                                 <td class="text-end pe-4">
-                                                    <a href="{{ route('maintenance.show', $ticket) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-muted hover:text-dark transition shadow-2xs" title="Ver Detalle">
-                                                        <i class="fa-solid fa-eye text-xs"></i>
+                                                    <a href="{{ route('maintenance.show', $ticket) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
+                                                        <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>
                                                     </a>
                                                 </td>
                                             </tr>

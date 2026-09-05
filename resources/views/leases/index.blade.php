@@ -169,18 +169,18 @@
                                 </td>
 
                                 <td class="text-end pe-4">
-                                    <div class="d-inline-flex gap-1">
-                                        <a href="{{ route('leases.show', $l) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs" title="Ver expediente">
-                                            <i class="fa-solid fa-eye text-xs"></i>
+                                    <div class="d-inline-flex gap-1.5 flex-nowrap">
+                                        <a href="{{ route('leases.show', $l) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
+                                            <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>
                                         </a>
-                                        <a href="{{ route('leases.edit', $l) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-indigo-600 shadow-2xs" title="Editar">
-                                            <i class="fa-solid fa-pen text-xs"></i>
+                                        <a href="{{ route('leases.edit', $l) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-indigo-600 shadow-2xs fw-semibold" style="font-size: 0.78rem;">
+                                            <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
                                         </a>
                                         <form method="POST" action="{{ route('leases.destroy', $l) }}" onsubmit="return confirm('¿Confirmas eliminar este contrato?')" class="d-inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-danger shadow-2xs" title="Eliminar">
-                                                <i class="fa-solid fa-trash text-xs"></i>
+                                            <button type="submit" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-danger shadow-2xs fw-semibold" style="font-size: 0.78rem;">
+                                                <span x-text="currentLang === 'es' ? 'Eliminar' : 'Delete'">Eliminar</span>
                                             </button>
                                         </form>
                                     </div>

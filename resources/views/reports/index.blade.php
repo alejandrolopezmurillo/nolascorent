@@ -254,16 +254,16 @@
                                 </td>
 
                                 <td class="text-end pe-4">
-                                    <div class="d-inline-flex gap-1">
-                                        <a href="{{ route('reports.download', $rpt) }}" class="btn btn-sm btn-light border rounded-pill px-3 shadow-2xs" style="font-size: 0.75rem;">
-                                            <i class="fa-solid fa-download me-1 text-indigo-600"></i> Descargar
+                                    <div class="d-inline-flex gap-1.5 flex-nowrap">
+                                        <a href="{{ route('reports.download', $rpt) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
+                                            <span x-text="currentLang === 'es' ? 'Descargar' : 'Download'">Descargar</span>
                                         </a>
 
                                         <form method="POST" action="{{ route('reports.destroy', $rpt) }}" onsubmit="return confirm('¿Eliminar este reporte del historial?')" class="d-inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-light border rounded-pill px-2 text-danger shadow-2xs" title="Eliminar">
-                                                <i class="fa-solid fa-trash text-xs"></i>
+                                            <button type="submit" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-danger shadow-2xs fw-semibold" style="font-size: 0.78rem;">
+                                                <span x-text="currentLang === 'es' ? 'Eliminar' : 'Delete'">Eliminar</span>
                                             </button>
                                         </form>
                                     </div>

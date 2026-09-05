@@ -167,18 +167,18 @@
 
                                 <!-- Row Actions -->
                                 <td class="text-end pe-4">
-                                    <div class="d-inline-flex gap-1">
-                                        <a href="{{ route('tenants.show', $t) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs" :title="currentLang === 'es' ? 'Ver expediente' : 'View file'">
-                                            <i class="fa-solid fa-eye text-xs"></i>
+                                    <div class="d-inline-flex gap-1.5 flex-nowrap">
+                                        <a href="{{ route('tenants.show', $t) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
+                                            <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>
                                         </a>
-                                        <a href="{{ route('tenants.edit', $t) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-indigo-600 shadow-2xs" :title="currentLang === 'es' ? 'Editar datos' : 'Edit'">
-                                            <i class="fa-solid fa-pen text-xs"></i>
+                                        <a href="{{ route('tenants.edit', $t) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-indigo-600 shadow-2xs fw-semibold" style="font-size: 0.78rem;">
+                                            <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
                                         </a>
                                         <form method="POST" action="{{ route('tenants.destroy', $t) }}" onsubmit="return confirm('¿Eliminar este inquilino del sistema? Se conservarán los recibos contables.')" class="d-inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-danger shadow-2xs" :title="currentLang === 'es' ? 'Eliminar' : 'Delete'">
-                                                <i class="fa-solid fa-trash text-xs"></i>
+                                            <button type="submit" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-danger shadow-2xs fw-semibold" style="font-size: 0.78rem;">
+                                                <span x-text="currentLang === 'es' ? 'Eliminar' : 'Delete'">Eliminar</span>
                                             </button>
                                         </form>
                                     </div>
