@@ -27,7 +27,7 @@
                                     </td>
                                     <td align="right">
                                         <span style="background-color: rgba(255, 255, 255, 0.12); color: #cbd5e1; font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 4px 10px; border-radius: 9999px; border: 1px solid rgba(255, 255, 255, 0.15);">
-                                            COMUNICACIÓN OFICIAL
+                                            COMUNICACIÓN OFICIAL / OFFICIAL NOTICE
                                         </span>
                                     </td>
                                 </tr>
@@ -39,7 +39,7 @@
                     <tr>
                         <td style="background-color: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 18px 36px;">
                             <div style="font-size: 11px; font-weight: 700; color: #4f46e5; text-transform: uppercase; letter-spacing: 0.5px;">
-                                Asunto
+                                Asunto / Subject
                             </div>
                             <div style="font-size: 16px; font-weight: 700; color: #0f172a; margin-top: 2px;">
                                 {{ $subjectLine }}
@@ -64,7 +64,7 @@
                                     {{ $senderName }}
                                 </div>
                                 <div style="font-size: 12px; color: #64748b; margin-top: 2px;">
-                                    Gestor Inmobiliario · Nolascorent
+                                    Gestor Inmobiliario / Property Management · Nolascorent
                                 </div>
                                 @if($senderEmail)
                                     <div style="font-size: 12px; color: #4f46e5; margin-top: 2px;">
@@ -78,8 +78,9 @@
                     <!-- Footer -->
                     <tr>
                         <td style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 24px 36px; text-align: center; font-size: 11px; color: #94a3b8; line-height: 1.5;">
-                            Este mensaje ha sido emitido de manera segura a través de la consola administrativa de <strong>Nolascorent Enterprise</strong>.<br>
-                            &copy; {{ date('Y') }} Nolascorent. Todos los derechos reservados.
+                            Este mensaje ha sido emitido de manera segura a través de la plataforma <strong>Nolascorent Enterprise</strong>.<br>
+                            <em>This message was securely transmitted via Nolascorent Enterprise platform.</em><br>
+                            &copy; {{ date('Y') }} Nolascorent. Todos los derechos reservados / All rights reserved.
                         </td>
                     </tr>
                 </table>

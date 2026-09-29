@@ -97,7 +97,7 @@ class DashboardController extends Controller
             'recipient_name' => ['nullable', 'string', 'max:150'],
             'subject' => ['required', 'string', 'max:255'],
             'message' => ['required', 'string', 'max:5000'],
-            'template_type' => ['nullable', 'string', 'in:reminder,lease,maintenance,general'],
+            'template_type' => ['nullable', 'string', 'in:reminder,overdue,past_due,lease,maintenance,general'],
         ]);
 
         $user = $request->user();

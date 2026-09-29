@@ -22,12 +22,22 @@ class LateFeeAppliedNotification extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
+        $recipientName = $notifiable->name ?? $notifiable->full_name ?? 'Tenant / Arrendatario';
+        $formattedFee = number_format($this->lateFee, 2);
+        $dueDateUs = $this->payment->due_date->format('m/d/Y');
+        $dueDateLatam = $this->payment->due_date->format('d/m/Y');
+        $propertyName = $this->lease->property->name ?? 'Propiedad';
+        $graceDays = (int) $this->lease->grace_period_days;
+        $feeType = $this->lease->late_fee_type ?? 'standard';
+        $feeAmount = $this->lease->late_fee_amount;
+
         return (new MailMessage)
-            ->subject('Late Fee Applied — '.$this->lease->property->name)
-            ->line('A late fee of $'.number_format($this->lateFee, 2).' has been applied to your payment due '.$this->payment->due_date->format('m/d/Y').'.')
-            ->line('Fee type: '.$this->lease->late_fee_type.' ('.$this->lease->late_fee_amount.') after '.$this->lease->grace_period_days.' days grace.')
-            ->action('View Portal', url('/tenant/'.$this->lease->tenant->access_token))
-            ->line('Thank you.');
+            ->subject('Late Fee Applied / Recargo por Mora Aplicado — '.$propertyName)
+            ->greeting('Hello / Estimado(a) '.$recipientName.',')
+            ->line('A late fee of $'.$formattedFee.' has been applied to your payment due '.$dueDateUs.'. (Fee type: '.$feeType.', amount: $'.$feeAmount.', after '.$graceDays.' days grace).')
+            ->line('Se ha aplicado un recargo por mora de $'.$formattedFee.' a su pago correspondiente al vencimiento del '.$dueDateLatam.'. (Tipo de recargo: '.$feeType.', valor base: $'.$feeAmount.', tras '.$graceDays.' días de gracia).')
+            ->action('View Portal / Ver Portal', url('/tenant/'.$this->lease->tenant->access_token))
+            ->line('Thank you. / Muchas gracias por su colaboración.');
     }
 
     public function toArray(object $notifiable): array
@@ -37,6 +47,8 @@ class LateFeeAppliedNotification extends Notification implements ShouldQueue
             'lease_id' => $this->lease->id,
             'payment_id' => $this->payment->id,
             'late_fee' => $this->lateFee,
+            'message_en' => 'Late fee of $'.number_format($this->lateFee, 2).' applied to payment due '.$this->payment->due_date->format('m/d/Y'),
+            'message_es' => 'Recargo por mora de $'.number_format($this->lateFee, 2).' aplicado al pago vencido el '.$this->payment->due_date->format('d/m/Y'),
         ];
     }
 }

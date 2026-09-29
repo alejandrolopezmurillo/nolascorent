@@ -761,6 +761,11 @@
                                             :class="templateType === 'reminder' ? 'btn-primary shadow-2xs' : 'btn-light border'">
                                         <span x-text="t('dash_email_tpl_reminder')">⏰ Recordatorio Pago</span>
                                     </button>
+                                    <button type="button" @click="applyTemplate('overdue')"
+                                            class="btn btn-sm rounded-pill px-3 py-1 fw-semibold transition"
+                                            :class="templateType === 'overdue' ? 'btn-primary shadow-2xs' : 'btn-light border'">
+                                        <span x-text="t('dash_email_tpl_overdue')">⚠️ Pago Vencido (No pagó)</span>
+                                    </button>
                                     <button type="button" @click="applyTemplate('lease')"
                                             class="btn btn-sm rounded-pill px-3 py-1 fw-semibold transition"
                                             :class="templateType === 'lease' ? 'btn-primary shadow-2xs' : 'btn-light border'">
@@ -867,6 +872,9 @@
                 message: '',
                 init() {
                     this.applyTemplate('reminder');
+                    window.addEventListener('lang-changed', () => {
+                        this.applyTemplate(this.templateType);
+                    });
                 },
                 filterPayment(status, text) {
                     if (this.statusFilter !== 'all' && this.statusFilter !== status) {
@@ -900,6 +908,13 @@
                         this.message = isEs
                             ? "Estimado(a) arrendatario(a),\n\nLe recordamos cordialmente la próxima fecha límite de pago correspondiente al canon de arrendamiento del inmueble. Agradecemos gestionar su abono oportunamente para mantener su cuenta al día y evitar recargos contractuales por mora.\n\nSi ya realizó su pago, por favor ignore este mensaje o adjúntenos el comprobante.\n\nCordialmente,\nAdministración Nolascorent"
                             : "Dear Tenant,\n\nThis is a friendly reminder regarding your upcoming rent payment deadline for the property. Please ensure your payment is made on or before the due date to maintain your account in good standing and avoid contractual late fees.\n\nIf you have already submitted payment, please disregard this notice.\n\nBest regards,\nNolascorent Management";
+                    } else if (type === 'overdue') {
+                        this.subject = isEs 
+                            ? 'Aviso de Pago Vencido — Nolascorent' 
+                            : 'Past Due Payment Notice — Nolascorent';
+                        this.message = isEs
+                            ? "Estimado(a) arrendatario(a),\n\nLe notificamos cordialmente que no hemos registrado el pago correspondiente al canon de arrendamiento vencido. Le solicitamos gestionar la regularización del saldo pendiente a la mayor brevedad para evitar recargos contractuales por mora.\n\nSi ya realizó su pago recientemente, por favor ignore este aviso o remítanos el comprobante respectivo.\n\nAtentamente,\nAdministración Nolascorent"
+                            : "Dear Tenant,\n\nPlease be advised that we have not yet received your rent payment, which is now past due. We kindly request that you settle this outstanding balance promptly to avoid contractual late fees or further collection procedures.\n\nIf you have already submitted your payment recently, please disregard this notice or reply with your payment receipt.\n\nSincerely,\nNolascorent Management";
                     } else if (type === 'lease') {
                         this.subject = isEs 
                             ? 'Aviso de Renovación de Contrato de Arrendamiento' 

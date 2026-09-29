@@ -54,6 +54,8 @@ class DailyLateFeeAndMonthlyGenerationTest extends TestCase
 
     public function test_artisan_generate_monthly_charges_creates_payments_due_on_day_5(): void
     {
+        Carbon::setTestNow(Carbon::parse('2026-09-05 08:00:00'));
+
         $landlord = User::factory()->create();
         $property = Property::factory()->create(['user_id' => $landlord->id]);
         $tenant = Tenant::factory()->create();
@@ -88,6 +90,8 @@ class DailyLateFeeAndMonthlyGenerationTest extends TestCase
         ])->assertExitCode(0);
 
         $this->assertEquals(1, Payment::where('lease_id', $lease->id)->count());
+
+        Carbon::setTestNow();
     }
 
     public function test_web_route_generate_monthly_charges(): void
