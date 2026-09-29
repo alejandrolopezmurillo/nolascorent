@@ -54,16 +54,17 @@
             transition: all 0.3s ease;
         }
 
-        /* Luxury Apartment Interior Hero Background with Lightened Shadow Overlay */
+        /* Modern 2D SaaS Enterprise Hero Canvas with Blueprint Dot-Grid */
         .hero-mesh {
             position: relative;
+            background-color: #090d16;
             background-image: 
-                linear-gradient(180deg, rgba(9, 13, 22, 0.45) 0%, rgba(15, 23, 42, 0.52) 50%, rgba(9, 13, 22, 0.68) 100%),
+                radial-gradient(rgba(99, 102, 241, 0.22) 1.2px, transparent 1.2px),
+                linear-gradient(180deg, rgba(9, 13, 22, 0.94) 0%, rgba(15, 23, 42, 0.97) 100%),
                 url('/images/apartment_interior_bg.jpg');
-            background-size: cover;
-            background-position: center center;
-            background-repeat: no-repeat;
-            box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.5);
+            background-size: 28px 28px, 100% 100%, cover;
+            background-position: 0 0, center center, center center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         /* Corporate badge */
@@ -368,35 +369,52 @@
         </div>
     </nav>
 
-    <!-- Hero Section: Focused on the Tenant Experience -->
-    <header id="hero" class="hero-mesh py-5 border-bottom">
-        <div class="container py-5 my-2">
-            <div class="row justify-content-center text-center">
-                <div class="col-lg-10 col-xl-9">
-                    <!-- Secure Connection Badge -->
-                    <div class="py-1.5 px-3.5 rounded-pill border d-inline-flex align-items-center justify-content-center gap-2 shadow-sm mx-auto mb-3" style="background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-color: rgba(255, 255, 255, 0.2) !important;">
-                        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
-                        <span class="small fw-semibold text-white tracking-wide" style="font-size: 0.8rem;" x-text="t('live_db_connected')">Portal del Inquilino · Conexión Segura</span>
+    <!-- Hero Section: Modern 2D Enterprise Split-Screen -->
+    <header id="hero" class="hero-mesh py-5 border-bottom position-relative overflow-hidden">
+        <!-- Blueprint subtle 2D grid line overlay -->
+        <div class="position-absolute top-0 start-0 w-100 h-100 pointer-events-none" style="opacity: 0.25; background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px); background-size: 72px 72px;"></div>
+
+        <div class="container py-4 py-lg-5 position-relative" style="z-index: 2;">
+            <div class="row align-items-center g-4 g-xl-5">
+                <!-- Left Column: Value Prop & Direct Access Form -->
+                <div class="col-lg-6 text-start">
+                    <!-- Secure Connection 2D Badge -->
+                    <div class="py-1.5 px-3 rounded-pill border d-inline-flex align-items-center gap-2 mb-3 shadow-2xs" style="background: rgba(15, 23, 42, 0.85); border-color: rgba(99, 102, 241, 0.4) !important;">
+                        <span class="live-dot"></span>
+                        <span class="small fw-bold text-uppercase tracking-wider" style="color: #cbd5e1; font-size: 0.78rem;" x-text="t('live_db_connected')">
+                            Portal del Inquilino · Conexión Segura
+                        </span>
                     </div>
 
-                    <p class="mb-4 mx-auto" style="font-size: 1.15rem; line-height: 1.6; max-width: 720px; color: #f1f5f9; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);" x-text="t('hero_subtitle')">
+                    <!-- 2D High-Impact Headline with single h1 for SEO -->
+                    <h1 class="heading-font fw-extrabold text-white mb-3" style="font-size: clamp(2.1rem, 3.8vw, 3.1rem); letter-spacing: -0.035em; line-height: 1.15;">
+                        <span x-text="t('hero_title_1')">Tu Hogar en Línea, Pagos y Soporte</span><br>
+                        <span style="background: linear-gradient(135deg, #a5b4fc 0%, #38bdf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;" x-text="t('hero_title_2')">Sin Contraseñas ni Complicaciones.</span>
+                    </h1>
+
+                    <p class="mb-4 text-slate-300" style="font-size: 1.05rem; line-height: 1.65; color: #cbd5e1;" x-text="t('hero_subtitle')">
                         Consulta tu estado de cuenta, descarga tus contratos oficiales, revisa tus recibos y solicita mantenimiento directamente con tu enlace seguro y confidencial.
                     </p>
 
                     <!-- Instant Tenant Access Input Box in Hero (Login with Tenant ID) -->
-                    <div class="card border-0 shadow-2xl mx-auto mb-4 p-3 p-md-4 text-start" style="max-width: 580px; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.25) !important;">
-                        <div class="d-flex align-items-center gap-2 mb-2 text-white">
-                            <i class="fa-solid fa-id-card text-indigo-400"></i>
-                            <span class="fw-bold small text-uppercase tracking-wider" x-text="t('hero_token_label')">Ingreso al Portal con tu ID de Inquilino</span>
+                    <div class="card border-0 mb-4 p-3 p-md-3.5 text-start" style="max-width: 540px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.18) !important; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="d-flex align-items-center gap-2 text-white">
+                                <i class="fa-solid fa-id-card text-indigo-400"></i>
+                                <span class="fw-bold small text-uppercase tracking-wider" style="font-size: 0.78rem;" x-text="t('hero_token_label')">Ingreso al Portal con tu ID de Inquilino</span>
+                            </div>
+                            <span class="badge rounded-pill text-emerald-300" style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); font-size: 0.68rem;">
+                                <i class="fa-solid fa-lock me-1"></i>SSL SHA-256
+                            </span>
                         </div>
                         <form @submit.prevent="accessTenantPortal()" class="d-flex flex-column flex-sm-row gap-2">
                             <input type="text"
                                    x-model="tenantTokenInput"
                                    class="form-control font-monospace py-2.5 px-3 border-0 bg-white"
-                                   style="border-radius: 12px; font-size: 0.95rem;"
+                                   style="border-radius: 10px; font-size: 0.95rem;"
                                    required
                                    :placeholder="t('modal_token_placeholder')">
-                            <button type="submit" class="btn-corp-primary py-2.5 px-4 text-nowrap" style="border-radius: 12px;">
+                            <button type="submit" class="btn-corp-primary py-2.5 px-4 text-nowrap" style="border-radius: 10px;">
                                 <i class="fa-solid fa-arrow-right-to-bracket me-1"></i>
                                 <span x-text="t('modal_token_submit')">Ingresar</span>
                             </button>
@@ -404,15 +422,110 @@
                     </div>
 
                     <!-- Secondary CTAs -->
-                    <div class="d-flex justify-content-center flex-wrap gap-3">
-                        <a href="#portal" class="btn py-2.5 px-4 fs-6 fw-bold rounded-3 text-white border transition shadow-sm" style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); border-color: rgba(255, 255, 255, 0.35) !important;">
-                            <i class="fa-solid fa-circle-question text-indigo-300 me-1"></i>
+                    <div class="d-flex flex-wrap gap-2.5">
+                        <a href="#portal" class="btn py-2 px-3.5 fs-6 fw-semibold rounded-3 text-white border transition shadow-2xs d-inline-flex align-items-center gap-2" style="background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border-color: rgba(255, 255, 255, 0.25) !important;">
+                            <i class="fa-solid fa-circle-question text-indigo-300"></i>
                             <span x-text="t('hero_cta_benefits')">Beneficios para Inquilinos</span>
                         </a>
-                        <a href="#portfolio" class="btn py-2.5 px-4 fs-6 fw-bold rounded-3 text-white border transition shadow-sm" style="background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border-color: rgba(255, 255, 255, 0.25) !important;">
-                            <i class="fa-solid fa-building text-indigo-300 me-1"></i>
+                        <a href="#portfolio" class="btn py-2 px-3.5 fs-6 fw-semibold rounded-3 text-white border transition shadow-2xs d-inline-flex align-items-center gap-2" style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(10px); border-color: rgba(255, 255, 255, 0.2) !important;">
+                            <i class="fa-solid fa-building text-emerald-300"></i>
                             <span x-text="t('hero_cta_explore')">Explorar Propiedades Disponibles</span>
                         </a>
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive 2D SaaS Window Mockup & Live Suite Preview -->
+                <div class="col-lg-6">
+                    <div class="card p-0 overflow-hidden text-start" style="background: #0f172a; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 18px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);">
+                        <!-- 2D Window Titlebar -->
+                        <div class="d-flex align-items-center justify-content-between px-3.5 py-2.5 border-bottom" style="background: #1e293b; border-color: rgba(255, 255, 255, 0.1) !important;">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="rounded-circle" style="width: 10px; height: 10px; background: #ef4444; display: inline-block;"></span>
+                                <span class="rounded-circle" style="width: 10px; height: 10px; background: #f59e0b; display: inline-block;"></span>
+                                <span class="rounded-circle" style="width: 10px; height: 10px; background: #10b981; display: inline-block;"></span>
+                                <span class="ms-2 font-monospace text-slate-300 fw-semibold" style="font-size: 0.76rem;">
+                                    nolascorent.com/portal · Enterprise Suite
+                                </span>
+                            </div>
+                            <span class="badge rounded-pill text-white fw-semibold" style="background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.4); font-size: 0.68rem;">
+                                <i class="fa-solid fa-circle-check text-emerald-400 me-1"></i>ACTIVO
+                            </span>
+                        </div>
+
+                        <!-- 2D Dashboard Window Body -->
+                        <div class="p-3.5 p-md-4" style="background: #090d16;">
+                            <!-- 2D 4-Grid Live Metrics -->
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <div class="p-2.5 rounded-3 border" style="background: #111827; border-color: rgba(255, 255, 255, 0.08) !important;">
+                                        <div class="text-slate-400 small mb-1" style="font-size: 0.72rem;">Tasa de Ocupación</div>
+                                        <div class="d-flex align-items-baseline gap-1.5">
+                                            <span class="heading-font fw-bold text-white fs-5">{{ $stats['occupancy_rate'] ?? 94 }}%</span>
+                                            <span class="text-emerald-400 small" style="font-size: 0.72rem;"><i class="fa-solid fa-arrow-trend-up"></i> +4.2%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="p-2.5 rounded-3 border" style="background: #111827; border-color: rgba(255, 255, 255, 0.08) !important;">
+                                        <div class="text-slate-400 small mb-1" style="font-size: 0.72rem;">Inmuebles Activos</div>
+                                        <div class="d-flex align-items-baseline gap-1.5">
+                                            <span class="heading-font fw-bold text-white fs-5">{{ $stats['total_properties'] ?? 12 }}</span>
+                                            <span class="text-indigo-400 small" style="font-size: 0.72rem;">unidades</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="p-2.5 rounded-3 border" style="background: #111827; border-color: rgba(255, 255, 255, 0.08) !important;">
+                                        <div class="text-slate-400 small mb-1" style="font-size: 0.72rem;">Contratos Vigentes</div>
+                                        <div class="d-flex align-items-baseline gap-1.5">
+                                            <span class="heading-font fw-bold text-emerald-400 fs-5">{{ $stats['active_leases'] ?? 9 }}</span>
+                                            <span class="text-slate-400 small" style="font-size: 0.72rem;">al día</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="p-2.5 rounded-3 border" style="background: #111827; border-color: rgba(255, 255, 255, 0.08) !important;">
+                                        <div class="text-slate-400 small mb-1" style="font-size: 0.72rem;">Recibos con QR</div>
+                                        <div class="d-flex align-items-baseline gap-1.5">
+                                            <span class="heading-font fw-bold text-white fs-5">100%</span>
+                                            <span class="text-emerald-400 small" style="font-size: 0.72rem;"><i class="fa-solid fa-qrcode"></i> Oficial</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2D Interactive Sample Billing / Receipt Card -->
+                            <div class="p-3 rounded-3 border mb-3" style="background: #131d31; border-color: rgba(99, 102, 241, 0.35) !important;">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="rounded-2 d-flex align-items-center justify-content-center text-white" style="width: 32px; height: 32px; background: #4f46e5; font-size: 0.82rem;">
+                                            <i class="fa-solid fa-file-invoice-dollar"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-white small fw-bold" style="font-size: 0.82rem;">Recibo de Pago Bilingüe / Receipt</div>
+                                            <div class="text-slate-400 font-monospace" style="font-size: 0.7rem;">REC-000492 · Hash SHA-256 Verificado</div>
+                                        </div>
+                                    </div>
+                                    <span class="badge rounded-pill text-emerald-300" style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); font-size: 0.7rem;">
+                                        <i class="fa-solid fa-check me-1"></i>PAGADO / PAID
+                                    </span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center pt-2 border-top" style="border-color: rgba(255, 255, 255, 0.08) !important; font-size: 0.78rem;">
+                                    <span class="text-slate-400">Canon Mensual Aplicado</span>
+                                    <span class="fw-bold text-white">$1,250.00 USD</span>
+                                </div>
+                            </div>
+
+                            <!-- 2D Capability Highlights strip -->
+                            <div class="d-flex flex-wrap align-items-center justify-content-between text-slate-400 small pt-1" style="font-size: 0.74rem;">
+                                <span class="d-inline-flex align-items-center gap-1.5">
+                                    <i class="fa-solid fa-bell text-indigo-400"></i> Recordatorios Bilingües EN/ES
+                                </span>
+                                <span class="d-inline-flex align-items-center gap-1.5">
+                                    <i class="fa-solid fa-screwdriver-wrench text-amber-400"></i> Solicitudes de Mantenimiento
+                                </span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
