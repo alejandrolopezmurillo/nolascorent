@@ -80,7 +80,7 @@
                         <td style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 24px 36px; text-align: center; font-size: 11px; color: #94a3b8; line-height: 1.5;">
                             Este mensaje ha sido emitido de manera segura a través de la plataforma <strong>Nolascorent Enterprise</strong>.<br>
                             <em>This message was securely transmitted via Nolascorent Enterprise platform.</em><br>
-                            &copy; {{ date('Y') }} Nolascorent. Todos los derechos reservados / All rights reserved.
+                            &copy; {{ date('Y') }} Nolascorent.com. Todos los derechos reservados / All rights reserved.
                         </td>
                     </tr>
                 </table>

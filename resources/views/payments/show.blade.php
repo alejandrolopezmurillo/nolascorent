@@ -8,6 +8,14 @@
                 <p class="text-muted small mb-0">{{ $payment->lease->property->name ?? 'Inmueble' }} · {{ $payment->lease->tenant->full_name ?? 'Inquilino' }}</p>
             </div>
             <div class="d-flex gap-2 flex-wrap">
+                @if($payment->status !== 'paid')
+                    <form method="POST" action="{{ route('payments.sendReminder', $payment) }}" class="d-inline">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-warning rounded-pill px-3 shadow-2xs fw-semibold">
+                            <i class="fa-solid fa-bell me-1"></i> <span x-text="currentLang === 'es' ? 'Enviar Recordatorio al Inquilino' : 'Send Reminder to Tenant'">Enviar Recordatorio al Inquilino</span>
+                        </button>
+                    </form>
+                @endif
                 <a href="{{ route('payments.receipt', $payment) }}" target="_blank" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs fw-semibold" style="background: #4f46e5; border-color: #4f46e5;">
                     <i class="fa-solid fa-file-pdf me-1"></i> <span x-text="currentLang === 'es' ? 'Descargar Recibo PDF (QR)' : 'Download PDF Receipt (QR)'">Descargar Recibo PDF (QR)</span>
                 </a>

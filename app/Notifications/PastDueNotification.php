@@ -4,12 +4,12 @@ namespace App\Notifications;
 
 use App\Models\Lease;
 use App\Models\Payment;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class PastDueNotification extends Notification implements ShouldQueue
+class PastDueNotification extends Notification
 {
     use Queueable;
 
@@ -28,14 +28,28 @@ class PastDueNotification extends Notification implements ShouldQueue
         $dueDateLatam = $this->payment->due_date->format('d/m/Y');
         $propertyName = $this->lease->property->name ?? 'Propiedad';
         $graceDays = (int) $this->lease->grace_period_days;
+        $isLandlord = ($notifiable instanceof User);
+        $tenantName = $this->lease->tenant?->full_name ?? 'Inquilino';
+
+        if ($isLandlord) {
+            return (new MailMessage)
+                ->subject('[Copia Administración] Aviso de Mora: El Inquilino No ha Pagado — '.$tenantName.' — Nolasco Rent ('.$propertyName.')')
+                ->greeting('Hello / Estimado(a) Administrador(a) '.$recipientName.',')
+                ->line('Overdue Rent Notice (Admin Copy): Tenant '.$tenantName.' has not paid the rent of $'.$formattedAmount.' due on '.$dueDateUs.' for '.$propertyName.'. The payment is currently past due (grace period: '.$graceDays.' days).')
+                ->line('Copia Administrativa — Aviso de Cartera Vencida: Le informamos que el inquilino '.$tenantName.' no ha pagado su canon de $'.$formattedAmount.' correspondiente a '.$propertyName.', el cual venció el '.$dueDateLatam.'. Su cuenta se encuentra en mora y el sistema ha enviado el requerimiento de cobro.')
+                ->action('Ver Cobro en Panel / View Payment', route('payments.show', $this->payment))
+                ->line('Automated collection monitoring / Monitoreo automático de cartera en Nolasco Rent.')
+                ->salutation('Nolasco Rent Management / Sistema de Cobranzas Automáticas');
+        }
 
         return (new MailMessage)
-            ->subject('Past Due Notice / Aviso de Pago Vencido — '.$propertyName)
+            ->subject('Past Due Notice: Rent Has Not Been Paid / Aviso de Pago Vencido: No ha Pagado — Nolasco Rent ('.$propertyName.')')
             ->greeting('Hello / Estimado(a) '.$recipientName.',')
-            ->line('Your payment of $'.$formattedAmount.' due on '.$dueDateUs.' is past due. Late fees may apply per lease terms (grace period: '.$graceDays.' days). Please settle this balance promptly.')
-            ->line('Su pago de $'.$formattedAmount.' con fecha límite '.$dueDateLatam.' no ha sido recibido y se encuentra vencido. Pueden aplicar recargos por mora según los términos de su contrato (período de gracia: '.$graceDays.' días). Le solicitamos realizar su abono a la mayor brevedad.')
-            ->action('View Portal / Ver Portal', url('/tenant/'.$this->lease->tenant->access_token))
-            ->line('Thank you for your prompt attention. / Agradecemos su pronta atención y regularización.');
+            ->line('Overdue Payment Notice: Our records indicate you have not paid. Your payment of $'.$formattedAmount.' due on '.$dueDateUs.' for '.$propertyName.' is past due. Late fees may apply per lease terms (grace period: '.$graceDays.' days). Please settle this balance promptly.')
+            ->line('Aviso de Cobro: Su pago de $'.$formattedAmount.' con fecha límite '.$dueDateLatam.' para '.$propertyName.' no ha sido recibido y no ha pagado a la fecha, encontrándose su renta en estado vencido. Le solicitamos realizar su abono a la mayor brevedad.')
+            ->action('View Portal / Ver Portal (Nolasco Rent)', url('/tenant/'.$this->lease->tenant->access_token))
+            ->line('Thank you for your prompt attention. / Agradecemos su pronta atención y regularización en Nolasco Rent.')
+            ->salutation('Nolasco Rent Management / Administración Nolasco Rent');
     }
 
     public function toArray(object $notifiable): array
@@ -46,8 +60,8 @@ class PastDueNotification extends Notification implements ShouldQueue
             'payment_id' => $this->payment->id,
             'amount' => $this->payment->amount,
             'due_date' => $this->payment->due_date->format('Y-m-d'),
-            'message_en' => 'Payment of $'.number_format((float) $this->payment->amount, 2).' due on '.$this->payment->due_date->format('m/d/Y').' is past due',
-            'message_es' => 'Pago de $'.number_format((float) $this->payment->amount, 2).' vencido desde '.$this->payment->due_date->format('d/m/Y').' no ha sido recibido',
+            'message_en' => 'Nolasco Rent: Payment of $'.number_format((float) $this->payment->amount, 2).' due on '.$this->payment->due_date->format('m/d/Y').' has not been paid (past due)',
+            'message_es' => 'Nolasco Rent: No ha pagado su canon de $'.number_format((float) $this->payment->amount, 2).' vencido desde el '.$this->payment->due_date->format('d/m/Y').', no ha sido recibido',
         ];
     }
 }

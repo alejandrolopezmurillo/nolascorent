@@ -281,8 +281,8 @@
                     dash_email_recipient_email: 'Correo Electrónico',
                     dash_email_recipient_name: 'Nombre Completo',
                     dash_email_template_label: 'Plantilla Rápida',
-                    dash_email_tpl_reminder: '⏰ Próximo Pago',
-                    dash_email_tpl_overdue: '⚠️ Pago Vencido (No pagó)',
+                    dash_email_tpl_reminder: '⏰ Se Aproxima el Pago',
+                    dash_email_tpl_overdue: '⚠️ No ha Pagado (Vencido)',
                     dash_email_tpl_lease: '📋 Renovación Contrato',
                     dash_email_tpl_maint: '🔧 Aviso Mantenimiento',
                     dash_email_tpl_custom: '✉️ Personalizado',
@@ -290,6 +290,7 @@
                     dash_email_message: 'Cuerpo del Mensaje',
                     dash_email_btn_send: 'Enviar Correo',
                     dash_email_btn_cancel: 'Cancelar',
+                    act_send_reminders: 'Enviar Recordatorios Nolasco',
                     act_add_report: '+ Reportes',
                     dash_welcome_greeting: 'Bienvenido(a),',
                     dash_kpi_revenue: 'Recaudación Cobrada',
@@ -569,15 +570,16 @@
                     dash_email_recipient_email: 'Email Address',
                     dash_email_recipient_name: 'Full Name',
                     dash_email_template_label: 'Quick Template',
-                    dash_email_tpl_reminder: '⏰ Upcoming Due',
-                    dash_email_tpl_overdue: '⚠️ Past Due (Overdue)',
+                    dash_email_tpl_reminder: '⏰ Payment Approaching',
+                    dash_email_tpl_overdue: '⚠️ Has Not Paid (Past Due)',
                     dash_email_tpl_lease: '📋 Lease Renewal',
                     dash_email_tpl_maint: '🔧 Maintenance Notice',
                     dash_email_tpl_custom: '✉️ Custom',
                     dash_email_subject: 'Email Subject',
                     dash_email_message: 'Message Body',
                     dash_email_btn_send: 'Send Email',
-                    dash_email_btn_cancel: 'Cancel'
+                    dash_email_btn_cancel: 'Cancel',
+                    act_send_reminders: 'Send Nolasco Reminders'
                 }
             };
             window.t = function(key) {

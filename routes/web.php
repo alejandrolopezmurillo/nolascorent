@@ -40,6 +40,8 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::resource('leases', LeaseController::class);
     Route::resource('payments', PaymentController::class);
     Route::post('/payments/generate-monthly', [PaymentController::class, 'generateMonthlyCharges'])->name('payments.generateMonthly');
+    Route::post('/rent/send-reminders', [PaymentController::class, 'sendReminders'])->name('rent.sendReminders');
+    Route::post('/payments/{payment}/send-reminder', [PaymentController::class, 'sendPaymentReminder'])->name('payments.sendReminder');
 
     Route::resource('expenses', ExpenseController::class)->only(['index', 'store', 'edit', 'update', 'destroy']);
     Route::get('/expenses/{expense}/receipt', [ExpenseController::class, 'receipt'])->name('expenses.receipt');

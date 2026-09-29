@@ -45,6 +45,12 @@
                             <button type="button" data-bs-toggle="modal" data-bs-target="#sendEmailModal" class="btn btn-sm rounded-pill px-3 py-1.5 shadow-2xs fw-bold text-white border-0" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); font-size: 0.82rem;">
                                 <i class="fa-solid fa-paper-plane me-1"></i> <span x-text="t('act_send_email')">Enviar Correo</span>
                             </button>
+                            <form action="{{ route('rent.sendReminders') }}" method="POST" class="d-inline" onsubmit="return confirm('¿Deseas procesar y enviar los recordatorios de renta (Se aproxima el pago y No ha pagado) a los inquilinos?');">
+                                @csrf
+                                <button type="submit" class="btn btn-sm rounded-pill px-3 py-1.5 shadow-2xs fw-bold text-white border-0" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); font-size: 0.82rem;">
+                                    <i class="fa-solid fa-bell me-1"></i> <span x-text="t('act_send_reminders')">Enviar Recordatorios Nolasco</span>
+                                </button>
+                            </form>
                             <form action="{{ route('payments.generateMonthly') }}" method="POST" class="d-inline" onsubmit="return confirm('¿Deseas generar los cobros mensuales (vencimiento día 5) para todos los contratos activos?');">
                                 @csrf
                                 <button type="submit" class="btn btn-sm rounded-pill px-3 py-1.5 shadow-2xs fw-bold text-dark border bg-white" style="font-size: 0.82rem;">
@@ -903,18 +909,18 @@
 
                     if (type === 'reminder') {
                         this.subject = isEs 
-                            ? 'Recordatorio de Pago de Renta — Nolascorent' 
-                            : 'Rent Payment Reminder — Nolascorent';
+                            ? 'Recordatorio: Se Aproxima el Pago de Renta — Nolasco Rent' 
+                            : 'Upcoming Rent Reminder: Payment Approaching — Nolasco Rent';
                         this.message = isEs
-                            ? "Estimado(a) arrendatario(a),\n\nLe recordamos cordialmente la próxima fecha límite de pago correspondiente al canon de arrendamiento del inmueble. Agradecemos gestionar su abono oportunamente para mantener su cuenta al día y evitar recargos contractuales por mora.\n\nSi ya realizó su pago, por favor ignore este mensaje o adjúntenos el comprobante.\n\nCordialmente,\nAdministración Nolascorent"
-                            : "Dear Tenant,\n\nThis is a friendly reminder regarding your upcoming rent payment deadline for the property. Please ensure your payment is made on or before the due date to maintain your account in good standing and avoid contractual late fees.\n\nIf you have already submitted payment, please disregard this notice.\n\nBest regards,\nNolascorent Management";
+                            ? "Estimado(a) arrendatario(a),\n\nLe recordamos cordialmente que se aproxima la fecha límite de pago correspondiente al canon de arrendamiento de su inmueble en Nolasco Rent. Agradecemos gestionar su abono oportunamente para mantener su cuenta al día y evitar recargos contractuales por mora.\n\nSi ya realizó su pago, por favor ignore este mensaje o adjúntenos el comprobante respectivo.\n\nCordialmente,\nAdministración Nolasco Rent"
+                            : "Dear Tenant,\n\nThis is a friendly reminder that your upcoming rent payment deadline for your property at Nolasco Rent is approaching. Please ensure your payment is made on or before the due date to maintain your account in good standing and avoid contractual late fees.\n\nIf you have already submitted payment, please disregard this notice.\n\nBest regards,\nNolasco Rent Management";
                     } else if (type === 'overdue') {
                         this.subject = isEs 
-                            ? 'Aviso de Pago Vencido — Nolascorent' 
-                            : 'Past Due Payment Notice — Nolascorent';
+                            ? 'Aviso Urgente: No ha Pagado su Renta (Vencido) — Nolasco Rent' 
+                            : 'Urgent Notice: Rent Has Not Been Paid (Past Due) — Nolasco Rent';
                         this.message = isEs
-                            ? "Estimado(a) arrendatario(a),\n\nLe notificamos cordialmente que no hemos registrado el pago correspondiente al canon de arrendamiento vencido. Le solicitamos gestionar la regularización del saldo pendiente a la mayor brevedad para evitar recargos contractuales por mora.\n\nSi ya realizó su pago recientemente, por favor ignore este aviso o remítanos el comprobante respectivo.\n\nAtentamente,\nAdministración Nolascorent"
-                            : "Dear Tenant,\n\nPlease be advised that we have not yet received your rent payment, which is now past due. We kindly request that you settle this outstanding balance promptly to avoid contractual late fees or further collection procedures.\n\nIf you have already submitted your payment recently, please disregard this notice or reply with your payment receipt.\n\nSincerely,\nNolascorent Management";
+                            ? "Estimado(a) arrendatario(a),\n\nLe notificamos formalmente que a la fecha no ha pagado el canon de arrendamiento correspondiente a su inmueble en Nolasco Rent, encontrándose su pago vencido y pendiente de acreditación. Le solicitamos gestionar la regularización inmediata del saldo pendiente a la mayor brevedad para evitar recargos contractuales por mora o acciones de cobranza.\n\nSi ya realizó su pago recientemente, por favor ignore este aviso o remítanos el comprobante respectivo a la brevedad.\n\nAtentamente,\nAdministración Nolasco Rent"
+                            : "Dear Tenant,\n\nPlease be advised that our records indicate you have not paid your rent for your property at Nolasco Rent, and your account is now past due. We kindly request that you settle this outstanding balance immediately to avoid contractual late fees or further collection procedures.\n\nIf you have already submitted your payment recently, please disregard this notice or reply with your payment receipt promptly.\n\nSincerely,\nNolasco Rent Management";
                     } else if (type === 'lease') {
                         this.subject = isEs 
                             ? 'Aviso de Renovación de Contrato de Arrendamiento' 

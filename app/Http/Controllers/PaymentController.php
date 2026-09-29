@@ -4,12 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Models\Lease;
 use App\Models\Payment;
+use App\Models\User;
+use App\Notifications\PastDueNotification;
+use App\Notifications\RentDueNotification;
 use App\Services\LateFeeService;
 use App\Services\QrCodeService;
 use App\Services\ReceiptService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -257,5 +262,80 @@ class PaymentController extends Controller
         $payment->loadMissing(['lease.property.user', 'lease.tenant']);
 
         return view('payments.verify', compact('payment'));
+    }
+
+    public function sendReminders(Request $request): RedirectResponse
+    {
+        Artisan::call('rent:send-reminders', ['--days' => 7]);
+
+        return redirect()->back()->with('success', 'Recordatorios automáticos de renta Nolasco Rent procesados y enviados exitosamente (Notificaciones de "Se aproxima el pago" y "No ha pagado").');
+    }
+
+    public function sendPaymentReminder(Request $request, Payment $payment): RedirectResponse
+    {
+        if ($payment->lease->property->user_id !== $request->user()->id) {
+            abort(403, 'No autorizado.');
+        }
+
+        $tenant = $payment->lease->tenant;
+        if (! $tenant) {
+            return redirect()->back()->with('error', 'El contrato asociado no posee inquilino registrado.');
+        }
+
+        $today = Carbon::today();
+        $isOverdue = ($payment->status === 'overdue' || ($payment->status === 'pending' && $payment->due_date < $today));
+
+        $adminEmail = config('mail.admin_address', 'Adelanolasco30@gmail.com');
+        $landlord = $payment->lease->property?->landlord;
+
+        if ($isOverdue) {
+            $tenant->notify(new PastDueNotification($payment->lease, $payment));
+            if ($landlord) {
+                try {
+                    $landlord->notify(new PastDueNotification($payment->lease, $payment));
+                } catch (\Throwable $e) {
+                    // Safe fallback if landlord mail throws
+                }
+            }
+            if ($adminEmail && (! $landlord || strcasecmp((string) $landlord->email, (string) $adminEmail) !== 0)) {
+                try {
+                    $masterAdmin = User::where('email', $adminEmail)->first();
+                    if ($masterAdmin) {
+                        $masterAdmin->notify(new PastDueNotification($payment->lease, $payment));
+                    } else {
+                        Notification::route('mail', $adminEmail)
+                            ->notify(new PastDueNotification($payment->lease, $payment));
+                    }
+                } catch (\Throwable $e) {
+                    // Safe fallback
+                }
+            }
+            $msg = "Aviso de 'No ha pagado' (Vencido) enviado exitosamente a {$tenant->full_name} ({$tenant->email}).";
+        } else {
+            $tenant->notify(new RentDueNotification($payment->lease));
+            if ($landlord) {
+                try {
+                    $landlord->notify(new RentDueNotification($payment->lease));
+                } catch (\Throwable $e) {
+                    // Safe fallback if landlord mail throws
+                }
+            }
+            if ($adminEmail && (! $landlord || strcasecmp((string) $landlord->email, (string) $adminEmail) !== 0)) {
+                try {
+                    $masterAdmin = User::where('email', $adminEmail)->first();
+                    if ($masterAdmin) {
+                        $masterAdmin->notify(new RentDueNotification($payment->lease));
+                    } else {
+                        Notification::route('mail', $adminEmail)
+                            ->notify(new RentDueNotification($payment->lease));
+                    }
+                } catch (\Throwable $e) {
+                    // Safe fallback
+                }
+            }
+            $msg = "Recordatorio de 'Se aproxima el pago' enviado exitosamente a {$tenant->full_name} ({$tenant->email}).";
+        }
+
+        return redirect()->back()->with('success', $msg);
     }
 }

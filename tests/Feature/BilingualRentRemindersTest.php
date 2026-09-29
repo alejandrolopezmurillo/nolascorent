@@ -42,7 +42,8 @@ class BilingualRentRemindersTest extends TestCase
 
         // Subject must contain both English and Spanish
         $this->assertStringContainsString('Rent Due Reminder', $mail->subject);
-        $this->assertStringContainsString('Recordatorio de Pago', $mail->subject);
+        $this->assertStringContainsString('Recordatorio', $mail->subject);
+        $this->assertStringContainsString('Nolasco Rent', $mail->subject);
 
         // Render message content
         $rendered = (string) $mail->render();
@@ -50,9 +51,11 @@ class BilingualRentRemindersTest extends TestCase
         // English text assertions
         $this->assertStringContainsString('Your rent of $850.00', $rendered);
         $this->assertStringContainsString('is due on', $rendered);
+        $this->assertStringContainsString('approaching', $rendered);
 
         // Spanish text assertions ("que se aproxima el pago")
         $this->assertStringContainsString('Su pago de renta de $850.00', $rendered);
+        $this->assertStringContainsString('Se aproxima el pago', $rendered);
         $this->assertStringContainsString('vence el', $rendered);
 
         // Bilingual button / links
@@ -89,6 +92,7 @@ class BilingualRentRemindersTest extends TestCase
         // Subject must contain both English and Spanish
         $this->assertStringContainsString('Past Due Notice', $mail->subject);
         $this->assertStringContainsString('Aviso de Pago Vencido', $mail->subject);
+        $this->assertStringContainsString('Nolasco Rent', $mail->subject);
 
         // Render message content
         $rendered = (string) $mail->render();
@@ -96,9 +100,11 @@ class BilingualRentRemindersTest extends TestCase
         // English assertions ("has not paid / past due")
         $this->assertStringContainsString('Your payment of $950.00', $rendered);
         $this->assertStringContainsString('past due', $rendered);
+        $this->assertStringContainsString('have not paid', $rendered);
 
         // Spanish assertions ("no ha pagado / pago vencido")
         $this->assertStringContainsString('Su pago de $950.00', $rendered);
+        $this->assertStringContainsString('no ha pagado', $rendered);
         $this->assertStringContainsString('vencido', $rendered);
         $this->assertStringContainsString('no ha sido recibido', $rendered);
 
@@ -193,12 +199,54 @@ class BilingualRentRemindersTest extends TestCase
         $response = $this->post(route('dashboard.sendEmail'), [
             'recipient_email' => 'inquilino@example.com',
             'recipient_name' => 'Juan Pérez',
-            'subject' => 'Aviso de Pago Vencido / Past Due Notice — Nolascorent',
-            'message' => 'Le notificamos que su pago no ha sido registrado. / Notice that your payment is past due.',
+            'subject' => 'Aviso Urgente: No ha Pagado su Renta — Nolasco Rent',
+            'message' => 'Le notificamos formalmente que no ha pagado su renta en Nolasco Rent.',
             'template_type' => 'overdue',
         ]);
 
         $response->assertRedirect(route('dashboard'));
         $response->assertSessionHas('success');
+    }
+
+    public function test_landlord_can_trigger_send_reminders_from_web_route(): void
+    {
+        Notification::fake();
+        $landlord = User::factory()->create();
+        $this->actingAs($landlord);
+
+        $response = $this->post(route('rent.sendReminders'));
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+    }
+
+    public function test_landlord_can_send_individual_payment_reminder(): void
+    {
+        Notification::fake();
+        $landlord = User::factory()->create();
+        $property = Property::factory()->create(['user_id' => $landlord->id]);
+        $tenant = Tenant::factory()->create(['email' => 'individual@example.com']);
+        $lease = Lease::factory()->create([
+            'property_id' => $property->id,
+            'tenant_id' => $tenant->id,
+            'status' => 'active',
+        ]);
+        $payment = Payment::factory()->create([
+            'lease_id' => $lease->id,
+            'status' => 'overdue',
+            'due_date' => Carbon::yesterday(),
+            'amount' => 750.00,
+        ]);
+
+        $this->actingAs($landlord);
+        $response = $this->post(route('payments.sendReminder', $payment));
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+
+        Notification::assertSentTo(
+            $tenant,
+            PastDueNotification::class
+        );
     }
 }

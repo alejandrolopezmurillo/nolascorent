@@ -4,12 +4,12 @@ namespace App\Notifications;
 
 use App\Models\Lease;
 use App\Models\Payment;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class LateFeeAppliedNotification extends Notification implements ShouldQueue
+class LateFeeAppliedNotification extends Notification
 {
     use Queueable;
 
@@ -30,6 +30,18 @@ class LateFeeAppliedNotification extends Notification implements ShouldQueue
         $graceDays = (int) $this->lease->grace_period_days;
         $feeType = $this->lease->late_fee_type ?? 'standard';
         $feeAmount = $this->lease->late_fee_amount;
+        $isLandlord = ($notifiable instanceof User);
+        $tenantName = $this->lease->tenant?->full_name ?? 'Inquilino';
+
+        if ($isLandlord) {
+            return (new MailMessage)
+                ->subject('[Copia Administración] Recargo por Mora Aplicado — Inquilino: '.$tenantName.' — '.$propertyName)
+                ->greeting('Hello / Estimado(a) Administrador(a) '.$recipientName.',')
+                ->line('Late Fee Applied (Admin Copy): A late fee of $'.$formattedFee.' has been applied to tenant '.$tenantName.' for payment due '.$dueDateUs.' on '.$propertyName.'.')
+                ->line('Copia Administrativa — Recargo por Mora: El sistema ha aplicado automáticamente un recargo por mora de $'.$formattedFee.' a la cuenta del inquilino '.$tenantName.' por su canon vencido el '.$dueDateLatam.' en '.$propertyName.'.')
+                ->action('Ver Cobro en Panel / View Payment', route('payments.show', $this->payment))
+                ->line('Automated property management monitoring / Monitoreo automático en Nolasco Rent.');
+        }
 
         return (new MailMessage)
             ->subject('Late Fee Applied / Recargo por Mora Aplicado — '.$propertyName)

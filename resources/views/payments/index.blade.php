@@ -9,7 +9,13 @@
                     Libro mayor de recaudación, estados de cuenta y moras liquidadas
                 </p>
             </div>
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <form action="{{ route('rent.sendReminders') }}" method="POST" class="d-inline" onsubmit="return confirm('¿Deseas procesar y enviar los recordatorios de renta Nolasco Rent a todos los inquilinos (Se aproxima el pago y No ha pagado)?');">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-outline-indigo rounded-pill px-3 shadow-2xs fw-bold">
+                        <i class="fa-solid fa-bell me-1"></i> <span x-text="t('act_send_reminders')">Enviar Recordatorios Nolasco</span>
+                    </button>
+                </form>
                 <form action="{{ route('payments.generateMonthly') }}" method="POST" class="d-inline" onsubmit="return confirm('¿Deseas generar los cobros de renta para todos los contratos activos de este mes (según su día de vencimiento mensual)?');">
                     @csrf
                     <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-2xs">
@@ -182,6 +188,14 @@
 
                                 <td class="text-end pe-4" onclick="event.stopPropagation()">
                                     <div class="d-inline-flex gap-1.5 flex-nowrap">
+                                        @if($p->status !== 'paid')
+                                            <form method="POST" action="{{ route('payments.sendReminder', $p) }}" class="d-inline">
+                                                @csrf
+                                                <button type="submit" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-amber-700 shadow-2xs fw-semibold" style="font-size: 0.78rem;" title="Enviar recordatorio bilingüe Nolasco Rent al inquilino">
+                                                    <i class="fa-solid fa-bell me-1 text-amber-500"></i><span x-text="currentLang === 'es' ? 'Recordar' : 'Remind'">Recordar</span>
+                                                </button>
+                                            </form>
+                                        @endif
                                         <a href="{{ route('payments.show', $p) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
                                             <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>
                                         </a>
