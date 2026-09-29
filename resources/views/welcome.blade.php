@@ -378,21 +378,22 @@
             <div class="row align-items-center g-4 g-xl-5">
                 <!-- Left Column: Value Prop & Direct Access Form -->
                 <div class="col-lg-6 text-start">
-                    <!-- Secure Connection 2D Badge -->
-                    <div class="py-1.5 px-3 rounded-pill border d-inline-flex align-items-center gap-2 mb-3 shadow-2xs" style="background: rgba(15, 23, 42, 0.85); border-color: rgba(99, 102, 241, 0.4) !important;">
+                    <!-- Secure Connection 2D Badge (Hidden on mobile) -->
+                    <div class="py-1.5 px-3 rounded-pill border d-none d-lg-inline-flex align-items-center gap-2 mb-3 shadow-2xs" style="background: rgba(15, 23, 42, 0.85); border-color: rgba(99, 102, 241, 0.4) !important;">
                         <span class="live-dot"></span>
                         <span class="small fw-bold text-uppercase tracking-wider" style="color: #cbd5e1; font-size: 0.78rem;" x-text="t('live_db_connected')">
                             Portal del Inquilino · Conexión Segura
                         </span>
                     </div>
 
-                    <!-- 2D High-Impact Headline with single h1 for SEO -->
-                    <h1 class="heading-font fw-extrabold text-white mb-3" style="font-size: clamp(2.1rem, 3.8vw, 3.1rem); letter-spacing: -0.035em; line-height: 1.15;">
+                    <!-- 2D High-Impact Headline with single h1 for SEO (Hidden on mobile) -->
+                    <h1 class="heading-font fw-extrabold text-white mb-3 d-none d-lg-block" style="font-size: clamp(2.1rem, 3.8vw, 3.1rem); letter-spacing: -0.035em; line-height: 1.15;">
                         <span x-text="t('hero_title_1')">Tu Hogar en Línea, Pagos y Soporte</span><br>
                         <span style="background: linear-gradient(135deg, #a5b4fc 0%, #38bdf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;" x-text="t('hero_title_2')">Sin Contraseñas ni Complicaciones.</span>
                     </h1>
 
-                    <p class="mb-4 text-slate-300" style="font-size: 1.05rem; line-height: 1.65; color: #cbd5e1;" x-text="t('hero_subtitle')">
+                    <!-- Subtitle (Hidden on mobile) -->
+                    <p class="mb-4 text-slate-300 d-none d-lg-block" style="font-size: 1.05rem; line-height: 1.65; color: #cbd5e1;" x-text="t('hero_subtitle')">
                         Consulta tu estado de cuenta, descarga tus contratos oficiales, revisa tus recibos y solicita mantenimiento directamente con tu enlace seguro y confidencial.
                     </p>
 
