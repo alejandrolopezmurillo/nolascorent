@@ -494,6 +494,20 @@
                                 </div>
                             </div>
 
+                            <!-- 2D Real Apartment Visual Showcase in Live Suite -->
+                            <div class="position-relative rounded-3 overflow-hidden mb-3 border shadow-2xs" style="height: 160px; border-color: rgba(255, 255, 255, 0.14) !important;">
+                                <img src="/images/modern_luxury_apartment.jpg" alt="Apartamento de Lujo Nolascorent" class="w-100 h-100 object-fit-cover" loading="eager">
+                                <div class="position-absolute bottom-0 start-0 w-100 p-2.5 d-flex justify-content-between align-items-center" style="background: linear-gradient(180deg, transparent 0%, rgba(9, 13, 22, 0.9) 100%);">
+                                    <div class="d-flex align-items-center gap-1.5">
+                                        <span class="badge rounded-pill text-white fw-bold" style="background: #4f46e5; font-size: 0.65rem;">EN CARTERA</span>
+                                        <span class="text-white small fw-bold" style="font-size: 0.78rem;">Torre Diamante Penthouse 4B</span>
+                                    </div>
+                                    <span class="badge rounded-pill text-emerald-300" style="background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.4); font-size: 0.68rem;">
+                                        $2,200.00 / mes
+                                    </span>
+                                </div>
+                            </div>
+
                             <!-- 2D Interactive Sample Billing / Receipt Card -->
                             <div class="p-3 rounded-3 border mb-3" style="background: #131d31; border-color: rgba(99, 102, 241, 0.35) !important;">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
