@@ -98,6 +98,8 @@ class LandingPageTest extends TestCase
         $response->assertDontSee('James Campbell');
         $response->assertDontSee('Lucía Restrepo');
         $response->assertDontSee('SISTEMA EN VIVO · BASE DE DATOS REAL');
+        $response->assertDontSee('Enterprise Suite');
+        $response->assertDontSee('REC-000492');
     }
 
     public function test_landing_page_footer_displays_powered_by_hamster_software_and_ascii_comment(): void
