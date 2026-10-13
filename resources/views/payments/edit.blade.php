@@ -29,7 +29,7 @@
                         <label class="form-label fw-bold small text-dark">Contrato de Arrendamiento Asignado <span class="text-danger">*</span></label>
                         <select name="lease_id" class="form-select rounded-3 @error('lease_id') is-invalid @enderror" required>
                             @foreach($leases as $l)
-                                <option value="{{ $l->id }}" @selected($payment->lease_id == $l->id)>
+                                <option value="{{ $l->id }}" @selected(old('lease_id', $payment->lease_id) == $l->id)>
                                     Contrato #{{ $l->id }} — {{ $l->property->name }} ({{ $l->tenant->full_name }})
                                 </option>
                             @endforeach
@@ -49,10 +49,10 @@
                     <div class="col-md-6">
                         <label class="form-label fw-bold small text-dark">Estado del Pago <span class="text-danger">*</span></label>
                         <select name="status" class="form-select rounded-3">
-                            <option value="pending" @selected($payment->status === 'pending')>Pendiente (Pending)</option>
-                            <option value="paid" @selected($payment->status === 'paid')>Pagado / Acreditado (Paid)</option>
-                            <option value="partial" @selected($payment->status === 'partial')>Abono Parcial (Partial)</option>
-                            <option value="overdue" @selected($payment->status === 'overdue')>Vencido en Mora (Overdue)</option>
+                            <option value="pending" @selected(old('status', $payment->status) === 'pending')>Pendiente (Pending)</option>
+                            <option value="paid" @selected(old('status', $payment->status) === 'paid')>Pagado / Acreditado (Paid)</option>
+                            <option value="partial" @selected(old('status', $payment->status) === 'partial')>Abono Parcial (Partial)</option>
+                            <option value="overdue" @selected(old('status', $payment->status) === 'overdue')>Vencido en Mora (Overdue)</option>
                         </select>
                     </div>
 

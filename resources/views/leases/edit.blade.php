@@ -30,7 +30,7 @@
                         <label class="form-label fw-bold small text-dark">Inmueble / Propiedad <span class="text-danger">*</span></label>
                         <select name="property_id" class="form-select rounded-3 @error('property_id') is-invalid @enderror" required>
                             @foreach($properties as $p)
-                                <option value="{{ $p->id }}" @selected($lease->property_id == $p->id)>
+                                <option value="{{ $p->id }}" @selected(old('property_id', $lease->property_id) == $p->id)>
                                     {{ $p->name }} — ${{ number_format($p->monthly_rent, 2) }}/mes ({{ ucfirst($p->property_type) }})
                                 </option>
                             @endforeach
@@ -42,7 +42,7 @@
                         <label class="form-label fw-bold small text-dark">Arrendatario <span class="text-danger">*</span></label>
                         <select name="tenant_id" class="form-select rounded-3 @error('tenant_id') is-invalid @enderror" required>
                             @foreach($tenants as $t)
-                                <option value="{{ $t->id }}" @selected($lease->tenant_id == $t->id)>
+                                <option value="{{ $t->id }}" @selected(old('tenant_id', $lease->tenant_id) == $t->id)>
                                     {{ $t->full_name }} ({{ $t->email }})
                                 </option>
                             @endforeach
@@ -96,10 +96,10 @@
                     <div class="col-md-3">
                         <label class="form-label fw-bold small text-dark">Estado del Contrato <span class="text-danger">*</span></label>
                         <select name="status" class="form-select rounded-3">
-                            <option value="active" @selected($lease->status === 'active')>Vigente (Active)</option>
-                            <option value="draft" @selected($lease->status === 'draft')>Borrador (Draft)</option>
-                            <option value="expired" @selected($lease->status === 'expired')>Vencido (Expired)</option>
-                            <option value="terminated" @selected($lease->status === 'terminated')>Finalizado (Terminated)</option>
+                            <option value="active" @selected(old('status', $lease->status) === 'active')>Vigente (Active)</option>
+                            <option value="draft" @selected(old('status', $lease->status) === 'draft')>Borrador (Draft)</option>
+                            <option value="expired" @selected(old('status', $lease->status) === 'expired')>Vencido (Expired)</option>
+                            <option value="terminated" @selected(old('status', $lease->status) === 'terminated')>Finalizado (Terminated)</option>
                         </select>
                     </div>
 
