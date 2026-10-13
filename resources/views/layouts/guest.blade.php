@@ -198,7 +198,7 @@
                                 Nolasco<span style="color: #818cf8;">rent</span>
                             </div>
                             <div class="text-xs fw-semibold text-slate-400 text-uppercase tracking-wider" style="font-size: 0.65rem;">
-                                Enterprise PropTech
+                                Gestión de Rentas
                             </div>
                         </div>
                     </a>
@@ -206,11 +206,6 @@
 
                 <!-- Middle Value Highlights -->
                 <div class="my-auto py-5 position-relative" style="z-index: 2;">
-                    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); font-size: 0.75rem;">
-                        <span class="live-dot"></span>
-                        <span class="fw-bold tracking-wider text-uppercase" x-text="t('auth_badge_live')">SISTEMA CONECTADO EN VIVO</span>
-                    </div>
-
                     <h2 class="heading-font fw-bold fs-2 text-white mb-3" style="line-height: 1.2;" x-text="t('auth_sidebar_title')">
                         Gestión inteligente y automatización para arrendadores exigentes.
                     </h2>
@@ -218,12 +213,17 @@
                         Toma el control de tu portafolio inmobiliario: contratos vigentes, recargos por mora automatizados y portal de autoservicio para tus arrendatarios.
                     </p>
 
+                    <ul class="list-unstyled d-grid gap-3 mb-0 text-slate-200 small">
+                        <li class="d-flex align-items-center gap-3"><i class="fa-solid fa-circle-check text-emerald-400"></i> <span x-text="lang === 'es' ? 'Cobros mensuales y recargos por mora automáticos' : 'Automatic monthly charges and late fees'">Cobros mensuales y recargos por mora automáticos</span></li>
+                        <li class="d-flex align-items-center gap-3"><i class="fa-solid fa-circle-check text-emerald-400"></i> <span x-text="lang === 'es' ? 'Recibos oficiales con código QR verificable' : 'Official receipts with verifiable QR code'">Recibos oficiales con código QR verificable</span></li>
+                        <li class="d-flex align-items-center gap-3"><i class="fa-solid fa-circle-check text-emerald-400"></i> <span x-text="lang === 'es' ? 'Portal de autoservicio para tus inquilinos' : 'Self-service portal for your tenants'">Portal de autoservicio para tus inquilinos</span></li>
+                    </ul>
                 </div>
 
                 <!-- Footer of Sidebar -->
                 <div class="d-flex justify-content-between align-items-center text-slate-400 small pt-3 border-top border-slate-800 position-relative" style="z-index: 2;">
-                    <span><i class="fa-solid fa-shield-halved me-1 text-emerald-400"></i> <span x-text="t('auth_security_badge')">Cifrado & Tokenización SHA-256</span></span>
-                    <span>v{{ app()->version() }}</span>
+                    <span><i class="fa-solid fa-shield-halved me-1 text-emerald-400"></i> <span x-text="lang === 'es' ? 'Conexión segura' : 'Secure connection'">Conexión segura</span></span>
+                    <span>&copy; {{ date('Y') }} Nolascorent</span>
                 </div>
             </div>
 

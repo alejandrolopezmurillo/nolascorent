@@ -192,7 +192,7 @@
                         <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-2.5 py-1 fw-semibold d-inline-flex align-items-center gap-1"
                                 style="font-size: 0.75rem;"
                                 data-bs-toggle="modal" data-bs-target="#addMultifamilyLeaseModal">
-                            <i class="fa-solid fa-plus"></i> <span>+ Contrato</span>
+                            <i class="fa-solid fa-plus"></i> <span>Contrato</span>
                         </button>
                     </div>
 

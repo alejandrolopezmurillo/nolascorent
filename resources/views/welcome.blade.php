@@ -11,7 +11,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Nolascorent — Enterprise Property Management & Lease Automation</title>
+    <title>Nolascorent — Administración de Propiedades y Rentas</title>
     <meta name="description" content="Plataforma empresarial de gestión inmobiliaria, contratos digitales, portal para inquilinos con enlace seguro y automatización de recargos por mora.">
     
     <!-- Fonts -->
@@ -379,21 +379,21 @@
                 <!-- Main Centered Column: Value Prop & Direct Access Form -->
                 <div class="col-lg-10 col-xl-8">
                     <!-- Secure Connection 2D Badge (Hidden on mobile) -->
-                    <div class="py-1.5 px-3 rounded-pill border d-none d-lg-inline-flex align-items-center gap-2 mb-3 shadow-2xs" style="background: rgba(15, 23, 42, 0.85); border-color: rgba(99, 102, 241, 0.4) !important;">
-                        <span class="live-dot"></span>
-                        <span class="small fw-bold text-uppercase tracking-wider" style="color: #cbd5e1; font-size: 0.78rem;" x-text="t('live_db_connected')">
+                    <div class="py-1.5 px-3 rounded-pill border d-inline-flex align-items-center gap-2 mb-3 shadow-2xs" style="background: rgba(15, 23, 42, 0.85); border-color: rgba(99, 102, 241, 0.4) !important;">
+                        <i class="fa-solid fa-house-user text-indigo-300" style="font-size: 0.78rem;"></i>
+                        <span class="small fw-bold text-uppercase tracking-wider" style="color: #cbd5e1; font-size: 0.72rem;" x-text="t('live_db_connected')">
                             Portal del Inquilino · Conexión Segura
                         </span>
                     </div>
 
                     <!-- 2D High-Impact Headline with single h1 for SEO (Hidden on mobile) -->
-                    <h1 class="heading-font fw-extrabold text-white mb-3 d-none d-lg-block" style="font-size: clamp(2.2rem, 4vw, 3.4rem); letter-spacing: -0.035em; line-height: 1.15;">
+                    <h1 class="heading-font fw-extrabold text-white mb-3" style="font-size: clamp(1.9rem, 4vw, 3.4rem); letter-spacing: -0.035em; line-height: 1.15;">
                         <span x-text="t('hero_title_1')">Tu Hogar en Línea, Pagos y Soporte</span><br>
                         <span style="background: linear-gradient(135deg, #a5b4fc 0%, #38bdf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;" x-text="t('hero_title_2')">Sin Contraseñas ni Complicaciones.</span>
                     </h1>
 
                     <!-- Subtitle (Hidden on mobile) -->
-                    <p class="mb-4 text-slate-300 d-none d-lg-block mx-auto" style="max-width: 680px; font-size: 1.1rem; line-height: 1.65; color: #cbd5e1;" x-text="t('hero_subtitle')">
+                    <p class="mb-4 text-slate-300 mx-auto" style="max-width: 680px; font-size: clamp(1rem, 1.6vw, 1.1rem); line-height: 1.65; color: #cbd5e1;" x-text="t('hero_subtitle')">
                         Consulta tu estado de cuenta, descarga tus contratos oficiales, revisa tus recibos y solicita mantenimiento directamente con tu enlace seguro y confidencial.
                     </p>
 
@@ -404,14 +404,11 @@
                                 <i class="fa-solid fa-id-card text-indigo-400"></i>
                                 <span class="fw-bold small text-uppercase tracking-wider" style="font-size: 0.78rem;" x-text="t('hero_token_label')">Ingreso al Portal con tu ID de Inquilino</span>
                             </div>
-                            <span class="badge rounded-pill text-emerald-300" style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); font-size: 0.68rem;">
-                                <i class="fa-solid fa-lock me-1"></i>SSL SHA-256
-                            </span>
                         </div>
                         <form @submit.prevent="accessTenantPortal()" class="d-flex flex-column flex-sm-row gap-2">
                             <input type="text"
                                    x-model="tenantTokenInput"
-                                   class="form-control font-monospace py-2.5 px-3 border-0 bg-white"
+                                   class="form-control py-2.5 px-3 border-0 bg-white"
                                    style="border-radius: 10px; font-size: 0.95rem;"
                                    required
                                    :placeholder="t('modal_token_placeholder')">
@@ -1027,7 +1024,7 @@
                     <form @submit.prevent="accessTenantPortal()">
                         <div class="mb-3">
                             <label class="form-label small fw-bold text-dark mb-1" x-text="t('modal_token_input_label')">ID de Inquilino</label>
-                            <input type="text" x-model="tenantTokenInput" class="form-control font-monospace" style="border-radius: 10px; font-size: 0.95rem;" required :placeholder="t('modal_token_placeholder')">
+                            <input type="text" x-model="tenantTokenInput" class="form-control" style="border-radius: 10px; font-size: 0.95rem;" required :placeholder="t('modal_token_placeholder')">
                         </div>
                         <div class="d-grid mt-4">
                             <button type="submit" class="btn-corp-primary py-2.5">
@@ -1147,7 +1144,7 @@
                 hero_cta_benefits: 'Beneficios para Inquilinos',
                 hero_cta_explore: 'Explorar Propiedades Disponibles',
                 hero_cta_portal: 'Ver Portal Inquilino',
-                live_db_connected: 'Portal del Inquilino · Conexión Segura',
+                live_db_connected: 'Portal del Inquilino',
                 stat_props: 'Propiedades',
                 stat_leases: 'Contratos',
                 stat_occupied: 'Ocupado',
@@ -1191,7 +1188,7 @@
                 modal_token_title: 'Acceso al Portal del Inquilino',
                 modal_token_desc: 'Ingresa tu ID de Inquilino para consultar tu contrato, estado de cuenta, recibos y solicitudes de mantenimiento.',
                 modal_token_input_label: 'ID de Inquilino',
-                modal_token_placeholder: 'Escribe tu ID de inquilino (ej: 1, 2, 3...)',
+                modal_token_placeholder: 'Tu ID o código de inquilino',
                 modal_token_submit: 'Ingresar al Portal',
                 modal_token_error: 'Por favor ingresa tu ID de inquilino válido para continuar.',
                 features_badge: 'BENEFICIOS PARA EL ARRENDATARIO',
@@ -1264,7 +1261,7 @@
                 hero_cta_benefits: 'Tenant Benefits',
                 hero_cta_explore: 'Browse Available Homes',
                 hero_cta_portal: 'View Tenant Portal',
-                live_db_connected: 'Tenant Portal · Secure Connection',
+                live_db_connected: 'Tenant Portal',
                 stat_props: 'Properties',
                 stat_leases: 'Leases',
                 stat_occupied: 'Occupied',
@@ -1320,7 +1317,7 @@
                 modal_token_title: 'Tenant Portal Access',
                 modal_token_desc: 'Enter your Tenant ID to access leases, receipts, and maintenance requests.',
                 modal_token_input_label: 'Tenant ID',
-                modal_token_placeholder: 'Type your Tenant ID (e.g. 1, 2, 3...)',
+                modal_token_placeholder: 'Your tenant ID or code',
                 modal_token_submit: 'Access Portal',
                 modal_token_error: 'Please enter a valid Tenant ID to proceed.',
                 features_badge: 'TENANT ADVANTAGES',

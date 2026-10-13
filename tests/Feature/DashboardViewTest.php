@@ -40,7 +40,7 @@ class DashboardViewTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertViewIs('dashboard');
-        $response->assertSee('Dashboard — Nolascorent');
+        $response->assertSee('Resumen de tu portafolio inmobiliario');
         $response->assertSee('Residencias Platinum 500');
         $response->assertSee('Valeria Santos');
         $response->assertSee('3,200.00');

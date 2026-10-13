@@ -8,7 +8,7 @@
                 <p class="text-muted small mb-0" x-text="t('props_subtitle')">Gestión de inmuebles, fotografías reales y asignaciones de contratos</p>
             </div>
             <a href="{{ route('properties.create') }}" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs" style="background: #4f46e5; border-color: #4f46e5;">
-                <i class="fa-solid fa-plus me-1"></i> <span x-text="t('props_btn_new')">+ Nueva Propiedad</span>
+                <i class="fa-solid fa-plus me-1"></i> <span x-text="t('props_btn_new')">Nueva Propiedad</span>
             </a>
         </div>
     </x-slot>

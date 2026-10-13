@@ -23,7 +23,7 @@
                     </button>
                 </form>
                 <a href="{{ route('payments.create') }}" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs" style="background: #4f46e5; border-color: #4f46e5;">
-                    <i class="fa-solid fa-plus me-1"></i> <span x-text="t('payments_btn_new')">+ Registrar Pago</span>
+                    <i class="fa-solid fa-plus me-1"></i> <span x-text="t('payments_btn_new')">Registrar Pago</span>
                 </a>
             </div>
         </div>

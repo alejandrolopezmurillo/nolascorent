@@ -13,7 +13,7 @@
                 <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs fw-semibold"
                         style="background: #4f46e5; border-color: #4f46e5;"
                         data-bs-toggle="modal" data-bs-target="#createExpenseModal">
-                    <i class="fa-solid fa-plus me-1"></i> <span x-text="t('expenses_btn_new')">+ Registrar Gasto</span>
+                    <i class="fa-solid fa-plus me-1"></i> <span x-text="t('expenses_btn_new')">Registrar Gasto</span>
                 </button>
             </div>
         </div>

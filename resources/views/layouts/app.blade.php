@@ -23,7 +23,9 @@
             window.dashI18n = {
                 es: {
                     dash_badge_live: 'SISTEMA EN VIVO · PRODUCCIÓN',
-                    dash_subtitle: 'Centro de Control Ejecutivo Inmobiliario · Monitoreo y Conciliación en Tiempo Real',
+                    dash_subtitle: 'Resumen de tu portafolio inmobiliario',
+                    kpi_occupancy: 'ocupación',
+                    act_generate_charges: 'Generar Cobros del Mes',
                     dash_filter_status: 'Filtrar por Estado',
                     dash_status_all: 'Todos los registros',
                     dash_status_available: 'Disponibles (Available)',
@@ -89,7 +91,7 @@
                     swal_filter_applied: 'Filtro Aplicado',
                     props_title: 'Propiedades',
                     props_subtitle: 'Gestión de inmuebles, fotografías reales y asignaciones de contratos',
-                    props_btn_new: '+ Nueva Propiedad',
+                    props_btn_new: 'Nueva Propiedad',
                     props_tbl_photo: 'Foto',
                     props_tbl_name: 'Propiedad',
                     props_tbl_location: 'Ubicación',
@@ -147,7 +149,7 @@
                     props_type_other: 'Otro',
                     tenants_title: 'Inquilinos',
                     tenants_subtitle: 'Gestión de arrendatarios, asignación de inmuebles y portales de autoservicio',
-                    tenants_btn_new: '+ Nuevo Inquilino',
+                    tenants_btn_new: 'Nuevo Inquilino',
                     tenants_stat_total: 'Total Inquilinos',
                     tenants_stat_active: 'Con Contrato Activo',
                     tenants_stat_portals: 'Portales de Acceso',
@@ -164,7 +166,7 @@
                     tenants_empty_btn: 'Registrar Primer Inquilino',
                     leases_title: 'Contratos',
                     leases_subtitle: 'Administración de arrendamientos vigentes, vencimientos y recargos por mora',
-                    leases_btn_new: '+ Nuevo Contrato',
+                    leases_btn_new: 'Nuevo Contrato',
                     leases_stat_total: 'Total Contratos',
                     leases_stat_active: 'Vigentes',
                     leases_stat_expired: 'Vencidos',
@@ -185,7 +187,7 @@
                     leases_show_title: 'Expediente del Contrato',
                     payments_title: 'Pagos y Cartera',
                     payments_subtitle: 'Libro mayor de recaudación, estados de cuenta y moras liquidadas',
-                    payments_btn_new: '+ Registrar Pago',
+                    payments_btn_new: 'Registrar Pago',
                     payments_stat_collected: 'Total Recaudado',
                     payments_stat_pending: 'Saldo Exigible',
                     payments_stat_overdue: 'Moras Aplicadas',
@@ -204,7 +206,7 @@
                     payments_show_title: 'Comprobante de Pago',
                     expenses_title: 'Control de Gastos',
                     expenses_subtitle: 'Registro de egresos operativos, reparaciones, servicios e impuestos por propiedad',
-                    expenses_btn_new: '+ Registrar Gasto',
+                    expenses_btn_new: 'Registrar Gasto',
                     expenses_stat_total: 'Gastos Históricos',
                     expenses_stat_month: 'Gastos de Este Mes',
                     expenses_stat_filtered: 'Total Filtrado',
@@ -223,7 +225,7 @@
                     expenses_filter_clear: 'Limpiar',
                     docs_title: 'Documentos',
                     docs_subtitle: 'Repositorio oficial de contratos, adendas, recibos y notificaciones en PDF',
-                    docs_btn_new: '+ Generar Documento',
+                    docs_btn_new: 'Generar Documento',
                     docs_tbl_type: 'Tipo de Documento',
                     docs_tbl_lease: 'Contrato',
                     docs_tbl_property: 'Inmueble',
@@ -290,7 +292,7 @@
                     dash_email_message: 'Cuerpo del Mensaje',
                     dash_email_btn_send: 'Enviar Correo',
                     dash_email_btn_cancel: 'Cancelar',
-                    act_send_reminders: 'Enviar Recordatorios Nolasco',
+                    act_send_reminders: 'Enviar Recordatorios',
                     act_add_report: '+ Reportes',
                     dash_welcome_greeting: 'Bienvenido(a),',
                     dash_kpi_revenue: 'Recaudación Cobrada',
@@ -303,7 +305,9 @@
                 },
                 en: {
                     dash_badge_live: 'LIVE SYSTEM · PRODUCTION',
-                    dash_subtitle: 'Executive Real Estate Operations · Real-Time Portfolio Monitoring & Reconciliation',
+                    dash_subtitle: 'Your real estate portfolio at a glance',
+                    kpi_occupancy: 'occupancy',
+                    act_generate_charges: 'Generate Monthly Charges',
                     dash_filter_status: 'Filter by Status',
                     dash_status_all: 'All records',
                     dash_status_available: 'Available Units',
@@ -378,7 +382,7 @@
                     swal_filter_applied: 'Filter Applied',
                     props_title: 'Properties',
                     props_subtitle: 'Real estate portfolio management, authentic photography, and lease assignments',
-                    props_btn_new: '+ New Property',
+                    props_btn_new: 'New Property',
                     props_tbl_photo: 'Photo',
                     props_tbl_name: 'Property',
                     props_tbl_location: 'Location',
@@ -436,7 +440,7 @@
                     props_type_other: 'Other',
                     tenants_title: 'Tenants',
                     tenants_subtitle: 'Tenant roster management, unit assignments, and digital self-service portals',
-                    tenants_btn_new: '+ New Tenant',
+                    tenants_btn_new: 'New Tenant',
                     tenants_stat_total: 'Total Tenants',
                     tenants_stat_active: 'Active Leases',
                     tenants_stat_portals: 'Portal Access',
@@ -453,7 +457,7 @@
                     tenants_empty_btn: 'Register First Tenant',
                     leases_title: 'Leases',
                     leases_subtitle: 'Active lease management, contract renewals, and automated late fees',
-                    leases_btn_new: '+ New Lease',
+                    leases_btn_new: 'New Lease',
                     leases_stat_total: 'Total Leases',
                     leases_stat_active: 'Active',
                     leases_stat_expired: 'Expired',
@@ -474,7 +478,7 @@
                     leases_show_title: 'Lease Agreement File',
                     payments_title: 'Payments & Ledger',
                     payments_subtitle: 'Cash flow collection ledger, billing statements, and settlement status',
-                    payments_btn_new: '+ New Payment',
+                    payments_btn_new: 'New Payment',
                     payments_stat_collected: 'Total Collected',
                     payments_stat_pending: 'Outstanding Due',
                     payments_stat_overdue: 'Late Fees Settled',
@@ -493,7 +497,7 @@
                     payments_show_title: 'Payment Receipt Voucher',
                     expenses_title: 'Expense Management',
                     expenses_subtitle: 'Operating expenses, repairs, utilities, and tax tracking per property',
-                    expenses_btn_new: '+ Log Expense',
+                    expenses_btn_new: 'Log Expense',
                     expenses_stat_total: 'All-Time Expenses',
                     expenses_stat_month: 'This Month Expenses',
                     expenses_stat_filtered: 'Filtered Total',
@@ -512,7 +516,7 @@
                     expenses_filter_clear: 'Clear',
                     docs_title: 'Documents',
                     docs_subtitle: 'Official legal repository of PDF leases, addenda, receipts, and notices',
-                    docs_btn_new: '+ Generate Document',
+                    docs_btn_new: 'Generate Document',
                     docs_tbl_type: 'Document Type',
                     docs_tbl_lease: 'Lease',
                     docs_tbl_property: 'Property',
@@ -579,7 +583,7 @@
                     dash_email_message: 'Message Body',
                     dash_email_btn_send: 'Send Email',
                     dash_email_btn_cancel: 'Cancel',
-                    act_send_reminders: 'Send Nolasco Reminders'
+                    act_send_reminders: 'Send Reminders'
                 }
             };
             window.t = function(key) {
@@ -773,24 +777,11 @@
                                 <i class="fa-solid fa-building-user text-indigo-600"></i>
                                 <span class="font-semibold text-slate-900 dark:text-white" x-text="currentLang === 'es' ? 'Portal de Gestión' : 'Management Portal'">Portal de Gestión</span>
                             </div>
-                            <span class="text-slate-300">•</span>
-                            <div class="flex items-center gap-2">
-                                <span class="live-dot"></span>
-                                <span class="text-xs font-bold uppercase tracking-wider" style="color: #000000 !important;" x-text="t('dash_badge_live')">
-                                    SISTEMA EN VIVO · PRODUCCIÓN
-                                </span>
-                            </div>
                         </div>
                     </div>
 
                     <!-- Right Controls: Live Clock, Bilingual Toggle & User Menu -->
                     <div class="flex items-center gap-2 sm:gap-3">
-                        <!-- Live Clock (formatted with Moment.js) -->
-                        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-full text-xs text-slate-600 font-medium">
-                            <i class="fa-regular fa-clock text-indigo-600"></i>
-                            <span id="dash-moment-header"></span>
-                        </div>
-
                         <!-- Bilingual Switcher Toggle -->
                         <div class="lang-toggle-btn" @click="toggleAppLanguage()" role="button" :title="currentLang === 'es' ? 'Switch to English' : 'Cambiar a Español'">
                             <span class="lang-option" :class="{ 'active': currentLang === 'es' }">ES</span>
@@ -848,7 +839,7 @@
 
                 <!-- Footer -->
                 <footer class="py-4 px-4 sm:px-6 lg:px-8 border-t border-slate-200 dark:border-gray-700 text-center text-xs text-slate-400 bg-white dark:bg-gray-800 mb-16 lg:mb-0">
-                    &copy; {{ date('Y') }} Nolascorent. Enterprise PropTech Platform.
+                    &copy; {{ date('Y') }} Nolascorent. Todos los derechos reservados.
                 </footer>
             </div>
         </div>

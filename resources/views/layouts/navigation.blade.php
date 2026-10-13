@@ -29,8 +29,8 @@
                 <span class="heading-font font-bold text-lg text-white tracking-tight">
                     Nolasco<span class="text-indigo-400">rent</span>
                 </span>
-                <div class="text-slate-400 uppercase tracking-widest font-semibold" style="font-size: 0.62rem;">
-                    Enterprise PropTech
+                <div class="text-slate-400 uppercase tracking-wider font-semibold whitespace-nowrap" style="font-size: 0.62rem;">
+                    Gestión de Rentas
                 </div>
             </div>
         </a>
@@ -129,22 +129,11 @@
                 <span class="heading-font font-bold text-xl text-white tracking-tight">
                     Nolasco<span class="text-indigo-400">rent</span>
                 </span>
-                <div class="text-slate-400 uppercase tracking-widest font-semibold" style="font-size: 0.65rem;">
-                    Enterprise PropTech
+                <div class="text-slate-400 uppercase tracking-wider font-semibold whitespace-nowrap" style="font-size: 0.65rem;">
+                    Gestión de Rentas
                 </div>
             </div>
         </a>
-    </div>
-
-    <!-- Live Status Pill in Sidebar -->
-    <div class="px-4 pt-4 pb-2">
-        <div class="px-3 py-2 rounded-xl bg-slate-800/50 border border-slate-700/50 flex items-center justify-between text-xs">
-            <span class="flex items-center gap-2 text-slate-300">
-                <span class="live-dot"></span>
-                <span class="font-semibold" x-text="currentLang === 'es' ? 'BD Activa' : 'DB Synced'">BD Activa</span>
-            </span>
-            <span class="text-slate-500 font-mono" style="font-size: 0.68rem;">v{{ app()->version() }}</span>
-        </div>
     </div>
 
     <!-- Desktop Navigation Menu -->

@@ -15,72 +15,44 @@
                 </div>
             @endif
 
-            <!-- Executive Command Hero Banner -->
-            <div class="rounded-4 border shadow-sm p-4 p-md-5 mb-4 position-relative overflow-hidden"
-                 style="background: #ffffff !important; border-color: #e2e8f0 !important;">
-                <div class="position-absolute top-0 start-0 end-0" style="height: 4px; background: linear-gradient(90deg, #4f46e5 0%, #10b981 100%);"></div>
-
-                <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-4 position-relative">
-                    <div>
-                        <div class="d-inline-flex align-items-center gap-2 mb-2 px-3 py-1 rounded-pill"
-                             style="background: #ecfdf5; border: 1px solid #a7f3d0;">
-                            <span class="live-dot"></span>
-                            <span class="fw-bold text-uppercase" style="font-size: 0.72rem; color: #000000 !important; letter-spacing: 0.05em;" x-text="t('dash_badge_live')">
-                                SISTEMA EN VIVO · PRODUCCIÓN
-                            </span>
-                        </div>
-                        <h1 class="heading-font fw-bold mb-1"
-                            style="font-size: 1.85rem; color: #0f172a !important; line-height: 1.2;">
-                            <i class="fa-solid fa-gauge-high me-2" style="color: #4f46e5 !important;"></i> Dashboard — Nolascorent
-                        </h1>
-                        <p class="mb-0 fw-medium"
-                           style="color: #475569 !important; font-size: 0.92rem; max-width: 650px;"
-                           x-text="t('dash_subtitle')">
-                            Centro de Control Ejecutivo Inmobiliario · Monitoreo y Conciliación en Tiempo Real
-                        </p>
+            <!-- Page Header -->
+            @php
+                $occRate = $totalProperties > 0 ? (int) round(($occupied / $totalProperties) * 100) : 0;
+            @endphp
+            <div class="d-flex flex-column flex-xl-row justify-content-between align-items-start align-items-xl-end gap-3 mb-4 pb-4 border-bottom" style="border-color: #e2e8f0 !important;">
+                <div class="min-w-0">
+                    <div class="text-uppercase fw-semibold mb-1" style="font-size: 0.72rem; letter-spacing: 0.08em; color: #64748b;">
+                        <span id="dash-moment"></span>
                     </div>
+                    <h1 class="heading-font fw-bold mb-1" style="font-size: 1.75rem; color: #0f172a; line-height: 1.2;">
+                        Hola, {{ \Illuminate\Support\Str::of(auth()->user()->name)->before(' ') }}
+                    </h1>
+                    <p class="mb-0" style="color: #64748b; font-size: 0.92rem;">
+                        <span x-text="t('dash_subtitle')">Resumen de tu portafolio inmobiliario</span>
+                        <span class="d-inline-flex align-items-center gap-2 ms-1 flex-wrap">
+                            <span class="badge rounded-pill fw-semibold" style="background: #ecfdf5; color: #047857;">{{ $occupied }} <span x-text="t('kpi_occ_short')">ocup.</span></span>
+                            <span class="badge rounded-pill fw-semibold" style="background: #eef2ff; color: #4338ca;">{{ $available }} <span x-text="t('kpi_avail_short')">disp.</span></span>
+                            <span class="badge rounded-pill fw-semibold" style="background: #f1f5f9; color: #334155;">{{ $occRate }}% <span x-text="t('kpi_occupancy')">ocupación</span></span>
+                        </span>
+                    </p>
+                </div>
 
-                    <div class="d-flex flex-wrap flex-md-column align-items-start align-items-md-end gap-2 shrink-0">
-                        <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <button type="button" data-bs-toggle="modal" data-bs-target="#sendEmailModal" class="btn btn-sm rounded-pill px-3 py-1.5 shadow-2xs fw-bold text-white border-0" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); font-size: 0.82rem;">
-                                <i class="fa-solid fa-paper-plane me-1"></i> <span x-text="t('act_send_email')">Enviar Correo</span>
-                            </button>
-                            <form action="{{ route('rent.sendReminders') }}" method="POST" class="d-inline" onsubmit="return confirm('¿Deseas procesar y enviar los recordatorios de renta (Se aproxima el pago y No ha pagado) a los inquilinos?');">
-                                @csrf
-                                <button type="submit" class="btn btn-sm rounded-pill px-3 py-1.5 shadow-2xs fw-bold text-white border-0" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); font-size: 0.82rem;">
-                                    <i class="fa-solid fa-bell me-1"></i> <span x-text="t('act_send_reminders')">Enviar Recordatorios Nolasco</span>
-                                </button>
-                            </form>
-                            <form action="{{ route('payments.generateMonthly') }}" method="POST" class="d-inline" onsubmit="return confirm('¿Deseas generar los cobros mensuales (vencimiento día 5) para todos los contratos activos?');">
-                                @csrf
-                                <button type="submit" class="btn btn-sm rounded-pill px-3 py-1.5 shadow-2xs fw-bold text-dark border bg-white" style="font-size: 0.82rem;">
-                                    <i class="fa-solid fa-calendar-check text-indigo-600 me-1"></i> Generar Cobros del Mes (Día 5)
-                                </button>
-                            </form>
-                            <div class="px-3 py-2 rounded-3 border d-flex align-items-center gap-2 shadow-2xs"
-                                 style="background: #f8fafc; border-color: #e2e8f0; color: #000000 !important; font-size: 0.8rem; font-weight: 700;">
-                                <i class="fa-regular fa-clock" style="color: #4f46e5 !important;"></i>
-                                <span id="dash-moment" style="color: #000000 !important;"></span>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="px-2.5 py-1 rounded-pill fw-bold"
-                                  style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-size: 0.75rem;">
-                                <i class="fa-solid fa-door-open me-1 text-emerald-600"></i> {{ $occupied }} <span x-text="t('kpi_occ_short')" style="color: #000000 !important;">ocup.</span>
-                            </span>
-                            <span class="px-2.5 py-1 rounded-pill fw-bold"
-                                  style="background: #eef2ff; border: 1px solid #c7d2fe; color: #000000 !important; font-size: 0.75rem;">
-                                <i class="fa-solid fa-key me-1 text-indigo-600"></i> {{ $available }} <span x-text="t('kpi_avail_short')" style="color: #000000 !important;">disp.</span>
-                            </span>
-                            @php
-                                $occRate = $totalProperties > 0 ? (int)round(($occupied / $totalProperties) * 100) : 0;
-                            @endphp
-                            <span class="px-2.5 py-1 rounded-pill fw-bold"
-                                  style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #000000 !important; font-size: 0.75rem;">
-                                <i class="fa-solid fa-chart-pie me-1 text-indigo-500"></i> {{ $occRate }}%
-                            </span>
-                        </div>
-                    </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <button type="button" data-bs-toggle="modal" data-bs-target="#sendEmailModal" class="btn btn-sm btn-light border rounded-3 px-3 py-2 fw-semibold" style="font-size: 0.82rem;">
+                        <i class="fa-regular fa-paper-plane me-1"></i> <span x-text="t('act_send_email')">Enviar Correo</span>
+                    </button>
+                    <form action="{{ route('rent.sendReminders') }}" method="POST" class="d-inline" onsubmit="return confirm('¿Deseas procesar y enviar los recordatorios de renta (Se aproxima el pago y No ha pagado) a los inquilinos?');">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-light border rounded-3 px-3 py-2 fw-semibold" style="font-size: 0.82rem;">
+                            <i class="fa-regular fa-bell me-1"></i> <span x-text="t('act_send_reminders')">Enviar Recordatorios</span>
+                        </button>
+                    </form>
+                    <form action="{{ route('payments.generateMonthly') }}" method="POST" class="d-inline" onsubmit="return confirm('¿Deseas generar los cobros mensuales para todos los contratos activos?');">
+                        @csrf
+                        <button type="submit" class="btn btn-sm rounded-3 px-3 py-2 fw-semibold text-white border-0" style="background: #4f46e5; font-size: 0.82rem;">
+                            <i class="fa-solid fa-calendar-plus me-1"></i> <span x-text="t('act_generate_charges')">Generar Cobros del Mes</span>
+                        </button>
+                    </form>
                 </div>
             </div>
 
@@ -947,7 +919,7 @@
             // Live clock formatted via Moment.js
             if (window.moment) {
                 const el = document.getElementById('dash-moment');
-                if (el) el.textContent = window.moment().format('LLLL');
+                if (el) el.textContent = new Date().toLocaleDateString(localStorage.getItem('nolascorent_lang') === 'en' ? 'en-US' : 'es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
                 const headerEl = document.getElementById('dash-moment-header');
                 if (headerEl) headerEl.textContent = window.moment().format('LT · ll');
