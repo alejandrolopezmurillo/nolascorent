@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Database\Factories\LeaseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -88,5 +89,15 @@ class Lease extends Model
     public function isActive(): bool
     {
         return $this->status === 'active';
+    }
+
+    /**
+     * Build a due date for the given month, clamping the day to the month's last day.
+     */
+    public static function dueDateFor(int $year, int $month, int $dueDay): Carbon
+    {
+        $firstOfMonth = Carbon::create($year, $month, 1)->startOfDay();
+
+        return $firstOfMonth->day(min(max($dueDay, 1), $firstOfMonth->daysInMonth));
     }
 }

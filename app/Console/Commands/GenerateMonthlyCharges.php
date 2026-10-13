@@ -23,7 +23,7 @@ class GenerateMonthlyCharges extends Command
         $month = (int) ($this->option('month') ?: Carbon::now()->month);
         $dueDay = (int) ($this->option('due-day') ?: 5);
 
-        $dueDate = Carbon::create($year, $month, $dueDay)->startOfDay();
+        $dueDate = Lease::dueDateFor($year, $month, $dueDay);
         $today = Carbon::today();
 
         $this->info("Generando cobros de arrendamiento para {$dueDate->format('Y-m-d')} (vencimiento día {$dueDay})...");
@@ -37,7 +37,7 @@ class GenerateMonthlyCharges extends Command
 
         foreach ($activeLeases as $lease) {
             $leaseDueDay = (int) ($lease->due_day ?: $dueDay);
-            $leaseDueDate = Carbon::create($year, $month, $leaseDueDay)->startOfDay();
+            $leaseDueDate = Lease::dueDateFor($year, $month, $leaseDueDay);
 
             // Check if payment already exists for this lease in the same year and month
             $exists = Payment::where('lease_id', $lease->id)
@@ -71,7 +71,8 @@ class GenerateMonthlyCharges extends Command
             }
 
             // Update next due date on lease to next month's due day
-            $lease->next_due_date = $leaseDueDate->copy()->addMonth()->day($leaseDueDay)->format('Y-m-d');
+            $nextMonth = $leaseDueDate->copy()->addMonthNoOverflow();
+            $lease->next_due_date = Lease::dueDateFor($nextMonth->year, $nextMonth->month, $leaseDueDay)->format('Y-m-d');
             $lease->save();
 
             $generated++;

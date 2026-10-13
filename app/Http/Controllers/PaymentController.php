@@ -84,7 +84,7 @@ class PaymentController extends Controller
             $year = (int) ($validated['due_year'] ?? Carbon::now()->year);
             $month = (int) ($validated['due_month'] ?? Carbon::now()->month);
             $dueDay = (int) ($validated['due_day'] ?? $lease->due_day ?? 5);
-            $validated['due_date'] = Carbon::create($year, $month, $dueDay)->format('Y-m-d');
+            $validated['due_date'] = Lease::dueDateFor($year, $month, $dueDay)->format('Y-m-d');
         }
         unset($validated['due_day'], $validated['due_month'], $validated['due_year']);
 
@@ -199,7 +199,7 @@ class PaymentController extends Controller
         $month = (int) $request->input('month', Carbon::now()->month);
         $dueDay = (int) $request->input('due_day', 5);
 
-        $dueDate = Carbon::create($year, $month, $dueDay)->startOfDay();
+        $dueDate = Lease::dueDateFor($year, $month, $dueDay);
         $today = Carbon::today();
 
         $leases = Lease::with(['property', 'tenant'])
@@ -210,7 +210,7 @@ class PaymentController extends Controller
         $generated = 0;
         foreach ($leases as $lease) {
             $leaseDueDay = (int) ($request->filled('due_day') ? $request->input('due_day') : ($lease->due_day ?: $dueDay));
-            $leaseDueDate = Carbon::create($year, $month, $leaseDueDay)->startOfDay();
+            $leaseDueDate = Lease::dueDateFor($year, $month, $leaseDueDay);
 
             $exists = Payment::where('lease_id', $lease->id)
                 ->whereYear('due_date', $year)
@@ -239,7 +239,8 @@ class PaymentController extends Controller
                 }
             }
 
-            $lease->next_due_date = $leaseDueDate->copy()->addMonth()->day($leaseDueDay)->format('Y-m-d');
+            $nextMonth = $leaseDueDate->copy()->addMonthNoOverflow();
+            $lease->next_due_date = Lease::dueDateFor($nextMonth->year, $nextMonth->month, $leaseDueDay)->format('Y-m-d');
             $lease->save();
 
             // Generate receipt with QR for newly created payment
@@ -276,7 +277,7 @@ class PaymentController extends Controller
 
     public function sendReminders(Request $request): RedirectResponse
     {
-        Artisan::call('rent:send-reminders', ['--days' => 7]);
+        Artisan::call('rent:send-reminders', ['--days' => 7, '--user' => $request->user()->id]);
 
         return redirect()->back()->with('success', 'Recordatorios automáticos de renta Nolasco Rent procesados y enviados exitosamente (Notificaciones de "Se aproxima el pago" y "No ha pagado").');
     }

@@ -14,7 +14,8 @@ use Illuminate\Support\Facades\Notification;
 class SendRentReminders extends Command
 {
     protected $signature = 'rent:send-reminders 
-                            {--days=7 : Number of days in advance to send upcoming rent reminders (defaults to 7)}';
+                            {--days=7 : Number of days in advance to send upcoming rent reminders (defaults to 7)}
+                            {--user= : Only process leases for properties owned by this user ID}';
 
     protected $description = 'Send rent due (se aproxima el pago) and past due (no ha pagado) reminders for leases and payments in Nolasco Rent';
 
@@ -27,7 +28,11 @@ class SendRentReminders extends Command
         $this->info("Procesando recordatorios de Nolasco Rent (rango: hoy hasta {$targetDate->format('Y-m-d')})...");
 
         // Auto-synchronize next_due_date for active leases if missing or passed
+        $userId = $this->option('user') ? (int) $this->option('user') : null;
+        $ownedBy = fn ($q) => $q->where('user_id', $userId);
+
         $activeLeases = Lease::with(['property.landlord', 'tenant'])
+            ->when($userId, fn ($q) => $q->whereHas('property', $ownedBy))
             ->where('status', 'active')
             ->get();
 
@@ -36,9 +41,10 @@ class SendRentReminders extends Command
             $parsedNextDue = $lease->next_due_date ? Carbon::parse($lease->next_due_date)->startOfDay() : null;
 
             if (! $parsedNextDue || $parsedNextDue->lt($today)) {
-                $candidate = Carbon::create($today->year, $today->month, $dueDay)->startOfDay();
+                $candidate = Lease::dueDateFor($today->year, $today->month, $dueDay);
                 if ($candidate->lt($today)) {
-                    $candidate->addMonth();
+                    $nextMonth = $today->copy()->startOfMonth()->addMonth();
+                    $candidate = Lease::dueDateFor($nextMonth->year, $nextMonth->month, $dueDay);
                 }
                 $lease->next_due_date = $candidate->format('Y-m-d');
                 $lease->save();
@@ -47,6 +53,7 @@ class SendRentReminders extends Command
 
         // 1. Rent due reminders: leases where next_due_date is within target window
         $upcomingLeases = Lease::with(['property.landlord', 'tenant'])
+            ->when($userId, fn ($q) => $q->whereHas('property', $ownedBy))
             ->where('status', 'active')
             ->whereNotNull('next_due_date')
             ->whereBetween('next_due_date', [$today, $targetDate])
@@ -94,6 +101,7 @@ class SendRentReminders extends Command
 
         // 2. Past due reminders: payments pending/overdue where due_date < today
         $overduePayments = Payment::with(['lease.property.landlord', 'lease.tenant'])
+            ->when($userId, fn ($q) => $q->whereHas('lease.property', $ownedBy))
             ->whereIn('status', ['pending', 'overdue'])
             ->where('due_date', '<', $today)
             ->get();
