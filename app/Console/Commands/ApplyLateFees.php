@@ -40,34 +40,41 @@ class ApplyLateFees extends Command
                 continue;
             }
 
-            // For fixed or percentage, skip if already applied. For daily, check if fee has increased.
-            if ($lease->late_fee_type !== 'daily' && (float) $payment->late_fee_applied > 0) {
-                continue;
-            }
-
             $fee = $lateFeeService->calculate($lease, $due, $today);
             if ($fee > (float) $payment->late_fee_applied) {
-                $isFirstApplication = ((float) $payment->late_fee_applied <= 0);
                 $payment->late_fee_applied = $fee;
                 $payment->status = 'overdue';
                 $payment->save();
 
-                if ($isFirstApplication) {
-                    try {
-                        $payment->lease->tenant->notify(new LateFeeAppliedNotification($lease, $payment, $fee));
-                        $lease->property->landlord->notify(new LateFeeAppliedNotification($lease, $payment, $fee));
-                    } catch (\Throwable $e) {
-                        $this->warn("Notification failed for payment #{$payment->id}: ".$e->getMessage());
-                    }
-                }
-
                 $applied++;
                 $this->info("Late fee \${$fee} applied to payment #{$payment->id} (lease #{$lease->id}, type {$lease->late_fee_type})");
+            }
+
+            $currentFee = (float) $payment->late_fee_applied;
+            if ($currentFee > 0 && ! $this->lateFeeNotificationWasSent($payment)) {
+                try {
+                    $payment->lease->tenant->notify(new LateFeeAppliedNotification($lease, $payment, $currentFee));
+                    $lease->property->landlord->notify(new LateFeeAppliedNotification($lease, $payment, $currentFee));
+                } catch (\Throwable $e) {
+                    $this->warn("Notification failed for payment #{$payment->id}: ".$e->getMessage());
+                }
             }
         }
 
         $this->info("Late fees applied: {$applied}");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Whether the tenant was already told about the late fee on this payment,
+     * even if the fee itself was applied elsewhere (e.g. when viewing payments).
+     */
+    private function lateFeeNotificationWasSent(Payment $payment): bool
+    {
+        return $payment->lease->tenant->notifications()
+            ->where('type', LateFeeAppliedNotification::class)
+            ->where('data->payment_id', $payment->id)
+            ->exists();
     }
 }
