@@ -123,7 +123,9 @@ class PaymentReceiptWithQrTest extends TestCase
             'payment_date' => now()->format('Y-m-d'),
         ]);
 
-        $response = $this->get(route('payments.receipt.verify', $payment));
+        $this->get(route('payments.receipt.verify', $payment))->assertForbidden();
+
+        $response = $this->get(route('payments.receipt.verify', ['payment' => $payment, 'sig' => $payment->verificationHash()]));
 
         $response->assertStatus(200);
         $response->assertSee('Recibo Auténtico y Verificado');

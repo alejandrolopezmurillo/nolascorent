@@ -42,17 +42,20 @@ class MaintenanceRequestController extends Controller
             'priority' => ['required', 'in:low,medium,high,emergency'],
         ]);
 
-        // Ensure property belongs to tenant's lease
-        $lease = $tenant->leases()->where('property_id', $validated['property_id'])->first();
-        if (! $lease && ! $tenant->leases()->exists()) {
-            // Allow if tenant has no lease yet but property exists? Just verify tenant owns property via lease
-            // For portal, we allow any property linked to tenant
+        $leaseQuery = $tenant->leases()->where('property_id', $validated['property_id']);
+        if (! empty($validated['lease_id'])) {
+            $leaseQuery->whereKey($validated['lease_id']);
+        }
+        $lease = $leaseQuery->first();
+
+        if (! $lease) {
+            abort(403);
         }
 
         MaintenanceRequest::create([
             'property_id' => $validated['property_id'],
             'tenant_id' => $tenant->id,
-            'lease_id' => $validated['lease_id'] ?? $lease?->id,
+            'lease_id' => $lease->id,
             'title' => $validated['title'],
             'description' => $validated['description'],
             'priority' => $validated['priority'],

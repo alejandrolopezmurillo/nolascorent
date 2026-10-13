@@ -147,6 +147,11 @@ class LeaseController extends Controller
             'next_due_date' => ['nullable', 'date'],
         ]);
 
+        $property = Property::findOrFail($validated['property_id']);
+        if ($property->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
         $this->processLateFeeRules($validated, $request);
 
         $lease->update($validated);

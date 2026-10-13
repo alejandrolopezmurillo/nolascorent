@@ -150,7 +150,7 @@
 
             <!-- Actions -->
             <div class="d-grid gap-2">
-                <a href="{{ route('payments.receipt', $payment) }}" target="_blank" class="btn btn-primary rounded-pill py-2.5 fw-semibold shadow-sm" style="background: #4f46e5; border-color: #4f46e5;">
+                <a href="{{ route('payments.receipt', ['payment' => $payment, 'sig' => $payment->verificationHash()]) }}" target="_blank" class="btn btn-primary rounded-pill py-2.5 fw-semibold shadow-sm" style="background: #4f46e5; border-color: #4f46e5;">
                     <i class="fa-solid fa-file-pdf me-2"></i> Descargar Recibo Oficial en PDF
                 </a>
                 @if($payment->lease->tenant && $payment->lease->tenant->portal_token)

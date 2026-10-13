@@ -158,7 +158,13 @@ class PaymentController extends Controller
             'notes' => ['nullable', 'string'],
         ]);
 
+        $newLease = Lease::with('property')->findOrFail($validated['lease_id']);
+        if ($newLease->property->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
         $payment->update($validated);
+        $payment->load('lease');
 
         // Recalculate late fee
         $lease = $payment->lease;
@@ -248,7 +254,7 @@ class PaymentController extends Controller
     public function downloadReceipt(Request $request, Payment $payment, ReceiptService $receiptService): BinaryFileResponse|Response
     {
         $isLandlord = $request->user() && $payment->lease->property->user_id === $request->user()->id;
-        $hasValidSig = $request->query('sig') === $payment->verificationHash();
+        $hasValidSig = hash_equals($payment->verificationHash(), (string) $request->query('sig'));
 
         if (! $isLandlord && ! $hasValidSig) {
             abort(403, 'No tienes autorización para acceder a este recibo.');
@@ -259,6 +265,10 @@ class PaymentController extends Controller
 
     public function verifyReceipt(Request $request, Payment $payment): View
     {
+        if (! hash_equals($payment->verificationHash(), (string) $request->query('sig'))) {
+            abort(403, 'Firma de verificación inválida.');
+        }
+
         $payment->loadMissing(['lease.property.user', 'lease.tenant']);
 
         return view('payments.verify', compact('payment'));

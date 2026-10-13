@@ -141,11 +141,6 @@ class LateFeeService
 
         foreach ($duePayments as $p) {
             if ($p->lease) {
-                if ($p->lease->grace_period_days > 0) {
-                    $p->lease->grace_period_days = 0;
-                    $p->lease->save();
-                }
-
                 $evalDate = ($p->status === 'paid' && $p->payment_date)
                     ? Carbon::parse($p->payment_date)
                     : $today;
