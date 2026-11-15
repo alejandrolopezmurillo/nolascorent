@@ -98,30 +98,10 @@
                                     </span>
                                 </td>
                                 <td class="py-3">
-                                    @if($req->priority === 'emergency')
-                                        <span class="rounded-pill fw-bold" style="background: #fff1f2; border: 1px solid #fecdd3; color: #be123c; font-size: 0.68rem; padding: 3px 8px;">🚨 Emergencia</span>
-                                    @elseif($req->priority === 'high' || $req->priority === 'urgent')
-                                        <span class="rounded-pill fw-bold" style="background: #fff7ed; border: 1px solid #fed7aa; color: #c2410c; font-size: 0.68rem; padding: 3px 8px;">⚠ Alta</span>
-                                    @elseif($req->priority === 'medium')
-                                        <span class="rounded-pill fw-bold" style="background: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-size: 0.68rem; padding: 3px 8px;">● Media</span>
-                                    @else
-                                        <span class="rounded-pill fw-bold" style="background: #f1f5f9; border: 1px solid #e2e8f0; color: #475569; font-size: 0.68rem; padding: 3px 8px;">○ Baja</span>
-                                    @endif
+                                    <x-status-chip kind="priority" :value="$req->priority" short />
                                 </td>
                                 <td class="py-3">
-                                    @if($req->status === 'completed' || $req->status === 'resolved')
-                                        <span class="rounded-pill fw-bold" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 0.68rem; padding: 3px 8px;">
-                                            <i class="fa-solid fa-circle-check me-1" style="color: #10b981;"></i>Resuelto
-                                        </span>
-                                    @elseif($req->status === 'in_progress')
-                                        <span class="rounded-pill fw-bold" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; font-size: 0.68rem; padding: 3px 8px;">
-                                            <i class="fa-solid fa-person-digging me-1" style="color: #3b82f6;"></i>En Proceso
-                                        </span>
-                                    @else
-                                        <span class="rounded-pill fw-bold" style="background: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-size: 0.68rem; padding: 3px 8px;">
-                                            <i class="fa-solid fa-clock me-1" style="color: #f59e0b;"></i>Pendiente
-                                        </span>
-                                    @endif
+                                    <x-status-chip kind="maintenance" :value="$req->status" />
                                 </td>
                                 <td class="py-3 text-end pe-4">
                                     <a href="{{ route('tenant.maintenance.show', [$tenant->access_token, $req]) }}"

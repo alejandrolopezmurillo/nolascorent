@@ -30,12 +30,8 @@
                 </div>
 
                 <div class="d-flex gap-2">
-                    <span class="badge rounded-pill px-3 py-1.5 small" style="background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 700;">
-                        Prioridad: {{ ucfirst($maintenanceRequest->priority) }}
-                    </span>
-                    <span class="badge rounded-pill px-3 py-1.5 small" style="background: #e0f2fe; border: 1px solid #7dd3fc; color: #000000 !important; font-weight: 700;">
-                        Estado: {{ ucfirst(str_replace('_', ' ', $maintenanceRequest->status)) }}
-                    </span>
+                    <x-status-chip kind="priority" :value="$maintenanceRequest->priority" />
+                    <x-status-chip kind="maintenance" :value="$maintenanceRequest->status" />
                 </div>
             </div>
 

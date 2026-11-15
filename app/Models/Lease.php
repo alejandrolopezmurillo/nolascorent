@@ -92,6 +92,34 @@ class Lease extends Model
     }
 
     /**
+     * Whether the lease term overlaps the given calendar month.
+     */
+    public function coversMonth(int $year, int $month): bool
+    {
+        $monthStart = Carbon::create($year, $month, 1)->startOfDay();
+        $monthEnd = $monthStart->copy()->endOfMonth();
+
+        return $this->start_date->lessThanOrEqualTo($monthEnd)
+            && $this->end_date->greaterThanOrEqualTo($monthStart);
+    }
+
+    /**
+     * Next due date on or after the given day for a monthly due day.
+     */
+    public static function nextDueDateFrom(Carbon $from, int $dueDay): Carbon
+    {
+        $from = $from->copy()->startOfDay();
+        $candidate = static::dueDateFor($from->year, $from->month, $dueDay);
+
+        if ($candidate->lessThan($from)) {
+            $nextMonth = $from->copy()->startOfMonth()->addMonth();
+            $candidate = static::dueDateFor($nextMonth->year, $nextMonth->month, $dueDay);
+        }
+
+        return $candidate;
+    }
+
+    /**
      * Build a due date for the given month, clamping the day to the month's last day.
      */
     public static function dueDateFor(int $year, int $month, int $dueDay): Carbon

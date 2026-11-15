@@ -65,13 +65,32 @@ class ReceiptService
     }
 
     /**
+     * Indica si el PDF almacenado ya no refleja el estado actual del pago
+     * (por ejemplo, cuando la mora se actualizó después de emitirlo).
+     */
+    private function isOutdated(Payment $payment, string $path): bool
+    {
+        $snapshot = Document::where('lease_id', $payment->lease_id)
+            ->where('file_path', $path)
+            ->value('data');
+
+        if (! is_array($snapshot)) {
+            return true;
+        }
+
+        return round((float) ($snapshot['amount'] ?? -1), 2) !== round($payment->totalAmount(), 2)
+            || ($snapshot['status'] ?? null) !== $payment->status
+            || ($snapshot['hash'] ?? null) !== $payment->verificationHash();
+    }
+
+    /**
      * Descarga o visualiza en línea el comprobante PDF del pago.
      */
     public function download(Payment $payment, bool $inline = true): BinaryFileResponse|Response
     {
         $path = $payment->receipt_path;
 
-        if (! $path || ! Storage::disk('local')->exists($path)) {
+        if (! $path || ! Storage::disk('local')->exists($path) || $this->isOutdated($payment, $path)) {
             $path = $this->generate($payment, true);
         }
 

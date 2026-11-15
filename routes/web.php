@@ -10,6 +10,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\Tenant\DocumentController as TenantDocumentController;
 use App\Http\Controllers\Tenant\MaintenanceRequestController as TenantMaintenanceController;
 use App\Http\Controllers\TenantController;
 use App\Http\Controllers\TenantPortalController;
@@ -24,6 +25,7 @@ Route::middleware('tenant.token')->group(function (): void {
     Route::get('/tenant/{token}/maintenance/create', [TenantMaintenanceController::class, 'create'])->name('tenant.maintenance.create');
     Route::post('/tenant/{token}/maintenance', [TenantMaintenanceController::class, 'store'])->name('tenant.maintenance.store');
     Route::get('/tenant/{token}/maintenance/{maintenanceRequest}', [TenantMaintenanceController::class, 'show'])->name('tenant.maintenance.show');
+    Route::get('/tenant/{token}/documents/{document}/download', [TenantDocumentController::class, 'download'])->name('tenant.documents.download');
 });
 
 // Official QR receipt verification & signed download (public access with signature or auth)

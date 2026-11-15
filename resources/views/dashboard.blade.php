@@ -18,468 +18,281 @@
             <!-- Page Header -->
             @php
                 $occRate = $totalProperties > 0 ? (int) round(($occupied / $totalProperties) * 100) : 0;
+                $collectedRate = ($totalDue ?? 0) > 0 ? (int) round(max(0, min(100, (($totalDue - $totalBalance) / $totalDue) * 100))) : 100;
+
+                $modules = [
+                    ['key' => 'kpi_properties', 'label' => 'Propiedades', 'icon' => 'fa-building', 'color' => '#4f46e5', 'tint' => '#eef0ff', 'route' => route('properties.index'), 'id' => 'odometer-props', 'value' => $totalProperties],
+                    ['key' => 'kpi_tenants', 'label' => 'Inquilinos', 'icon' => 'fa-users', 'color' => '#06b6d4', 'tint' => '#e6f8fb', 'route' => route('tenants.index'), 'id' => 'odometer-tenants', 'value' => $tenants],
+                    ['key' => 'kpi_leases', 'label' => 'Contratos', 'icon' => 'fa-file-signature', 'color' => '#10b981', 'tint' => '#e7f8f1', 'route' => route('leases.index'), 'id' => 'odometer-leases', 'value' => $activeLeases],
+                    ['key' => 'act_nav_payments', 'label' => 'Pagos', 'icon' => 'fa-money-bill-wave', 'color' => '#f59e0b', 'tint' => '#fef4e0', 'route' => route('payments.index'), 'id' => null, 'value' => '$'.number_format($totalCollected ?? 0, 2)],
+                    ['key' => 'kpi_expenses', 'label' => 'Gastos', 'icon' => 'fa-receipt', 'color' => '#e11d48', 'tint' => '#fdebef', 'route' => route('expenses.index'), 'id' => null, 'value' => '$'.number_format($totalExpenses ?? 0, 2)],
+                    ['key' => 'kpi_documents', 'label' => 'Documentos', 'icon' => 'fa-folder-open', 'color' => '#0284c7', 'tint' => '#e6f3fb', 'route' => route('documents.index'), 'id' => 'odometer-docs', 'value' => $documentsCount ?? 0],
+                    ['key' => 'kpi_maintenance', 'label' => 'Mantenimiento', 'icon' => 'fa-screwdriver-wrench', 'color' => '#ea580c', 'tint' => '#fdeee4', 'route' => route('maintenance.index'), 'id' => 'odometer-maint', 'value' => $openMaintenance ?? 0],
+                    ['key' => 'kpi_reports', 'label' => 'Reportes', 'icon' => 'fa-chart-pie', 'color' => '#8b5cf6', 'tint' => '#f1ecfe', 'route' => route('reports.index'), 'id' => null, 'value' => $reportsCount ?? 0],
+                ];
             @endphp
-            <div class="d-flex flex-column flex-xl-row justify-content-between align-items-start align-items-xl-end gap-3 mb-4 pb-4 border-bottom" style="border-color: #e2e8f0 !important;">
+            <div class="d-flex flex-column flex-xl-row justify-content-between align-items-start align-items-xl-end gap-3 mb-4">
                 <div class="min-w-0">
-                    <div class="text-uppercase fw-semibold mb-1" style="font-size: 0.72rem; letter-spacing: 0.08em; color: #64748b;">
-                        <span id="dash-moment"></span>
-                    </div>
-                    <h1 class="heading-font fw-bold mb-1" style="font-size: 1.75rem; color: #0f172a; line-height: 1.2;">
+                    <div class="nr-label nr-cap-first mb-1" id="dash-moment"></div>
+                    <h1 class="heading-font fw-semibold mb-1" style="font-size: 1.9rem; color: var(--nr-text); line-height: 1.15;">
                         Hola, {{ \Illuminate\Support\Str::of(auth()->user()->name)->before(' ') }}
                     </h1>
-                    <p class="mb-0" style="color: #64748b; font-size: 0.92rem;">
-                        <span x-text="t('dash_subtitle')">Resumen de tu portafolio inmobiliario</span>
-                        <span class="d-inline-flex align-items-center gap-2 ms-1 flex-wrap">
-                            <span class="badge rounded-pill fw-semibold" style="background: #ecfdf5; color: #047857;">{{ $occupied }} <span x-text="t('kpi_occ_short')">ocup.</span></span>
-                            <span class="badge rounded-pill fw-semibold" style="background: #eef2ff; color: #4338ca;">{{ $available }} <span x-text="t('kpi_avail_short')">disp.</span></span>
-                            <span class="badge rounded-pill fw-semibold" style="background: #f1f5f9; color: #334155;">{{ $occRate }}% <span x-text="t('kpi_occupancy')">ocupación</span></span>
-                        </span>
-                    </p>
+                    <p class="mb-0" style="color: var(--nr-muted); font-size: 0.92rem;" x-text="t('dash_subtitle')">Resumen de tu portafolio inmobiliario</p>
                 </div>
 
                 <div class="d-flex flex-wrap align-items-center gap-2">
-                    <button type="button" data-bs-toggle="modal" data-bs-target="#sendEmailModal" class="btn btn-sm btn-light border rounded-3 px-3 py-2 fw-semibold" style="font-size: 0.82rem;">
-                        <i class="fa-regular fa-paper-plane me-1"></i> <span x-text="t('act_send_email')">Enviar Correo</span>
+                    <button type="button" data-bs-toggle="modal" data-bs-target="#sendEmailModal" class="nr-btn">
+                        <i class="fa-regular fa-paper-plane"></i> <span x-text="t('act_send_email')">Enviar Correo</span>
                     </button>
                     <form action="{{ route('rent.sendReminders') }}" method="POST" class="d-inline" onsubmit="return confirm('¿Deseas procesar y enviar los recordatorios de renta (Se aproxima el pago y No ha pagado) a los inquilinos?');">
                         @csrf
-                        <button type="submit" class="btn btn-sm btn-light border rounded-3 px-3 py-2 fw-semibold" style="font-size: 0.82rem;">
-                            <i class="fa-regular fa-bell me-1"></i> <span x-text="t('act_send_reminders')">Enviar Recordatorios</span>
+                        <button type="submit" class="nr-btn">
+                            <i class="fa-regular fa-bell"></i> <span x-text="t('act_send_reminders')">Enviar Recordatorios</span>
                         </button>
                     </form>
                     <form action="{{ route('payments.generateMonthly') }}" method="POST" class="d-inline" onsubmit="return confirm('¿Deseas generar los cobros mensuales para todos los contratos activos?');">
                         @csrf
-                        <button type="submit" class="btn btn-sm rounded-3 px-3 py-2 fw-semibold text-white border-0" style="background: #4f46e5; font-size: 0.82rem;">
-                            <i class="fa-solid fa-calendar-plus me-1"></i> <span x-text="t('act_generate_charges')">Generar Cobros del Mes</span>
+                        <button type="submit" class="nr-btn is-primary">
+                            <i class="fa-solid fa-calendar-plus"></i> <span x-text="t('act_generate_charges')">Generar Cobros del Mes</span>
                         </button>
                     </form>
                 </div>
             </div>
 
-            <!-- Conditional Maintenance Priority Alert Banner -->
+            <!-- Maintenance notice -->
             @if(isset($openMaintenance) && $openMaintenance > 0)
-                <div class="rounded-4 border p-3 p-md-4 mb-4 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 shadow-2xs"
-                     style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-color: #fde68a !important;">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="w-10 h-10 rounded-circle bg-amber-500 text-white d-flex align-items-center justify-content-center shrink-0 shadow-sm" style="width: 42px; height: 42px;">
-                            <i class="fa-solid fa-screwdriver-wrench fa-lg"></i>
-                        </div>
-                        <div>
-                            <strong class="d-block text-dark" style="font-size: 0.95rem;">
+                <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 mb-4 px-3 py-3 px-md-4"
+                     style="background: var(--nr-warn-tint); border: 1px solid #f3dcae; border-radius: var(--nr-radius);">
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="fa-solid fa-screwdriver-wrench mt-1" style="color: var(--nr-warn);"></i>
+                        <div style="font-size: 0.9rem; color: #5b3a06;">
+                            <strong>
                                 <span x-text="t('dash_maint_alert_title')">Atención Requerida</span>: {{ $openMaintenance }} <span x-text="t('dash_maint_alert_text')">solicitudes de mantenimiento abiertas o en proceso</span>.
                             </strong>
-                            <span class="text-muted small">Atiende o asigna proveedores técnicos para evitar retrasos operativos en las propiedades.</span>
+                            <span class="d-block" style="font-size: 0.82rem; color: #7a5a1c;">Asigna un técnico para que no se retrasen las reparaciones.</span>
                         </div>
                     </div>
-                    <a href="{{ route('maintenance.index') }}" class="btn btn-dark btn-sm rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-2 shadow-2xs shrink-0">
-                        <span x-text="t('act_view_maintenance')">Mantenimiento</span> <i class="fa-solid fa-arrow-right"></i>
+                    <a href="{{ route('maintenance.index') }}" class="nr-btn is-dark flex-shrink-0">
+                        <span x-text="t('act_view_maintenance')">Mantenimiento</span> <i class="fa-solid fa-arrow-right" style="font-size: 0.72rem;"></i>
                     </a>
                 </div>
             @endif
 
-            <!-- Executive Module Metric Cards (Card + Matching Themed Button Directly Underneath) -->
+            <!-- Collection summary -->
+            <div class="nr-card mb-4">
+                <div class="nr-summary">
+                    <div>
+                        <span class="nr-label" x-text="t('dash_kpi_revenue')">Cobrado</span>
+                        <div class="nr-num" style="color: var(--nr-ok);">${{ number_format($totalCollected ?? 0, 2) }}</div>
+                        <small>{{ $collectedRate }}% <span x-text="currentLang === 'es' ? 'de lo exigible' : 'of the amount due'">de lo exigible</span></small>
+                    </div>
+                    <div>
+                        <span class="nr-label" x-text="t('dash_stat_total_balance')">Por cobrar</span>
+                        <div class="nr-num">${{ number_format($totalBalance ?? 0, 2) }}</div>
+                        <small><span x-text="t('kpi_due_label')">Exigible:</span> ${{ number_format($totalDue ?? 0, 2) }}</small>
+                    </div>
+                    <div>
+                        <span class="nr-label" x-text="t('kpi_overdue')">Vencidos</span>
+                        <div class="nr-num" id="odometer-overdue" style="{{ $overduePayments > 0 ? 'color: var(--nr-bad);' : '' }}">{{ $overduePayments }}</div>
+                        <small>
+                            @if($overduePayments > 0)
+                                <span id="odometer-pending">{{ $pendingPayments }}</span> <span x-text="t('kpi_pending')">Pendientes</span>
+                            @else
+                                <span x-text="t('kpi_all_current')">Cartera al día</span>
+                            @endif
+                        </small>
+                    </div>
+                    <div>
+                        <span class="nr-label" x-text="t('dash_occupancy_rate')">Tasa de Ocupación</span>
+                        <div class="nr-num">{{ $occRate }}%</div>
+                        <small>{{ $occupied }} <span x-text="t('kpi_occ_short')">ocup.</span> · {{ $available }} <span x-text="t('kpi_avail_short')">disp.</span></small>
+                    </div>
+                </div>
+                <div class="px-4 pb-4">
+                    <div class="nr-meter is-ok" role="progressbar" aria-valuenow="{{ $collectedRate }}" aria-valuemin="0" aria-valuemax="100" aria-label="Porcentaje cobrado">
+                        <span style="width: {{ $collectedRate }}%;"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Module tiles: each one links to its section with its own colour -->
             <div class="row g-3 mb-4">
-                <!-- 1. Propiedades (#4f46e5) -->
-                <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-12">
-                    <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden"
-                         style="border-top: 4px solid #4f46e5 !important;">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="small fw-bold text-uppercase tracking-wider" style="font-size: 0.75rem; color: #4f46e5; letter-spacing: 0.05em;" x-text="t('kpi_properties')">
-                                Propiedades
-                            </span>
-                            <div class="p-2 rounded-3" style="background: #eef2ff; color: #4f46e5; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;">
-                                <i class="fa-solid fa-building text-sm"></i>
+                @foreach($modules as $module)
+                    <div class="col-xl-3 col-md-6 col-6">
+                        <div class="nr-module" style="--m: {{ $module['color'] }}; --mt: {{ $module['tint'] }};">
+                            <div class="nr-module-top">
+                                <span class="nr-module-icon"><i class="fa-solid {{ $module['icon'] }}"></i></span>
+                                <span class="nr-module-name" x-text="t('{{ $module['key'] }}')">{{ $module['label'] }}</span>
                             </div>
-                        </div>
-                        <div class="mb-3">
-                            <div id="odometer-props" class="odometer heading-font fw-bold text-slate-900 fs-3 mb-0">{{ $totalProperties }}</div>
-                            <div class="small text-muted mt-1" style="font-size: 0.75rem;">
-                                <span class="fw-semibold text-emerald-600">{{ $occupied }}</span> <span x-text="t('kpi_occ_short')">ocup.</span> •
-                                <span class="fw-semibold text-slate-600">{{ $available }}</span> <span x-text="t('kpi_avail_short')">disp.</span>
+                            <div @if($module['id']) id="{{ $module['id'] }}" @endif class="nr-num">{{ $module['value'] }}</div>
+                            <div class="nr-module-sub">
+                                @switch($module['key'])
+                                    @case('kpi_properties')
+                                        {{ $occupied }} <span x-text="t('kpi_occ_short')">ocup.</span> · {{ $available }} <span x-text="t('kpi_avail_short')">disp.</span>
+                                        @break
+                                    @case('kpi_tenants')
+                                        <span x-text="t('kpi_token_access')">Con contrato en tus propiedades</span>
+                                        @break
+                                    @case('kpi_leases')
+                                        <span x-text="t('kpi_active_contracts')">Vigentes</span> · ${{ number_format($monthlyRevenueExpected ?? 0, 2) }}/mes
+                                        @break
+                                    @case('act_nav_payments')
+                                        @if($overduePayments > 0)
+                                            <span style="color: var(--nr-bad); font-weight: 600;">{{ $overduePayments }} vencidos</span> · {{ $pendingPayments }} pend.
+                                        @else
+                                            <span x-text="t('kpi_all_current')">Cartera al día</span>
+                                        @endif
+                                        @break
+                                    @case('kpi_expenses')
+                                        {{ $expensesCount ?? 0 }} egresos registrados
+                                        @break
+                                    @case('kpi_documents')
+                                        Contratos y recibos con QR
+                                        @break
+                                    @case('kpi_maintenance')
+                                        @if(($openMaintenance ?? 0) > 0)
+                                            <span style="color: var(--nr-warn); font-weight: 600;">Solicitudes abiertas</span>
+                                        @else
+                                            Sin solicitudes abiertas
+                                        @endif
+                                        @break
+                                    @case('kpi_reports')
+                                        Informes en PDF y Excel
+                                        @break
+                                @endswitch
                             </div>
-                        </div>
-                        <div class="pt-2 border-top">
-                            <a href="{{ route('properties.index') }}" class="btn w-100 rounded-3 text-white fw-bold py-2 shadow-2xs d-flex align-items-center justify-content-center gap-2 transition"
-                               style="background: #4f46e5; border-color: #4f46e5; font-size: 0.85rem;">
-                                <i class="fa-solid fa-building"></i>
-                                <span x-text="t('kpi_properties')">Propiedades</span>
-                                <i class="fa-solid fa-arrow-right ms-auto" style="font-size: 0.72rem; opacity: 0.85;"></i>
+                            <a href="{{ $module['route'] }}" class="nr-module-link">
+                                <i class="fa-solid {{ $module['icon'] }}"></i>
+                                <span x-text="t('{{ $module['key'] }}')">{{ $module['label'] }}</span>
+                                <i class="fa-solid fa-arrow-right"></i>
                             </a>
                         </div>
                     </div>
-                </div>
-
-                <!-- 2. Inquilinos (#06b6d4) -->
-                <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-12">
-                    <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden"
-                         style="border-top: 4px solid #06b6d4 !important;">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="small fw-bold text-uppercase tracking-wider" style="font-size: 0.75rem; color: #06b6d4; letter-spacing: 0.05em;" x-text="t('kpi_tenants')">
-                                Inquilinos
-                            </span>
-                            <div class="p-2 rounded-3" style="background: #ecfeff; color: #06b6d4; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;">
-                                <i class="fa-solid fa-users text-sm"></i>
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <div id="odometer-tenants" class="odometer heading-font fw-bold text-slate-900 fs-3 mb-0">{{ $tenants }}</div>
-                            <div class="small text-muted mt-1" style="font-size: 0.75rem;">
-                                <span x-text="t('kpi_token_access')">Tokens únicos de acceso al portal</span>
-                            </div>
-                        </div>
-                        <div class="pt-2 border-top">
-                            <a href="{{ route('tenants.index') }}" class="btn w-100 rounded-3 text-white fw-bold py-2 shadow-2xs d-flex align-items-center justify-content-center gap-2 transition"
-                               style="background: #06b6d4; border-color: #06b6d4; font-size: 0.85rem;">
-                                <i class="fa-solid fa-users"></i>
-                                <span x-text="t('kpi_tenants')">Inquilinos</span>
-                                <i class="fa-solid fa-arrow-right ms-auto" style="font-size: 0.72rem; opacity: 0.85;"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 3. Contratos (#10b981) -->
-                <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-12">
-                    <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden"
-                         style="border-top: 4px solid #10b981 !important;">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="small fw-bold text-uppercase tracking-wider" style="font-size: 0.75rem; color: #10b981; letter-spacing: 0.05em;" x-text="t('kpi_leases')">
-                                Contratos
-                            </span>
-                            <div class="p-2 rounded-3" style="background: #ecfdf5; color: #10b981; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;">
-                                <i class="fa-solid fa-file-signature text-sm"></i>
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <div id="odometer-leases" class="odometer heading-font fw-bold text-slate-900 fs-3 mb-0">{{ $activeLeases }}</div>
-                            <div class="small text-muted mt-1" style="font-size: 0.75rem;">
-                                <span class="fw-semibold text-emerald-700"><i class="fa-solid fa-circle-check me-1"></i> <span x-text="t('kpi_active_contracts')">Vigentes</span></span> • ${{ number_format($monthlyRevenueExpected ?? 0, 2) }}/mes
-                            </div>
-                        </div>
-                        <div class="pt-2 border-top">
-                            <a href="{{ route('leases.index') }}" class="btn w-100 rounded-3 text-white fw-bold py-2 shadow-2xs d-flex align-items-center justify-content-center gap-2 transition"
-                               style="background: #10b981; border-color: #10b981; font-size: 0.85rem;">
-                                <i class="fa-solid fa-file-signature"></i>
-                                <span x-text="t('kpi_leases')">Contratos</span>
-                                <i class="fa-solid fa-arrow-right ms-auto" style="font-size: 0.72rem; opacity: 0.85;"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 4. Pagos (#f59e0b) -->
-                <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-12">
-                    <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden"
-                         style="border-top: 4px solid #f59e0b !important;">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="small fw-bold text-uppercase tracking-wider" style="font-size: 0.75rem; color: #d97706; letter-spacing: 0.05em;" x-text="t('act_nav_payments')">
-                                Pagos
-                            </span>
-                            <div class="p-2 rounded-3" style="background: #fffbeb; color: #d97706; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;">
-                                <i class="fa-solid fa-money-bill-wave text-sm"></i>
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <div class="heading-font fw-bold fs-3 text-amber-700 mb-0">${{ number_format($totalCollected ?? 0, 2) }}</div>
-                            <div class="small mt-1" style="font-size: 0.75rem;">
-                                @if($overduePayments > 0)
-                                    <span class="text-rose-600 fw-bold">{{ $overduePayments }} vencidos</span> • <span class="text-muted">{{ $pendingPayments }} pend.</span>
-                                @else
-                                    <span class="text-emerald-600 fw-semibold"><i class="fa-solid fa-circle-check me-1"></i> Cartera al día</span>
-                                @endif
-                            </div>
-                        </div>
-                        <div class="pt-2 border-top">
-                            <a href="{{ route('payments.index') }}" class="btn w-100 rounded-3 text-white fw-bold py-2 shadow-2xs d-flex align-items-center justify-content-center gap-2 transition"
-                               style="background: #f59e0b; border-color: #f59e0b; font-size: 0.85rem;">
-                                <i class="fa-solid fa-money-bill-wave"></i>
-                                <span x-text="t('act_nav_payments')">Pagos</span>
-                                <i class="fa-solid fa-arrow-right ms-auto" style="font-size: 0.72rem; opacity: 0.85;"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 5. Gastos (#e11d48) -->
-                <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-12">
-                    <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden"
-                         style="border-top: 4px solid #e11d48 !important;">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="small fw-bold text-uppercase tracking-wider" style="font-size: 0.75rem; color: #e11d48; letter-spacing: 0.05em;" x-text="t('kpi_expenses')">
-                                Gastos
-                            </span>
-                            <div class="p-2 rounded-3" style="background: #fff1f2; color: #e11d48; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;">
-                                <i class="fa-solid fa-receipt text-sm"></i>
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <div class="heading-font fw-bold fs-3 text-rose-700 mb-0">${{ number_format($totalExpenses ?? 0, 2) }}</div>
-                            <div class="small text-muted mt-1" style="font-size: 0.75rem;">
-                                <span>{{ $expensesCount ?? 0 }} egresos con comprobante</span>
-                            </div>
-                        </div>
-                        <div class="pt-2 border-top">
-                            <a href="{{ route('expenses.index') }}" class="btn w-100 rounded-3 text-white fw-bold py-2 shadow-2xs d-flex align-items-center justify-content-center gap-2 transition"
-                               style="background: #e11d48; border-color: #e11d48; font-size: 0.85rem;">
-                                <i class="fa-solid fa-receipt"></i>
-                                <span x-text="t('kpi_expenses')">Gastos</span>
-                                <i class="fa-solid fa-arrow-right ms-auto" style="font-size: 0.72rem; opacity: 0.85;"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 6. Documentos (#0284c7) -->
-                <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-12">
-                    <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden"
-                         style="border-top: 4px solid #0284c7 !important;">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="small fw-bold text-uppercase tracking-wider" style="font-size: 0.75rem; color: #0284c7; letter-spacing: 0.05em;" x-text="t('kpi_documents')">
-                                Documentos
-                            </span>
-                            <div class="p-2 rounded-3" style="background: #f0f9ff; color: #0284c7; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;">
-                                <i class="fa-solid fa-folder-open text-sm"></i>
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <div id="odometer-docs" class="heading-font fw-bold fs-3 text-sky-700 mb-0">{{ $documentsCount ?? 0 }}</div>
-                            <div class="small text-muted mt-1" style="font-size: 0.75rem;">
-                                <span>Contratos PDF y recibos oficiales con QR</span>
-                            </div>
-                        </div>
-                        <div class="pt-2 border-top">
-                            <a href="{{ route('documents.index') }}" class="btn w-100 rounded-3 text-white fw-bold py-2 shadow-2xs d-flex align-items-center justify-content-center gap-2 transition"
-                               style="background: #0284c7; border-color: #0284c7; font-size: 0.85rem;">
-                                <i class="fa-solid fa-folder-open"></i>
-                                <span x-text="t('kpi_documents')">Documentos</span>
-                                <i class="fa-solid fa-arrow-right ms-auto" style="font-size: 0.72rem; opacity: 0.85;"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 7. Mantenimiento (#ea580c) -->
-                <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-12">
-                    <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden"
-                         style="border-top: 4px solid #ea580c !important;">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="small fw-bold text-uppercase tracking-wider" style="font-size: 0.75rem; color: #ea580c; letter-spacing: 0.05em;" x-text="t('kpi_maintenance')">
-                                Mantenimiento
-                            </span>
-                            <div class="p-2 rounded-3" style="background: #fff7ed; color: #ea580c; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;">
-                                <i class="fa-solid fa-screwdriver-wrench text-sm"></i>
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <div id="odometer-maint" class="heading-font fw-bold fs-3 text-orange-700 mb-0">{{ $openMaintenance ?? 0 }}</div>
-                            <div class="small mt-1" style="font-size: 0.75rem;">
-                                @if(($openMaintenance ?? 0) > 0)
-                                    <span class="text-orange-700 fw-bold">Atención requerida</span> • <span class="text-muted">Tickets activos</span>
-                                @else
-                                    <span class="text-emerald-600 fw-semibold"><i class="fa-solid fa-circle-check me-1"></i> Todo operativo</span>
-                                @endif
-                            </div>
-                        </div>
-                        <div class="pt-2 border-top">
-                            <a href="{{ route('maintenance.index') }}" class="btn w-100 rounded-3 text-white fw-bold py-2 shadow-2xs d-flex align-items-center justify-content-center gap-2 transition"
-                               style="background: #ea580c; border-color: #ea580c; font-size: 0.85rem;">
-                                <i class="fa-solid fa-screwdriver-wrench"></i>
-                                <span x-text="t('kpi_maintenance')">Mantenimiento</span>
-                                <i class="fa-solid fa-arrow-right ms-auto" style="font-size: 0.72rem; opacity: 0.85;"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 8. Reportes (#8b5cf6) -->
-                <div class="col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-12">
-                    <div class="bg-white rounded-4 border p-3 shadow-2xs h-100 d-flex flex-column justify-content-between position-relative overflow-hidden"
-                         style="border-top: 4px solid #8b5cf6 !important;">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="small fw-bold text-uppercase tracking-wider" style="font-size: 0.75rem; color: #8b5cf6; letter-spacing: 0.05em;" x-text="t('kpi_reports')">
-                                Reportes
-                            </span>
-                            <div class="p-2 rounded-3" style="background: #f5f3ff; color: #8b5cf6; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;">
-                                <i class="fa-solid fa-chart-pie text-sm"></i>
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <div class="heading-font fw-bold fs-3 text-purple-700 mb-0">${{ number_format($totalBalance ?? 0, 2) }}</div>
-                            <div class="small text-muted mt-1 text-truncate" style="font-size: 0.75rem;">
-                                <span x-text="t('kpi_due_label')">Exigible:</span> ${{ number_format($totalDue ?? 0, 2) }} • <span>Informes XML</span>
-                            </div>
-                        </div>
-                        <div class="pt-2 border-top">
-                            <a href="{{ route('reports.index') }}" class="btn w-100 rounded-3 text-white fw-bold py-2 shadow-2xs d-flex align-items-center justify-content-center gap-2 transition"
-                               style="background: #8b5cf6; border-color: #8b5cf6; font-size: 0.85rem;">
-                                <i class="fa-solid fa-chart-pie"></i>
-                                <span x-text="t('kpi_reports')">Reportes</span>
-                                <i class="fa-solid fa-arrow-right ms-auto" style="font-size: 0.72rem; opacity: 0.85;"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
+                @endforeach
             </div>
 
-            <!-- Filter & Search Toolbar (Real-time reactive + Select2 & jQuery UI) -->
-            <div class="bg-white rounded-4 border p-4 shadow-2xs mb-4">
-                <div class="row g-3 align-items-end">
-                    <div class="col-lg-4 col-md-5">
-                        <label class="form-label small fw-bold text-slate-700 mb-1">
-                            <i class="fa-solid fa-filter text-indigo-600 me-1"></i> <span x-text="t('dash_filter_status')">Filtrar por Estado</span>
-                        </label>
-                        <select class="form-select select2-dash" id="dash-filter" @change="statusFilter = $event.target.value">
-                            <option value="all" x-text="t('dash_status_all')">Todos los registros</option>
-                            <option value="paid" x-text="t('status_paid')">Pagados (Paid)</option>
-                            <option value="pending" x-text="t('status_pending')">Pendientes (Pending)</option>
-                            <option value="partial" x-text="t('status_partial')">Parciales (Partial)</option>
-                            <option value="overdue" x-text="t('dash_status_overdue')">Pagos Vencidos (Overdue)</option>
-                            <option value="available" x-text="t('dash_status_available')">Disponibles (Available)</option>
-                            <option value="occupied" x-text="t('dash_status_occupied')">Ocupadas (Occupied)</option>
-                        </select>
-                    </div>
-                    <div class="col-lg-3 col-md-4">
-                        <label class="form-label small fw-bold text-slate-700 mb-1">
-                            <i class="fa-regular fa-calendar text-indigo-600 me-1"></i> <span x-text="t('dash_filter_date')">Rango de Fecha</span>
-                        </label>
-                        <input type="text" id="dash-date" class="form-control" style="border-radius: 10px;" :placeholder="t('dash_date_placeholder')">
-                    </div>
-                    <div class="col-lg-3 col-md-3">
-                        <label class="form-label small fw-bold text-slate-700 mb-1">
-                            <i class="fa-solid fa-magnifying-glass text-indigo-600 me-1"></i> Búsqueda Rápida
-                        </label>
-                        <input type="text" x-model="searchQuery" class="form-control" style="border-radius: 10px;" placeholder="Buscar inquilino o propiedad...">
-                    </div>
-                    <div class="col-lg-2 col-md-12">
-                        <button class="btn btn-dark w-100 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2 shadow-2xs" style="border-radius: 10px;" id="dash-apply">
-                            <i class="fa-solid fa-check"></i>
-                            <span x-text="t('dash_filter_apply')">Aplicar Filtros</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Main Executive Grid: Ledger & Active Leases -->
-            <div class="row g-4 mb-4">
-                <!-- Left Column: Recent Payments Ledger & Maintenance Tabs -->
+            <!-- Main grid: ledger on the left, occupancy and leases on the right -->
+            <div class="row g-4 mb-4 align-items-start">
                 <div class="col-lg-8">
-                    <div class="bg-white rounded-4 border shadow-2xs h-100 overflow-hidden d-flex flex-column">
-                        <!-- Card Header with Navigation Tabs -->
-                        <div class="p-3 px-4 border-bottom bg-light bg-opacity-50 d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
-                            <div class="d-flex align-items-center gap-2">
-                                <button type="button" @click="activeTab = 'payments'"
-                                        class="btn btn-sm rounded-pill px-3 py-1.5 fw-bold transition"
-                                        :class="activeTab === 'payments' ? 'btn-primary text-white shadow-2xs' : 'btn-light text-slate-700 border'"
-                                        style="font-size: 0.82rem;">
-                                    <i class="fa-solid fa-receipt me-1.5"></i>
-                                    <span x-text="t('dash_tab_payments')">Últimos Pagos (Ledger)</span>
-                                    <span class="badge bg-white text-dark ms-1 rounded-pill" style="font-size: 0.68rem;">{{ $recentPayments->count() }}</span>
+                    <div class="nr-card overflow-hidden">
+                        <div class="nr-card-head flex-wrap">
+                            <div class="nr-tabs" role="tablist">
+                                <button type="button" role="tab" @click="activeTab = 'payments'" class="nr-tab" :class="{ 'is-active': activeTab === 'payments' }">
+                                    <span x-text="t('dash_tab_payments')">Últimos pagos</span>
+                                    <span class="nr-count">{{ $recentPayments->count() }}</span>
                                 </button>
-                                <button type="button" @click="activeTab = 'maintenance'"
-                                        class="btn btn-sm rounded-pill px-3 py-1.5 fw-bold transition"
-                                        :class="activeTab === 'maintenance' ? 'btn-warning text-dark shadow-2xs' : 'btn-light text-slate-700 border'"
-                                        style="font-size: 0.82rem;">
-                                    <i class="fa-solid fa-screwdriver-wrench me-1.5"></i>
-                                    <span x-text="t('dash_tab_maintenance')">Incidencias Técnicas</span>
+                                <button type="button" role="tab" @click="activeTab = 'maintenance'" class="nr-tab" :class="{ 'is-active': activeTab === 'maintenance' }">
+                                    <span x-text="t('dash_tab_maintenance')">Mantenimiento</span>
                                     @if(isset($openMaintenance) && $openMaintenance > 0)
-                                        <span class="badge bg-danger text-white ms-1 rounded-pill" style="font-size: 0.68rem;">{{ $openMaintenance }}</span>
+                                        <span class="nr-count is-bad">{{ $openMaintenance }}</span>
                                     @endif
                                 </button>
                             </div>
-                            <div>
-                                <a :href="activeTab === 'payments' ? '{{ route('payments.index') }}' : '{{ route('maintenance.index') }}'"
-                                   class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold small">
-                                    <span x-text="t('dash_view_all_payments')">Ver Todos</span> →
-                                </a>
+                            <a :href="activeTab === 'payments' ? '{{ route('payments.index') }}' : '{{ route('maintenance.index') }}'" class="nr-btn" style="padding: 6px 12px;">
+                                <span x-text="t('dash_view_all_payments')">Ver todos</span>
+                            </a>
+                        </div>
+
+                        <!-- Filters -->
+                        <div class="px-3 px-md-4 py-3" style="border-bottom: 1px solid var(--nr-line-soft); background: #fbfcfe;">
+                            <div class="row g-2 align-items-center">
+                                <div class="col-md-4">
+                                    <label class="visually-hidden" for="dash-filter" x-text="t('dash_filter_status')">Filtrar por Estado</label>
+                                    <select class="form-select form-select-sm select2-dash" id="dash-filter" @change="statusFilter = $event.target.value">
+                                        <option value="all" x-text="t('dash_status_all')">Todos los registros</option>
+                                        <option value="paid" x-text="t('status_paid')">Pagados (Paid)</option>
+                                        <option value="pending" x-text="t('status_pending')">Pendientes (Pending)</option>
+                                        <option value="partial" x-text="t('status_partial')">Parciales (Partial)</option>
+                                        <option value="overdue" x-text="t('dash_status_overdue')">Pagos Vencidos (Overdue)</option>
+                                        <option value="available" x-text="t('dash_status_available')">Disponibles (Available)</option>
+                                        <option value="occupied" x-text="t('dash_status_occupied')">Ocupadas (Occupied)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="visually-hidden" for="dash-date" x-text="t('dash_filter_date')">Rango de Fecha</label>
+                                    <input type="text" id="dash-date" class="form-control form-control-sm" style="border-radius: 8px;" :placeholder="t('dash_date_placeholder')">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="visually-hidden" for="dash-search">Búsqueda rápida</label>
+                                    <input type="text" id="dash-search" x-model="searchQuery" class="form-control form-control-sm" style="border-radius: 8px;" placeholder="Buscar inquilino o propiedad">
+                                </div>
+                                <div class="col-md-2">
+                                    <button class="nr-btn is-dark w-100" style="padding: 6px 10px;" id="dash-apply">
+                                        <span x-text="t('dash_filter_apply')">Aplicar</span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Swipe Hint for Mobile -->
                         <div class="table-mobile-hint">
-                            <i class="fa-solid fa-arrows-left-right text-indigo-500"></i>
+                            <i class="fa-solid fa-arrows-left-right"></i>
                             <span x-text="currentLang === 'es' ? 'Desliza horizontalmente para ver la tabla completa' : 'Swipe horizontally to view full table'">Desliza horizontalmente para ver la tabla completa</span>
                         </div>
 
                         <!-- TAB 1: Recent Payments Table -->
-                        <div class="table-responsive flex-grow-1" x-show="activeTab === 'payments'">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead class="table-light text-muted uppercase small" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                        <div class="table-responsive" x-show="activeTab === 'payments'" style="border-radius: 0;">
+                            <table class="nr-table">
+                                <thead>
                                     <tr>
-                                        <th class="ps-4" x-text="t('tbl_property_lease')">Inmueble / Contrato</th>
-                                        <th x-text="t('tbl_tenant')">Arrendatario</th>
+                                        <th x-text="t('tbl_property_lease')">Inmueble / Contrato</th>
                                         <th x-text="t('tbl_amount')">Monto</th>
                                         <th x-text="t('tbl_status')">Estado</th>
                                         <th x-text="t('tbl_due_date')">Vencimiento</th>
-                                        <th class="text-end pe-4" x-text="t('tbl_actions')">Acción</th>
+                                        <th class="text-end" x-text="t('tbl_actions')">Acción</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @forelse($recentPayments as $payment)
                                         <tr class="clickable-row" onclick="window.location='{{ route('payments.edit', $payment) }}'" x-show="filterPayment('{{ $payment->status }}', '{{ strtolower(($payment->lease->property->name ?? '').' '.($payment->lease->tenant->full_name ?? '')) }}')">
-                                            <td class="ps-4">
-                                                <a href="{{ route('payments.edit', $payment) }}" class="fw-bold text-dark text-truncate text-decoration-none hover:text-indigo-600 d-block" style="max-width: 180px;">
+                                            <td>
+                                                <a href="{{ route('payments.edit', $payment) }}" class="fw-semibold text-decoration-none text-truncate d-block" style="max-width: 230px; color: var(--nr-text);">
                                                     {{ $payment->lease->property->name ?? 'Contrato #'.$payment->lease_id }}
                                                 </a>
-                                                <div class="small text-muted">ID Contrato #{{ $payment->lease_id }}</div>
-                                            </td>
-                                            <td>
                                                 @if($payment->lease && $payment->lease->tenant_id)
-                                                    <a href="{{ route('tenants.edit', $payment->lease->tenant_id) }}" onclick="event.stopPropagation()" class="small fw-semibold text-dark text-decoration-none hover:text-indigo-600">
-                                                        {{ $payment->lease->tenant->full_name ?? 'Inquilino General' }}
+                                                    <a href="{{ route('tenants.edit', $payment->lease->tenant_id) }}" onclick="event.stopPropagation()" class="nr-sub text-decoration-none">
+                                                        {{ $payment->lease->tenant->full_name ?? 'Inquilino General' }} · #{{ $payment->lease_id }}
                                                     </a>
                                                 @else
-                                                    <div class="small fw-semibold text-dark">
-                                                        {{ $payment->lease->tenant->full_name ?? 'Inquilino General' }}
-                                                    </div>
+                                                    <span class="nr-sub">{{ $payment->lease->tenant->full_name ?? 'Inquilino General' }} · #{{ $payment->lease_id }}</span>
                                                 @endif
                                             </td>
                                             <td>
-                                                <a href="{{ route('payments.edit', $payment) }}" class="fw-bold text-dark heading-font text-decoration-none hover:text-indigo-600">
-                                                    ${{ number_format($payment->amount, 2) }}
-                                                </a>
+                                                <span class="nr-num" style="font-size: 0.95rem;">${{ number_format($payment->amount, 2) }}</span>
                                                 @if($payment->late_fee_applied > 0)
-                                                    <div class="text-danger small" style="font-size: 0.72rem;">+${{ number_format($payment->late_fee_applied, 2) }} mora</div>
+                                                    <span class="nr-sub" style="color: var(--nr-bad);">+${{ number_format($payment->late_fee_applied, 2) }} mora</span>
                                                 @endif
                                             </td>
                                             <td>
                                                 @if($payment->status === 'paid')
-                                                    <span class="badge rounded-pill px-2.5 py-1 small" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-weight: 700;">
-                                                        <i class="fa-solid fa-check me-1 text-emerald-600"></i> <span x-text="t('status_paid')" style="color: #000000 !important;">Pagado</span>
-                                                    </span>
+                                                    <span class="nr-chip is-ok"><span x-text="t('status_paid')">Pagado</span></span>
                                                 @elseif($payment->status === 'partial')
-                                                    <span class="badge rounded-pill px-2.5 py-1 small" style="background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 700;">
-                                                        <i class="fa-solid fa-hourglass-half me-1 text-amber-600"></i> <span x-text="t('status_partial')" style="color: #000000 !important;">Parcial</span>
-                                                    </span>
+                                                    <span class="nr-chip is-warn"><span x-text="t('status_partial')">Parcial</span></span>
                                                 @elseif($payment->status === 'overdue')
-                                                    <span class="badge rounded-pill px-2.5 py-1 small" style="background: #ffe4e6; border: 1px solid #fecdd3; color: #000000 !important; font-weight: 700;">
-                                                        <i class="fa-solid fa-circle-exclamation me-1 text-rose-600"></i> <span style="color: #000000 !important;">Vencido</span>
-                                                    </span>
+                                                    <span class="nr-chip is-bad"><span x-text="currentLang === 'es' ? 'Vencido' : 'Overdue'">Vencido</span></span>
                                                 @else
-                                                    <span class="badge rounded-pill px-2.5 py-1 small" style="background: #eef2ff; border: 1px solid #c7d2fe; color: #000000 !important; font-weight: 700;">
-                                                        <i class="fa-solid fa-clock me-1 text-indigo-600"></i> <span x-text="t('status_pending')" style="color: #000000 !important;">Pendiente</span>
-                                                    </span>
+                                                    <span class="nr-chip is-brand"><span x-text="t('status_pending')">Pendiente</span></span>
                                                 @endif
                                             </td>
                                             <td>
-                                                <div class="small text-dark">{{ $payment->due_date ? $payment->due_date->format('d M, Y') : '-' }}</div>
-                                                <div class="small text-muted moment-from" data-date="{{ $payment->due_date ? $payment->due_date->toIsoString() : '' }}"></div>
+                                                {{ $payment->due_date ? $payment->due_date->format('d/m/Y') : '-' }}
+                                                <span class="nr-sub moment-from" data-date="{{ $payment->due_date ? $payment->due_date->toIsoString() : '' }}"></span>
                                             </td>
-                                            <td class="text-end pe-4" onclick="event.stopPropagation()">
-                                                <div class="d-inline-flex gap-1.5 flex-nowrap">
-                                                    <a href="{{ route('payments.show', $payment) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
-                                                        <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>
+                                            <td class="text-end" onclick="event.stopPropagation()">
+                                                <div class="d-inline-flex gap-1 flex-nowrap">
+                                                    <a href="{{ route('payments.show', $payment) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Ver' : 'View'" aria-label="Ver pago">
+                                                        <i class="fa-regular fa-eye"></i>
                                                     </a>
-                                                    <a href="{{ route('payments.edit', $payment) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-indigo-600 shadow-2xs fw-semibold" style="font-size: 0.78rem;">
-                                                        <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
+                                                    <a href="{{ route('payments.edit', $payment) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Editar' : 'Edit'" aria-label="Editar pago">
+                                                        <i class="fa-solid fa-pen"></i>
                                                     </a>
                                                 </div>
                                             </td>
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="6" class="text-center py-5 text-muted">
-                                                <i class="fa-solid fa-receipt fa-2x mb-2 text-slate-300"></i>
-                                                <p class="mb-0 small" x-text="t('dash_no_payments')">No hay pagos registrados aún en el sistema.</p>
+                                            <td colspan="5" class="nr-empty">
+                                                <i class="fa-solid fa-receipt"></i>
+                                                <span x-text="t('dash_no_payments')">No hay pagos registrados aún en el sistema.</span>
                                             </td>
                                         </tr>
                                     @endforelse
@@ -488,93 +301,70 @@
                         </div>
 
                         <!-- TAB 2: Recent Maintenance Tickets -->
-                        <div class="table-responsive flex-grow-1" x-show="activeTab === 'maintenance'" style="display: none;">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead class="table-light text-muted uppercase small" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                        <div class="table-responsive" x-show="activeTab === 'maintenance'" style="display: none; border-radius: 0;">
+                            <table class="nr-table">
+                                <thead>
                                     <tr>
-                                        <th class="ps-4">Incidencia / Solicitud</th>
+                                        <th>Solicitud</th>
                                         <th>Inmueble</th>
-                                        <th>Inquilino</th>
                                         <th>Prioridad</th>
                                         <th>Estado</th>
-                                        <th class="text-end pe-4">Acción</th>
+                                        <th class="text-end">Acción</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @if(isset($recentMaintenance) && $recentMaintenance->isNotEmpty())
                                         @foreach($recentMaintenance as $ticket)
                                             <tr class="clickable-row" onclick="window.location='{{ route('maintenance.edit', $ticket) }}'">
-                                                <td class="ps-4">
-                                                    <a href="{{ route('maintenance.edit', $ticket) }}" class="fw-bold text-dark text-truncate text-decoration-none hover:text-indigo-600 d-block" style="max-width: 200px;">
+                                                <td>
+                                                    <a href="{{ route('maintenance.edit', $ticket) }}" class="fw-semibold text-decoration-none text-truncate d-block" style="max-width: 220px; color: var(--nr-text);">
                                                         {{ $ticket->title }}
                                                     </a>
-                                                    <div class="small text-muted text-truncate" style="max-width: 220px;">
-                                                        {{ Str::limit($ticket->description, 35) }}
-                                                    </div>
+                                                    <span class="nr-sub text-truncate" style="max-width: 220px;">{{ Str::limit($ticket->description, 35) }}</span>
                                                 </td>
                                                 <td>
                                                     @if($ticket->property_id)
-                                                        <a href="{{ route('properties.edit', $ticket->property_id) }}" onclick="event.stopPropagation()" class="small fw-semibold text-dark text-decoration-none hover:text-indigo-600">
+                                                        <a href="{{ route('properties.edit', $ticket->property_id) }}" onclick="event.stopPropagation()" class="text-decoration-none" style="color: var(--nr-text);">
                                                             {{ $ticket->property->name ?? 'Propiedad General' }}
                                                         </a>
                                                     @else
-                                                        <div class="small fw-semibold text-dark">
-                                                            {{ $ticket->property->name ?? 'Propiedad General' }}
-                                                        </div>
+                                                        {{ $ticket->property->name ?? 'Propiedad General' }}
                                                     @endif
-                                                </td>
-                                                <td>
                                                     @if($ticket->tenant_id)
-                                                        <a href="{{ route('tenants.edit', $ticket->tenant_id) }}" onclick="event.stopPropagation()" class="small text-muted text-decoration-none hover:text-indigo-600">
+                                                        <a href="{{ route('tenants.edit', $ticket->tenant_id) }}" onclick="event.stopPropagation()" class="nr-sub text-decoration-none">
                                                             {{ $ticket->tenant->full_name ?? 'Inquilino General' }}
                                                         </a>
                                                     @else
-                                                        <div class="small text-muted">
-                                                            {{ $ticket->tenant->full_name ?? 'Inquilino General' }}
-                                                        </div>
+                                                        <span class="nr-sub">{{ $ticket->tenant->full_name ?? 'Inquilino General' }}</span>
                                                     @endif
                                                 </td>
                                                 <td>
                                                     @if($ticket->priority === 'emergency')
-                                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #ffe4e6; border: 1px solid #fecdd3; color: #000000 !important; font-weight: 700;">
-                                                            Emergencia
-                                                        </span>
+                                                        <span class="nr-chip is-bad">Emergencia</span>
                                                     @elseif($ticket->priority === 'high')
-                                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #ffedd5; border: 1px solid #fed7aa; color: #000000 !important; font-weight: 700;">
-                                                            Alta
-                                                        </span>
+                                                        <span class="nr-chip is-warn">Alta</span>
                                                     @elseif($ticket->priority === 'medium')
-                                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 700;">
-                                                            Media
-                                                        </span>
+                                                        <span class="nr-chip is-brand">Media</span>
                                                     @else
-                                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #000000 !important; font-weight: 700;">
-                                                            Baja
-                                                        </span>
+                                                        <span class="nr-chip">Baja</span>
                                                     @endif
                                                 </td>
                                                 <td>
                                                     @if($ticket->status === 'resolved' || $ticket->status === 'completed')
-                                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-weight: 700;">
-                                                            Resuelto
-                                                        </span>
+                                                        <span class="nr-chip is-ok">Resuelto</span>
                                                     @elseif($ticket->status === 'in_progress')
-                                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #eef2ff; border: 1px solid #c7d2fe; color: #000000 !important; font-weight: 700;">
-                                                            En Proceso
-                                                        </span>
+                                                        <span class="nr-chip is-brand">En Proceso</span>
                                                     @else
-                                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 700;">
-                                                            Pendiente
-                                                        </span>
+                                                        <span class="nr-chip is-warn">Pendiente</span>
                                                     @endif
                                                 </td>
-                                                <td class="text-end pe-4" onclick="event.stopPropagation()">
-                                                    <div class="d-inline-flex gap-1.5 flex-nowrap">
-                                                        <a href="{{ route('maintenance.show', $ticket) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
-                                                            <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>
+                                                <td class="text-end" onclick="event.stopPropagation()">
+                                                    <div class="d-inline-flex gap-1 flex-nowrap">
+                                                        <a href="{{ route('maintenance.show', $ticket) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Ver' : 'View'" aria-label="Ver solicitud">
+                                                            <i class="fa-regular fa-eye"></i>
                                                         </a>
-                                                        <a href="{{ route('maintenance.edit', $ticket) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-indigo-600 shadow-2xs fw-semibold" style="font-size: 0.78rem;">
-                                                            <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
+                                                        <a href="{{ route('maintenance.edit', $ticket) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Editar' : 'Edit'" aria-label="Editar solicitud">
+                                                            <i class="fa-solid fa-pen"></i>
                                                         </a>
                                                     </div>
                                                 </td>
@@ -582,9 +372,9 @@
                                         @endforeach
                                     @else
                                         <tr>
-                                            <td colspan="6" class="text-center py-5 text-muted">
-                                                <i class="fa-solid fa-screwdriver-wrench fa-2x mb-2 text-slate-300"></i>
-                                                <p class="mb-0 small">No hay solicitudes de mantenimiento registradas.</p>
+                                            <td colspan="5" class="nr-empty">
+                                                <i class="fa-solid fa-screwdriver-wrench"></i>
+                                                No hay solicitudes de mantenimiento registradas.
                                             </td>
                                         </tr>
                                     @endif
@@ -594,110 +384,62 @@
                     </div>
                 </div>
 
-                <!-- Right Column: Portfolio Health & Recent Leases -->
+                <!-- Right column: occupancy and recent leases -->
                 <div class="col-lg-4">
-                    <!-- Portfolio Health Widget -->
-                    <div class="bg-white rounded-4 border shadow-2xs mb-4 p-4">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h5 class="heading-font fw-bold text-dark mb-0 d-flex align-items-center gap-2">
-                                <i class="fa-solid fa-chart-pie text-purple-600"></i>
-                                <span x-text="t('dash_health_title')">Salud del Portafolio</span>
-                            </h5>
-                            <span class="badge rounded-pill px-2.5 py-1" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-weight: 700; font-size: 0.72rem;">
-                                {{ $occRate }}% Ocupación
-                            </span>
+                    <div class="nr-card mb-4">
+                        <div class="nr-card-head">
+                            <h2 class="nr-title" x-text="t('dash_health_title')">Ocupación</h2>
+                            <span class="nr-chip is-ok is-plain">{{ $occRate }}% <span x-text="t('kpi_occupancy')">ocupación</span></span>
                         </div>
-
-                        <!-- Occupancy Bar -->
-                        <div class="mb-3">
-                            <div class="d-flex justify-content-between small mb-1">
-                                <span class="text-muted" x-text="t('dash_occupancy_rate')">Tasa de Ocupación</span>
-                                <strong class="text-dark">{{ $occRate }}%</strong>
+                        <div class="p-4">
+                            <div class="nr-meter mb-3" role="progressbar" aria-valuenow="{{ $occRate }}" aria-valuemin="0" aria-valuemax="100" aria-label="Tasa de ocupación">
+                                <span style="width: {{ $occRate }}%;"></span>
                             </div>
-                            <div class="progress" style="height: 9px; border-radius: 9999px; background: #f1f5f9;">
-                                <div class="progress-bar" role="progressbar"
-                                     style="width: {{ $occRate }}%; background: linear-gradient(90deg, #10b981 0%, #059669 100%); border-radius: 9999px;"></div>
+                            <div class="d-flex justify-content-between" style="font-size: 0.84rem; color: var(--nr-muted);">
+                                <span><strong style="color: var(--nr-text);">{{ $occupied }}</strong> <span x-text="currentLang === 'es' ? 'ocupadas' : 'occupied'">ocupadas</span></span>
+                                <span><strong style="color: var(--nr-text);">{{ $available }}</strong> <span x-text="currentLang === 'es' ? 'disponibles' : 'available'">disponibles</span></span>
+                                <span><strong style="color: var(--nr-text);">{{ $totalProperties }}</strong> total</span>
                             </div>
-                        </div>
-
-                        <!-- Summary financial rows -->
-                        <div class="d-flex flex-column gap-2 small text-muted pt-3 border-top">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span x-text="t('dash_stat_total_balance')">Balance Total Pendiente:</span>
-                                <strong class="text-dark fs-6">${{ number_format($totalBalance, 2) }}</strong>
+                            <div class="d-grid gap-2 mt-4">
+                                <a href="{{ route('payments.index') }}" class="nr-btn">
+                                    <i class="fa-solid fa-calculator" style="color: var(--nr-brand);"></i>
+                                    <span x-text="t('dash_btn_audit')">Conciliación de Cartera</span>
+                                </a>
+                                <a href="{{ route('reports.index') }}" class="nr-btn">
+                                    <i class="fa-solid fa-file-lines" style="color: var(--nr-brand);"></i>
+                                    <span x-text="t('dash_btn_reports')">Centro de Reportes PDF/Excel</span>
+                                </a>
                             </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span x-text="t('dash_stat_total_due')">Total Exigible en Cartera:</span>
-                                <strong class="text-slate-700">${{ number_format($totalDue, 2) }}</strong>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span x-text="t('dash_kpi_revenue')">Recaudación Cobrada:</span>
-                                <strong class="text-emerald-700">${{ number_format($totalCollected ?? 0, 2) }}</strong>
-                            </div>
-                        </div>
-
-                        <div class="d-grid gap-2 mt-4">
-                            <a href="{{ route('payments.index') }}" class="btn btn-outline-dark rounded-3 fw-semibold small py-2 d-flex align-items-center justify-content-center gap-2 text-decoration-none shadow-2xs">
-                                <i class="fa-solid fa-calculator text-indigo-600"></i>
-                                <span x-text="t('dash_btn_audit')">Conciliación de Cartera</span>
-                            </a>
-                            <a href="{{ route('reports.index') }}" class="btn btn-light border rounded-3 fw-semibold small py-2 d-flex align-items-center justify-content-center gap-2 text-decoration-none shadow-2xs hover:bg-slate-100">
-                                <i class="fa-solid fa-file-pdf text-rose-500"></i>
-                                <span x-text="t('dash_btn_reports')">Centro de Reportes PDF/Excel</span>
-                            </a>
                         </div>
                     </div>
 
-                    <!-- Recent Leases Card -->
-                    <div class="bg-white rounded-4 border shadow-2xs p-4">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h5 class="heading-font fw-bold text-dark mb-0 d-flex align-items-center gap-2">
-                                <i class="fa-solid fa-file-contract text-emerald-600"></i>
-                                <span x-text="t('dash_recent_leases_title')">Contratos Recientes</span>
-                            </h5>
-                            <a href="{{ route('leases.index') }}" class="small text-decoration-none text-indigo-600 fw-semibold" x-text="t('dash_view_all_leases')">
-                                Ver todos
-                            </a>
+                    <div class="nr-card overflow-hidden">
+                        <div class="nr-card-head">
+                            <h2 class="nr-title" x-text="t('dash_recent_leases_title')">Contratos Recientes</h2>
+                            <a href="{{ route('leases.index') }}" class="text-decoration-none fw-semibold" style="font-size: 0.82rem; color: var(--nr-brand);" x-text="t('dash_view_all_leases')">Ver todos</a>
                         </div>
-
-                        <div class="d-flex flex-column gap-3">
-                            @forelse($recentLeases as $lease)
-                                <div class="p-3 rounded-3 border bg-light bg-opacity-50 clickable-row" onclick="window.location='{{ route('leases.edit', $lease) }}'">
-                                    <div class="d-flex justify-content-between align-items-start mb-1">
-                                        <a href="{{ route('leases.edit', $lease) }}" class="fw-bold text-dark small text-truncate text-decoration-none hover:text-indigo-600 d-block" style="max-width: 160px;">
-                                            {{ $lease->property->name ?? 'Propiedad #'.$lease->property_id }}
+                        @forelse($recentLeases as $lease)
+                            <div class="nr-row clickable-row" onclick="window.location='{{ route('leases.edit', $lease) }}'">
+                                <div class="nr-row-main">
+                                    <a href="{{ route('leases.edit', $lease) }}" class="nr-row-title">
+                                        {{ $lease->property->name ?? 'Propiedad #'.$lease->property_id }}
+                                    </a>
+                                    @if($lease->tenant_id)
+                                        <a href="{{ route('tenants.edit', $lease->tenant_id) }}" onclick="event.stopPropagation()" class="nr-row-meta text-decoration-none">
+                                            {{ $lease->tenant->full_name ?? 'Inquilino' }}
                                         </a>
-                                        <span class="badge rounded-pill small" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #000000 !important; font-weight: 700; font-size: 0.72rem;">
-                                            {{ ucfirst($lease->status) }}
-                                        </span>
-                                    </div>
-                                    <div class="small text-muted mb-2">
-                                        @if($lease->tenant_id)
-                                            <a href="{{ route('tenants.edit', $lease->tenant_id) }}" onclick="event.stopPropagation()" class="text-decoration-none text-muted hover:text-dark">
-                                                <i class="fa-solid fa-user me-1 text-slate-400"></i> {{ $lease->tenant->full_name ?? 'Inquilino' }}
-                                            </a>
-                                        @else
-                                            <i class="fa-solid fa-user me-1 text-slate-400"></i> {{ $lease->tenant->full_name ?? 'Inquilino' }}
-                                        @endif
-                                    </div>
-                                    <div class="d-flex justify-content-between align-items-center pt-2 border-top border-slate-200 small">
-                                        <span class="fw-bold text-indigo-600">${{ number_format($lease->monthly_rent, 2) }}<span class="text-muted fw-normal">/mo</span></span>
-                                        <div class="d-inline-flex gap-2 align-items-center" onclick="event.stopPropagation()">
-                                            <a href="{{ route('leases.show', $lease) }}" class="text-decoration-none text-muted hover:text-dark fw-semibold" style="font-size: 0.75rem;">
-                                                Detalle <i class="fa-solid fa-angle-right ms-0.5"></i>
-                                            </a>
-                                            <a href="{{ route('leases.edit', $lease) }}" class="btn btn-xs btn-light border rounded-pill px-2 py-0.5 text-indigo-600 fw-semibold" style="font-size: 0.72rem;">
-                                                <i class="fa-solid fa-pen-to-square me-1"></i> <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
-                                            </a>
-                                        </div>
-                                    </div>
+                                    @else
+                                        <span class="nr-row-meta">{{ $lease->tenant->full_name ?? 'Inquilino' }}</span>
+                                    @endif
                                 </div>
-                            @empty
-                                <div class="text-center py-4 text-muted small">
-                                    <p class="mb-0" x-text="t('dash_no_leases')">No hay contratos registrados aún.</p>
+                                <div class="text-end flex-shrink-0">
+                                    <span class="nr-num d-block" style="font-size: 0.95rem;">${{ number_format($lease->monthly_rent, 2) }}</span>
+                                    <a href="{{ route('leases.show', $lease) }}" onclick="event.stopPropagation()" class="nr-row-meta text-decoration-none">{{ ['active' => 'Activo', 'draft' => 'Borrador', 'expired' => 'Vencido', 'terminated' => 'Terminado'][$lease->status] ?? ucfirst($lease->status) }}</a>
                                 </div>
-                            @endforelse
-                        </div>
+                            </div>
+                        @empty
+                            <div class="nr-empty" x-text="t('dash_no_leases')">No hay contratos registrados aún.</div>
+                        @endforelse
                     </div>
                 </div>
             </div>
@@ -924,10 +666,19 @@
                 const headerEl = document.getElementById('dash-moment-header');
                 if (headerEl) headerEl.textContent = window.moment().format('LT · ll');
 
+                const relativeLang = localStorage.getItem('nolascorent_lang') === 'en' ? 'en' : 'es';
+                const relative = new Intl.RelativeTimeFormat(relativeLang, { numeric: 'auto' });
                 document.querySelectorAll('.moment-from').forEach(e => {
-                    if (e.dataset.date) {
-                        e.textContent = window.moment(e.dataset.date).fromNow();
+                    if (! e.dataset.date) {
+                        return;
                     }
+                    const days = Math.round((new Date(e.dataset.date) - new Date()) / 86400000);
+                    const abs = Math.abs(days);
+                    e.textContent = abs < 31
+                        ? relative.format(days, 'day')
+                        : abs < 365
+                            ? relative.format(Math.round(days / 30), 'month')
+                            : relative.format(Math.round(days / 365), 'year');
                 });
             }
 

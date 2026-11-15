@@ -54,17 +54,15 @@
             transition: all 0.3s ease;
         }
 
-        /* Modern 2D SaaS Enterprise Hero Canvas with Blueprint Dot-Grid */
+        /* Hero: brand photograph under a dusk overlay */
         .hero-mesh {
             position: relative;
-            background-color: #090d16;
-            background-image: 
-                radial-gradient(rgba(99, 102, 241, 0.22) 1.2px, transparent 1.2px),
-                linear-gradient(180deg, rgba(9, 13, 22, 0.94) 0%, rgba(15, 23, 42, 0.97) 100%),
+            background-color: #0b1324;
+            background-image:
+                linear-gradient(180deg, rgba(11, 19, 36, 0.76) 0%, rgba(11, 19, 36, 0.56) 46%, rgba(11, 19, 36, 0.92) 100%),
                 url('/images/apartment_interior_bg.jpg');
-            background-size: 28px 28px, 100% 100%, cover;
-            background-position: 0 0, center center, center center;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background-size: cover;
+            background-position: center;
         }
 
         /* Corporate badge */
@@ -315,6 +313,167 @@
             display: block;
         }
     </style>
+    <x-ui-styles />
+    <style>
+        body { background: #ffffff; }
+
+        .glass-navbar {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--nr-line);
+        }
+
+        /* Hero */
+        .lp-hero-inner { max-width: 980px; padding: 104px 0 96px; }
+        .lp-hero-title {
+            font-weight: 600;
+            font-size: clamp(2.1rem, 4.7vw, 3.6rem);
+            line-height: 1.06;
+            letter-spacing: -0.035em;
+            margin-bottom: 22px;
+        }
+        .lp-hero-sub { max-width: 620px; color: rgba(255, 255, 255, 0.86); font-size: 1.08rem; line-height: 1.6; margin-bottom: 34px; }
+        .lp-access { max-width: 540px; text-align: left; }
+        .lp-access-label { display: block; margin-bottom: 8px; color: #ffffff; font-size: 0.9rem; font-weight: 600; }
+        .lp-access-field {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 7px 7px 18px;
+            background: #ffffff;
+            border-radius: 14px;
+            box-shadow: 0 28px 56px -20px rgba(0, 0, 0, 0.7);
+        }
+        .lp-access-field:focus-within { box-shadow: 0 0 0 3px var(--nr-lamp), 0 28px 56px -20px rgba(0, 0, 0, 0.7); }
+        .lp-access-field > i { color: var(--nr-faint); }
+        .lp-access-field input,
+        .lp-access-field input:focus {
+            flex: 1;
+            min-width: 0;
+            padding: 10px 6px;
+            border: 0 !important;
+            outline: 0 !important;
+            box-shadow: none !important;
+            background: transparent;
+            color: var(--nr-text);
+            font-size: 1rem;
+        }
+        .lp-hero-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 28px; margin-top: 24px; }
+        .lp-hero-links a {
+            color: #ffffff;
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-decoration: underline;
+            text-decoration-color: rgba(255, 255, 255, 0.4);
+            text-underline-offset: 5px;
+        }
+        .lp-hero-links a:hover { color: var(--nr-lamp); text-decoration-color: var(--nr-lamp); }
+
+        /* Sections */
+        .lp-section { padding: 92px 0; }
+        .lp-section-head {
+            display: grid;
+            grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+            gap: 20px 64px;
+            align-items: end;
+            margin-bottom: 48px;
+        }
+        .lp-h2 {
+            margin: 0;
+            font-weight: 600;
+            font-size: clamp(1.7rem, 3.2vw, 2.55rem);
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            color: var(--nr-text);
+            text-wrap: balance;
+        }
+        .lp-lead { margin: 0; max-width: 60ch; color: var(--nr-muted); font-size: 1.02rem; line-height: 1.65; }
+
+        .lp-pillars { border-top: 1px solid var(--nr-line); border-bottom: 1px solid var(--nr-line); }
+        .lp-pillar { height: 100%; padding: 34px 32px 34px 0; }
+        .lp-pillars > div + div .lp-pillar { padding-left: 32px; border-left: 1px solid var(--nr-line); }
+        .lp-pillar > i { display: block; margin-bottom: 18px; color: var(--nr-brand); font-size: 1.2rem; }
+        .lp-pillar h3,
+        .lp-benefit h3 { margin: 0 0 8px; font-family: 'Outfit', sans-serif; font-weight: 600; letter-spacing: -0.02em; color: var(--nr-text); }
+        .lp-pillar h3 { font-size: 1.18rem; }
+        .lp-pillar p,
+        .lp-benefit p { margin: 0; color: var(--nr-muted); font-size: 0.94rem; line-height: 1.6; }
+
+        .lp-access-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-top: 40px;
+            padding: 24px 28px;
+            border-radius: var(--nr-radius);
+            background: var(--nr-brand-tint);
+        }
+
+        /* Property cards */
+        .property-card {
+            border: 1px solid var(--nr-line);
+            border-radius: 16px;
+            box-shadow: var(--nr-shadow);
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .property-card:hover { transform: none; border-color: #cfd6e2; box-shadow: var(--nr-shadow-lift); }
+        .property-card .card-img-wrap { height: 230px; background: var(--nr-ink); }
+        .property-card:hover .card-img-wrap img { transform: none; }
+        .lp-status {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.94);
+            color: var(--nr-text);
+            font-size: 0.76rem;
+            font-weight: 600;
+        }
+        .lp-status.is-available { background: var(--nr-ok); color: #ffffff; }
+        .lp-card-body { display: flex; flex-direction: column; flex-grow: 1; padding: 20px 22px 22px; }
+        .lp-card-title { margin: 0 0 2px; font-size: 1.12rem; font-weight: 600; color: var(--nr-text); }
+        .lp-card-place { font-size: 0.84rem; color: var(--nr-muted); }
+        .lp-price { font-size: 1.2rem; }
+        .lp-per { font-size: 0.76rem; color: var(--nr-muted); }
+        .lp-card-desc { min-height: 2.75rem; margin: 14px 0; color: var(--nr-muted); font-size: 0.88rem; line-height: 1.55; }
+        .text-truncate-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .lp-card-meta { display: flex; gap: 20px; padding: 12px 0; border-top: 1px solid var(--nr-line-soft); font-size: 0.86rem; color: var(--nr-text); }
+        .lp-card-meta i { margin-right: 4px; color: var(--nr-faint); }
+        .lp-card-state {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 0 16px;
+            border-top: 1px solid var(--nr-line-soft);
+            font-size: 0.86rem;
+            color: var(--nr-muted);
+        }
+
+        /* Benefits */
+        .lp-benefit { display: flex; gap: 16px; }
+        .lp-benefit h3 { font-size: 1.02rem; }
+
+        /* Closing call to action */
+        .lp-cta { padding: 88px 0; background: var(--nr-ink); text-align: center; }
+
+        @media (max-width: 767.98px) {
+            .lp-hero-inner { padding: 60px 0 56px; }
+            .lp-hero-sub { font-size: 1rem; }
+            .lp-access-field { flex-wrap: wrap; padding: 8px; }
+            .lp-access-field > i { margin-left: 10px; }
+            .lp-access-field .nr-btn { width: 100%; }
+            .lp-section { padding: 60px 0; }
+            .lp-section-head { grid-template-columns: minmax(0, 1fr); margin-bottom: 32px; }
+            .lp-pillar { padding: 26px 0; }
+            .lp-pillars > div + div .lp-pillar { padding-left: 0; border-left: 0; border-top: 1px solid var(--nr-line); }
+            .lp-access-banner { flex-direction: column; align-items: stretch; padding: 22px; }
+            .lp-cta { padding: 64px 0; }
+        }
+    </style>
 </head>
 <body x-data="landingApp()">
 
@@ -369,166 +528,108 @@
         </div>
     </nav>
 
-    <!-- Hero Section: Modern 2D Enterprise Split-Screen -->
-    <header id="hero" class="hero-mesh py-5 border-bottom position-relative overflow-hidden">
-        <!-- Blueprint subtle 2D grid line overlay -->
-        <div class="position-absolute top-0 start-0 w-100 h-100 pointer-events-none" style="opacity: 0.25; background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px); background-size: 72px 72px;"></div>
+    <!-- Hero: the photograph carries the mood, the access field is the one action -->
+    <header id="hero" class="hero-mesh position-relative">
+        <div class="container position-relative" style="z-index: 2;">
+            <div class="lp-hero-inner text-center mx-auto">
+                <h1 class="heading-font text-white lp-hero-title">
+                    <span x-text="t('hero_title_1')">Tu hogar en línea,</span><br>
+                    <span x-text="t('hero_title_2')">sin contraseñas ni complicaciones.</span>
+                </h1>
 
-        <div class="container py-4 py-lg-5 position-relative" style="z-index: 2;">
-            <div class="row justify-content-center text-center">
-                <!-- Main Centered Column: Value Prop & Direct Access Form -->
-                <div class="col-lg-10 col-xl-8">
-                    <!-- Secure Connection 2D Badge (Hidden on mobile) -->
-                    <div class="py-1.5 px-3 rounded-pill border d-inline-flex align-items-center gap-2 mb-3 shadow-2xs" style="background: rgba(15, 23, 42, 0.85); border-color: rgba(99, 102, 241, 0.4) !important;">
-                        <i class="fa-solid fa-house-user text-indigo-300" style="font-size: 0.78rem;"></i>
-                        <span class="small fw-bold text-uppercase tracking-wider" style="color: #cbd5e1; font-size: 0.72rem;" x-text="t('live_db_connected')">
-                            Portal del Inquilino · Conexión Segura
-                        </span>
+                <p class="lp-hero-sub mx-auto" x-text="t('hero_subtitle')">
+                    Consulta tu estado de cuenta, descarga tus contratos oficiales, revisa tus recibos y solicita mantenimiento directamente con tu enlace seguro y confidencial.
+                </p>
+
+                <!-- Tenant access (login with tenant ID) -->
+                <form @submit.prevent="accessTenantPortal()" class="lp-access mx-auto">
+                    <label for="hero-tenant-id" class="lp-access-label" x-text="t('hero_token_label')">Entra con tu ID de inquilino</label>
+                    <div class="lp-access-field">
+                        <i class="fa-solid fa-key" aria-hidden="true"></i>
+                        <input id="hero-tenant-id" type="text" x-model="tenantTokenInput" required :placeholder="t('modal_token_placeholder')">
+                        <button type="submit" class="nr-btn is-primary is-lg">
+                            <span x-text="t('modal_token_submit')">Ingresar</span>
+                        </button>
                     </div>
+                </form>
 
-                    <!-- 2D High-Impact Headline with single h1 for SEO (Hidden on mobile) -->
-                    <h1 class="heading-font fw-extrabold text-white mb-3" style="font-size: clamp(1.9rem, 4vw, 3.4rem); letter-spacing: -0.035em; line-height: 1.15;">
-                        <span x-text="t('hero_title_1')">Tu Hogar en Línea, Pagos y Soporte</span><br>
-                        <span style="background: linear-gradient(135deg, #a5b4fc 0%, #38bdf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;" x-text="t('hero_title_2')">Sin Contraseñas ni Complicaciones.</span>
-                    </h1>
-
-                    <!-- Subtitle (Hidden on mobile) -->
-                    <p class="mb-4 text-slate-300 mx-auto" style="max-width: 680px; font-size: clamp(1rem, 1.6vw, 1.1rem); line-height: 1.65; color: #cbd5e1;" x-text="t('hero_subtitle')">
-                        Consulta tu estado de cuenta, descarga tus contratos oficiales, revisa tus recibos y solicita mantenimiento directamente con tu enlace seguro y confidencial.
-                    </p>
-
-                    <!-- Instant Tenant Access Input Box in Hero (Login with Tenant ID) -->
-                    <div class="card border-0 mb-4 p-3 p-md-3.5 text-start mx-auto" style="max-width: 560px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.18) !important; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);">
-                        <div class="d-flex align-items-center justify-content-between mb-2">
-                            <div class="d-flex align-items-center gap-2 text-white">
-                                <i class="fa-solid fa-id-card text-indigo-400"></i>
-                                <span class="fw-bold small text-uppercase tracking-wider" style="font-size: 0.78rem;" x-text="t('hero_token_label')">Ingreso al Portal con tu ID de Inquilino</span>
-                            </div>
-                        </div>
-                        <form @submit.prevent="accessTenantPortal()" class="d-flex flex-column flex-sm-row gap-2">
-                            <input type="text"
-                                   x-model="tenantTokenInput"
-                                   class="form-control py-2.5 px-3 border-0 bg-white"
-                                   style="border-radius: 10px; font-size: 0.95rem;"
-                                   required
-                                   :placeholder="t('modal_token_placeholder')">
-                            <button type="submit" class="btn-corp-primary py-2.5 px-4 text-nowrap" style="border-radius: 10px;">
-                                <i class="fa-solid fa-arrow-right-to-bracket me-1"></i>
-                                <span x-text="t('modal_token_submit')">Ingresar</span>
-                            </button>
-                        </form>
-                    </div>
-
-                    <!-- Secondary CTAs -->
-                    <div class="d-flex flex-wrap justify-content-center gap-2.5">
-                        <a href="#portal" class="btn py-2 px-3.5 fs-6 fw-semibold rounded-3 text-white border transition shadow-2xs d-inline-flex align-items-center gap-2" style="background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border-color: rgba(255, 255, 255, 0.25) !important;">
-                            <i class="fa-solid fa-circle-question text-indigo-300"></i>
-                            <span x-text="t('hero_cta_benefits')">Beneficios para Inquilinos</span>
-                        </a>
-                        <a href="#portfolio" class="btn py-2 px-3.5 fs-6 fw-semibold rounded-3 text-white border transition shadow-2xs d-inline-flex align-items-center gap-2" style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(10px); border-color: rgba(255, 255, 255, 0.2) !important;">
-                            <i class="fa-solid fa-building text-emerald-300"></i>
-                            <span x-text="t('hero_cta_explore')">Explorar Propiedades Disponibles</span>
-                        </a>
-                    </div>
+                <div class="lp-hero-links">
+                    <a href="#portal" x-text="t('hero_cta_benefits')">Beneficios para Inquilinos</a>
+                    <a href="#portfolio" x-text="t('hero_cta_explore')">Explorar Propiedades Disponibles</a>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- Tenant Portal Showcase: Core Experience First -->
-    <section id="portal" class="py-5 bg-white border-bottom">
-        <div class="container py-4">
-            <div class="text-center max-w-3xl mx-auto mb-5">
-                <span class="corp-badge corp-badge-success mb-3" x-text="t('portal_badge')">EXPERIENCIA PARA INQUILINOS</span>
-                <h2 class="heading-font fw-bold fs-1 text-dark mb-3" style="letter-spacing: -0.03em;" x-text="t('portal_title_1')">
-                    Portal de Autoservicio del Inquilino
-                </h2>
-                <p class="text-muted fs-6 mb-0" x-text="t('portal_desc')">
+    <!-- Tenant portal: what a tenant can do -->
+    <section id="portal" class="lp-section bg-white">
+        <div class="container">
+            <div class="lp-section-head">
+                <h2 class="heading-font lp-h2" x-text="t('portal_title_1')">Portal de Autoservicio del Inquilino</h2>
+                <p class="lp-lead" x-text="t('portal_desc')">
                     Todo lo que necesitas para tu arrendamiento en un solo lugar: consulta tu contrato oficial, revisa tus fechas de pago sin sorpresas de mora y solicita soporte de mantenimiento en segundos sin necesidad de recordar contraseñas.
                 </p>
             </div>
 
-            <!-- Feature Pillar Cards Grid -->
-            <div class="row g-4 mb-5">
+            <div class="row g-0 lp-pillars">
                 <div class="col-md-4">
-                    <div class="p-4 rounded-4 bg-light border h-100 d-flex flex-column transition hover-lift">
-                        <div class="p-3 rounded-3 bg-white text-indigo-600 shadow-xs mb-3 d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
-                            <i class="fa-solid fa-file-invoice-dollar fs-5"></i>
-                        </div>
-                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('portal_feat_1_title')">Historial de Pagos y Recibos</h4>
-                        <p class="small text-muted mb-0" x-text="t('portal_feat_1_desc')">
-                            Descarga comprobantes de pago emitidos al instante con registro formal y desglose de montos.
-                        </p>
+                    <div class="lp-pillar">
+                        <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i>
+                        <h3 x-text="t('portal_feat_1_title')">Historial de Pagos y Recibos</h3>
+                        <p x-text="t('portal_feat_1_desc')">Descarga comprobantes de pago emitidos al instante con registro formal y desglose de montos.</p>
                     </div>
                 </div>
-
                 <div class="col-md-4">
-                    <div class="p-4 rounded-4 bg-light border h-100 d-flex flex-column transition hover-lift">
-                        <div class="p-3 rounded-3 bg-white text-emerald-600 shadow-xs mb-3 d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
-                            <i class="fa-solid fa-calendar-check fs-5"></i>
-                        </div>
-                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('portal_feat_2_title')">Transparencia en Fechas y Fechas Límite</h4>
-                        <p class="small text-muted mb-0" x-text="t('portal_feat_2_desc')">
-                            Conoce tus días de gracia exactos y la política de tu contrato sin cobros ocultos ni sorpresas.
-                        </p>
+                    <div class="lp-pillar">
+                        <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+                        <h3 x-text="t('portal_feat_2_title')">Transparencia en Fechas y Fechas Límite</h3>
+                        <p x-text="t('portal_feat_2_desc')">Conoce tus días de gracia exactos y la política de tu contrato sin cobros ocultos ni sorpresas.</p>
                     </div>
                 </div>
-
                 <div class="col-md-4">
-                    <div class="p-4 rounded-4 bg-light border h-100 d-flex flex-column transition hover-lift">
-                        <div class="p-3 rounded-3 bg-white text-purple-600 shadow-xs mb-3 d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
-                            <i class="fa-solid fa-wrench fs-5"></i>
-                        </div>
-                        <h4 class="fw-bold fs-5 text-dark mb-2" x-text="t('portal_feat_3_title')">Mantenimiento y Reparaciones 24/7</h4>
-                        <p class="small text-muted mb-0" x-text="t('portal_feat_3_desc')">
-                            Reporta cualquier daño o problema en tu vivienda con seguimiento del estado de reparación en tiempo real.
-                        </p>
+                    <div class="lp-pillar">
+                        <i class="fa-solid fa-wrench" aria-hidden="true"></i>
+                        <h3 x-text="t('portal_feat_3_title')">Mantenimiento y Reparaciones 24/7</h3>
+                        <p x-text="t('portal_feat_3_desc')">Reporta cualquier daño o problema en tu vivienda con seguimiento del estado de reparación en tiempo real.</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Direct Quick Action Banner -->
-            <div class="p-4 rounded-4 border shadow-sm text-center" style="background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);">
-                <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-3 max-w-4xl mx-auto">
-                    <div class="text-md-start">
-                        <h5 class="fw-bold text-dark mb-1" x-text="t('tenant_action_title')">¿Ya eres inquilino en alguna de nuestras propiedades?</h5>
-                        <p class="small text-muted mb-0" x-text="t('tenant_action_subtitle')">Ingresa con tu ID de inquilino para ver tu vivienda, contrato y balance actual.</p>
-                    </div>
-                    <button type="button" class="btn-corp-primary py-2.5 px-4 text-nowrap shadow-sm" data-bs-toggle="modal" data-bs-target="#tenantAccessModal">
-                        <i class="fa-solid fa-id-card me-2"></i>
-                        <span x-text="t('nav_tenant_token_btn')">Ingresar al Portal con tu ID</span>
-                    </button>
+            <div class="lp-access-banner">
+                <div>
+                    <h3 class="heading-font fw-semibold mb-1" style="font-size: 1.15rem; color: var(--nr-text);" x-text="t('tenant_action_title')">¿Ya eres inquilino en alguna de nuestras propiedades?</h3>
+                    <p class="mb-0" style="font-size: 0.92rem; color: var(--nr-muted);" x-text="t('tenant_action_subtitle')">Ingresa con tu ID de inquilino para ver tu vivienda, contrato y balance actual.</p>
                 </div>
+                <button type="button" class="nr-btn is-primary is-lg flex-shrink-0" data-bs-toggle="modal" data-bs-target="#tenantAccessModal">
+                    <i class="fa-solid fa-key" aria-hidden="true"></i>
+                    <span x-text="t('nav_tenant_token_btn')">Ingresar al Portal con tu ID</span>
+                </button>
             </div>
         </div>
     </section>
 
     <!-- Property Portfolio Section (Real Database Records & Live Filters) -->
-    <section id="portfolio" class="py-5" style="background-color: #f8fafc;">
-        <div class="container py-4">
+    <section id="portfolio" class="lp-section" style="background: var(--nr-canvas);">
+        <div class="container">
             <!-- Section Header -->
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-end mb-4 gap-3">
+            <div class="lp-section-head" style="margin-bottom: 28px;">
+                <h2 class="heading-font lp-h2" x-text="t('portfolio_title')">Encuentra tu Próximo Hogar</h2>
                 <div>
-                    <span class="corp-badge corp-badge-primary mb-2" x-text="t('portfolio_badge')">CATÁLOGO REAL DISPONIBLE</span>
-                    <h2 class="heading-font fw-bold fs-2 text-dark mb-1" x-text="t('portfolio_title')">
-                        Encuentra tu Próximo Hogar
-                    </h2>
-                    <p class="text-muted mb-0" x-text="t('portfolio_desc')">
+                    <p class="lp-lead" x-text="t('portfolio_desc')">
                         Explora apartamentos, casas y oficinas disponibles para arrendar con contratos transparentes.
                     </p>
-                </div>
-                <div class="badge bg-white text-dark border p-2 px-3 rounded-pill fw-semibold shadow-xs">
-                    <i class="fa-solid fa-database text-indigo-600 me-2"></i>
-                    <span>{{ $properties->count() }} <span x-text="t('units_registered')">unidades registradas</span></span>
+                    <p class="mb-0 mt-2" style="font-size: 0.86rem; color: var(--nr-faint);">
+                        {{ $properties->count() }} <span x-text="t('units_registered')">unidades registradas</span>
+                    </p>
                 </div>
             </div>
 
             <!-- Dynamic Interactive Filter Bar -->
-            <div class="p-4 bg-white rounded-4 border shadow-sm mb-5">
+            <div class="nr-card p-3 p-md-4 mb-4">
                 <div class="row g-3 align-items-end">
                     <!-- City Filter (from real DB) -->
                     <div class="col-md-3">
-                        <label class="form-label small fw-bold text-muted text-uppercase tracking-wider" x-text="t('filter_city')">Ciudad</label>
+                        <label class="form-label nr-label mb-1" x-text="t('filter_city')">Ciudad</label>
                         <select class="form-select select2-city" x-model="filters.city" @change="applyFilters()">
                             <option value="" x-text="t('filter_all_cities')">Todas las ciudades</option>
                             @foreach ($cities as $city)
@@ -539,7 +640,7 @@
 
                     <!-- Property Type Filter (from real DB) -->
                     <div class="col-md-3">
-                        <label class="form-label small fw-bold text-muted text-uppercase tracking-wider" x-text="t('filter_type')">Tipo de Inmueble</label>
+                        <label class="form-label nr-label mb-1" x-text="t('filter_type')">Tipo de Inmueble</label>
                         <select class="form-select select2-type" x-model="filters.type" @change="applyFilters()">
                             <option value="" x-text="t('filter_all_types')">Todos los tipos</option>
                             @foreach ($propertyTypes as $type)
@@ -550,7 +651,7 @@
 
                     <!-- Status Filter -->
                     <div class="col-md-3">
-                        <label class="form-label small fw-bold text-muted text-uppercase tracking-wider" x-text="t('filter_status')">Estado</label>
+                        <label class="form-label nr-label mb-1" x-text="t('filter_status')">Estado</label>
                         <select class="form-select" x-model="filters.status" @change="applyFilters()" style="border-radius: 10px;">
                             <option value="" x-text="t('filter_all_statuses')">Cualquiera</option>
                             <option value="available" x-text="t('status_available')">Disponible</option>
@@ -560,8 +661,8 @@
 
                     <!-- Reset / Search Action -->
                     <div class="col-md-3">
-                        <button class="btn-corp-secondary w-100" @click="resetFilters()">
-                            <i class="fa-solid fa-arrow-rotate-left"></i>
+                        <button class="nr-btn w-100" style="padding: 9px 16px;" @click="resetFilters()">
+                            <i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i>
                             <span x-text="t('filter_reset')">Limpiar Filtros</span>
                         </button>
                     </div>
@@ -584,96 +685,67 @@
                          x-transition:enter-start="opacity-0 transform scale-95"
                          x-transition:enter-end="opacity-100 transform scale-100">
                         <div class="property-card h-100 d-flex flex-column">
-                            <!-- Image Header (Real Image from Storage or Vector Fallback, No Demo Images) -->
-                            <div class="card-img-wrap position-relative bg-slate-900" style="height: 220px; overflow: hidden;">
+                            <!-- Photo (real image from storage, with a neutral fallback) -->
+                            <div class="card-img-wrap">
                                 @if($property->image_path)
-                                    <img src="{{ $property->image_url }}" alt="{{ $property->name }}" loading="lazy" class="w-100 h-100 object-fit-cover">
+                                    <img src="{{ $property->image_url }}" alt="{{ $property->name }}" loading="lazy"
+                                         onerror="this.hidden = true; this.nextElementSibling.hidden = false;">
+                                    <div class="nr-photo-fallback" hidden><i class="fa-solid fa-building" aria-hidden="true"></i></div>
                                 @else
-                                    <!-- Architectural Vector Fallback (No Demo Stock Images) -->
-                                    <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center p-4 text-center bg-linear-to-br from-slate-800 via-slate-900 to-indigo-950 text-white">
-                                        <div class="w-12 h-12 rounded-full bg-white bg-opacity-10 d-flex align-items-center justify-content-center mb-2">
-                                            <i class="fa-solid fa-city text-indigo-300 fs-4"></i>
-                                        </div>
-                                        <div class="heading-font fw-bold small text-truncate w-100 px-2 mb-0">{{ $property->name }}</div>
-                                        <div class="text-slate-400" style="font-size: 0.72rem;">{{ ucfirst($property->property_type) }} · Nolascorent</div>
-                                    </div>
+                                    <div class="nr-photo-fallback"><i class="fa-solid fa-building" aria-hidden="true"></i></div>
                                 @endif
 
-                                <div class="position-absolute top-3 start-3">
-                                    <span class="badge py-2 px-3 fw-bold rounded-pill text-uppercase shadow-xs"
-                                          style="{{ !$isOccupiedOrRented ? 'background: #10b981; color: white;' : 'background: #334155; color: white;' }}">
-                                        @if(!$isOccupiedOrRented)
-                                            <i class="fa-solid fa-check-circle me-1"></i> <span x-text="t('status_available')">Disponible</span>
-                                        @else
-                                            <i class="fa-solid fa-lock me-1"></i> <span x-text="t('status_occupied_or_rented')">Ocupada / Rentada</span>
-                                        @endif
-                                    </span>
-                                </div>
-                                <div class="position-absolute top-3 end-3">
-                                    <span class="badge bg-dark bg-opacity-75 text-white py-2 px-3 rounded-pill fw-semibold shadow-xs">
-                                        {{ ucfirst($property->property_type) }}
-                                    </span>
-                                </div>
-                                <div class="position-absolute bottom-3 start-3 end-3 p-2 rounded-2" style="background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px);">
-                                    <div class="d-flex justify-content-between align-items-center text-white">
-                                        <div class="small fw-semibold"><i class="fa-solid fa-location-dot me-1 text-indigo-400"></i> {{ $property->city }}, {{ $property->state }}</div>
-                                        <div class="fw-bold heading-font">${{ number_format($property->monthly_rent, 2) }}<span class="small fw-normal text-slate-300">/mo</span></div>
-                                    </div>
-                                </div>
+                                <span class="lp-status {{ ! $isOccupiedOrRented ? 'is-available' : '' }}">
+                                    @if(! $isOccupiedOrRented)
+                                        <span x-text="t('status_available')">Disponible</span>
+                                    @else
+                                        <span x-text="t('status_occupied_or_rented')">Ocupada / Rentada</span>
+                                    @endif
+                                </span>
                             </div>
 
-                            <!-- Card Body -->
-                            <div class="p-4 d-flex flex-column flex-grow-1">
-                                <h3 class="heading-font fw-bold fs-5 text-dark mb-2 text-truncate" title="{{ $property->name }}">
-                                    {{ $property->name }}
-                                </h3>
-                                <p class="text-muted small mb-3 text-truncate-2" style="min-height: 2.6rem;">
+                            <div class="lp-card-body">
+                                <div class="d-flex justify-content-between align-items-start gap-3">
+                                    <div style="min-width: 0;">
+                                        <h3 class="heading-font lp-card-title text-truncate" title="{{ $property->name }}">{{ $property->name }}</h3>
+                                        <div class="lp-card-place text-truncate">{{ $property->city }}, {{ $property->state }} · {{ ucfirst($property->property_type) }}</div>
+                                    </div>
+                                    <div class="text-end flex-shrink-0">
+                                        <div class="nr-num lp-price">${{ number_format($property->monthly_rent, 2) }}</div>
+                                        <div class="lp-per">/mo</div>
+                                    </div>
+                                </div>
+
+                                <p class="lp-card-desc text-truncate-2">
                                     {{ $property->description ?: 'Unidad residencial de alto estándar con mantenimiento gestionado.' }}
                                 </p>
 
-                                <div class="d-flex align-items-center justify-content-between p-2 px-3 bg-light rounded-3 border mb-3 small text-muted">
-                                    <span><i class="fa-solid fa-bed text-indigo-600 me-1"></i> {{ $property->bedrooms }} <span x-text="t('beds_short')">Hab</span></span>
-                                    <span>•</span>
-                                    <span><i class="fa-solid fa-bath text-indigo-600 me-1"></i> {{ $property->bathrooms }} <span x-text="t('baths_short')">Baños</span></span>
-                                    <span>•</span>
-                                    <span><i class="fa-solid fa-hashtag text-indigo-600 me-1"></i> ID #{{ $property->id }}</span>
+                                <div class="lp-card-meta">
+                                    <span><i class="fa-solid fa-bed" aria-hidden="true"></i> {{ $property->bedrooms }} <span x-text="t('beds_short')">Hab</span></span>
+                                    <span><i class="fa-solid fa-bath" aria-hidden="true"></i> {{ $property->bathrooms }} <span x-text="t('baths_short')">Baños</span></span>
                                 </div>
 
-                                <!-- Current Lease and Contact Availability status from DB -->
-                                @if ($isOccupiedOrRented)
-                                    <div class="p-2 px-3 rounded-3 mb-3 small" style="background: #f1f5f9; border-left: 3px solid #64748b;">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <div>
-                                                <i class="fa-solid fa-lock text-slate-500 me-1"></i>
-                                                @if($activeLease && $activeLease->tenant)
-                                                    <span class="text-muted" x-text="t('tenant_label')">Inquilino:</span>
-                                                    <strong class="text-dark">{{ $activeLease->tenant->first_name }} {{ substr($activeLease->tenant->last_name, 0, 1) }}.</strong>
-                                                @else
-                                                    <strong class="text-slate-700" x-text="t('status_occupied_or_rented')">Ocupada / Rentada</strong>
-                                                @endif
-                                            </div>
-                                            <span class="badge bg-slate-200 text-slate-600 fw-normal" style="font-size: 0.68rem;" x-text="t('badge_contact_disabled')">Sin Formulario</span>
-                                        </div>
-                                    </div>
-                                @else
-                                    <div class="p-2 px-3 rounded-3 mb-3 small" style="background: #ecfdf5; border-left: 3px solid #10b981;">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <div>
-                                                <i class="fa-solid fa-key text-emerald-600 me-1"></i>
-                                                <span class="text-emerald-700 fw-semibold" x-text="t('ready_to_lease')">Listo para arrendar</span>
-                                            </div>
-                                            <span class="badge bg-emerald-100 text-emerald-800 fw-normal" style="font-size: 0.68rem;" x-text="t('badge_contact_active')">Contacto Habilitado</span>
-                                        </div>
-                                    </div>
-                                @endif
-
-                                <div class="mt-auto pt-2">
-                                    <button class="btn btn-outline-dark w-100 py-2 rounded-3 fw-semibold small"
-                                            @click="showPropertyModal({{ json_encode($property) }})">
-                                        <i class="fa-solid fa-circle-info me-1"></i>
-                                        <span x-text="t('view_property_details')">Ver Información Completa</span>
-                                    </button>
+                                <!-- Occupancy and contact availability -->
+                                <div class="lp-card-state">
+                                    @if ($isOccupiedOrRented)
+                                        <span>
+                                            @if($activeLease && $activeLease->tenant)
+                                                <span x-text="t('tenant_label')">Inquilino:</span>
+                                                <strong style="color: var(--nr-text);">{{ $activeLease->tenant->first_name }} {{ substr($activeLease->tenant->last_name, 0, 1) }}.</strong>
+                                            @else
+                                                <span x-text="t('status_occupied_or_rented')">Ocupada / Rentada</span>
+                                            @endif
+                                        </span>
+                                        <span class="nr-chip is-plain" x-text="t('badge_contact_disabled')">Sin Formulario</span>
+                                    @else
+                                        <span style="color: #0b7a53; font-weight: 600;" x-text="t('ready_to_lease')">Listo para arrendar</span>
+                                        <span class="nr-chip is-ok is-plain" x-text="t('badge_contact_active')">Contacto Habilitado</span>
+                                    @endif
                                 </div>
+
+                                <button class="nr-btn w-100 mt-auto" @click="showPropertyModal({{ json_encode($property) }})">
+                                    <span x-text="t('view_property_details')">Ver Información Completa</span>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -689,41 +761,36 @@
         </div>
     </section>
 
-    <!-- Tenant Experience Features Grid -->
-    <section id="platform" class="py-5" style="background: linear-gradient(180deg, #f8fafc 0%, #f0f4ff 100%);">
-        <div class="container py-4">
-            <div class="text-center mb-5">
-                <span class="corp-badge corp-badge-primary mb-3" x-text="t('features_badge')">VENTAJAS PARA EL INQUILINO</span>
-                <h2 class="heading-font fw-bold text-dark mb-2" style="font-size: clamp(1.5rem, 3vw, 2.25rem);" x-text="t('features_title')">
-                    Una Experiencia de Arrendamiento Moderna
-                </h2>
-                <p class="text-muted mx-auto" style="max-width: 560px;" x-text="t('features_subtitle')">
+    <!-- Tenant benefits -->
+    <section id="platform" class="lp-section" style="background: var(--nr-canvas);">
+        <div class="container">
+            <div class="lp-section-head">
+                <h2 class="heading-font lp-h2" x-text="t('features_title')">Una Experiencia de Arrendamiento Moderna</h2>
+                <p class="lp-lead" x-text="t('features_subtitle')">
                     Diseñado para que vivir en tu hogar en arriendo sea simple, transparente y sin estrés.
                 </p>
             </div>
 
-            <div class="row g-4">
+            <div class="row g-4 g-lg-5">
                 @php
                     $features = [
-                        ['icon'=>'fa-id-badge','grad'=>'135deg, #eef2ff, #e0e7ff','iconColor'=>'#4f46e5','title'=>"t('feat_1_title')",'desc'=>"t('feat_1_desc')"],
-                        ['icon'=>'fa-file-pdf','grad'=>'135deg, #f0fdf4, #dcfce7','iconColor'=>'#059669','title'=>"t('feat_2_title')",'desc'=>"t('feat_2_desc')"],
-                        ['icon'=>'fa-screwdriver-wrench','grad'=>'135deg, #faf5ff, #ede9fe','iconColor'=>'#7c3aed','title'=>"t('feat_3_title')",'desc'=>"t('feat_3_desc')"],
-                        ['icon'=>'fa-bell','grad'=>'135deg, #fffbeb, #fef3c7','iconColor'=>'#d97706','title'=>"t('feat_4_title')",'desc'=>"t('feat_4_desc')"],
-                        ['icon'=>'fa-chart-line','grad'=>'135deg, #ecfeff, #cffafe','iconColor'=>'#0891b2','title'=>"t('feat_5_title')",'desc'=>"t('feat_5_desc')"],
-                        ['icon'=>'fa-mobile-screen-button','grad'=>'135deg, #fff1f2, #ffe4e6','iconColor'=>'#e11d48','title'=>"t('feat_6_title')",'desc'=>"t('feat_6_desc')"],
+                        ['icon' => 'fa-id-badge', 'title' => "t('feat_1_title')", 'desc' => "t('feat_1_desc')"],
+                        ['icon' => 'fa-file-pdf', 'title' => "t('feat_2_title')", 'desc' => "t('feat_2_desc')"],
+                        ['icon' => 'fa-screwdriver-wrench', 'title' => "t('feat_3_title')", 'desc' => "t('feat_3_desc')"],
+                        ['icon' => 'fa-bell', 'title' => "t('feat_4_title')", 'desc' => "t('feat_4_desc')"],
+                        ['icon' => 'fa-chart-line', 'title' => "t('feat_5_title')", 'desc' => "t('feat_5_desc')"],
+                        ['icon' => 'fa-mobile-screen-button', 'title' => "t('feat_6_title')", 'desc' => "t('feat_6_desc')"],
                     ];
                 @endphp
 
-                @foreach($features as $i => $feat)
-                    <div class="col-lg-4 col-md-6 feat-card-col" style="opacity: 0; transform: translateY(24px); transition: opacity 0.5s ease {{ $i * 0.08 }}s, transform 0.5s ease {{ $i * 0.08 }}s;">
-                        <div class="h-100 p-4 rounded-4" style="background: #ffffff; border: 1px solid #e8edf5; box-shadow: 0 4px 20px rgba(15,23,42,0.05); transition: all 0.3s ease; cursor: default;"
-                             onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 36px rgba(15,23,42,0.1)'; this.style.borderColor='#c7d2fe';"
-                             onmouseout="this.style.transform=''; this.style.boxShadow='0 4px 20px rgba(15,23,42,0.05)'; this.style.borderColor='#e8edf5';">
-                            <div class="d-inline-flex align-items-center justify-content-center rounded-3 mb-3" style="width: 48px; height: 48px; background: linear-gradient({{ $feat['grad'] }});">
-                                <i class="fa-solid {{ $feat['icon'] }}" style="color: {{ $feat['iconColor'] }}; font-size: 1.15rem;"></i>
+                @foreach($features as $feat)
+                    <div class="col-lg-4 col-md-6">
+                        <div class="lp-benefit">
+                            <span class="nr-module-icon" style="--m: var(--nr-brand); --mt: #e4e7fb;"><i class="fa-solid {{ $feat['icon'] }}" aria-hidden="true"></i></span>
+                            <div>
+                                <h3 x-text="{{ $feat['title'] }}"></h3>
+                                <p x-text="{{ $feat['desc'] }}"></p>
                             </div>
-                            <h4 class="fw-bold mb-2" style="font-size: 1rem; color: #0f172a;" x-text="{{ $feat['title'] }}"></h4>
-                            <p class="small mb-0" style="color: #64748b; line-height: 1.6;" x-text="{{ $feat['desc'] }}"></p>
                         </div>
                     </div>
                 @endforeach
@@ -731,39 +798,21 @@
         </div>
     </section>
 
-    <!-- Tenant Dedicated CTA Banner -->
-    <section class="py-5 position-relative overflow-hidden" style="background: linear-gradient(135deg, #090d16 0%, #0f172a 50%, #1e1b4b 100%); color: #ffffff;">
-        <!-- Ambient Orbs -->
-        <div class="position-absolute" style="top: -80px; right: 5%; width: 350px; height: 350px; background: rgba(79,70,229,0.25); filter: blur(80px); border-radius: 50%; pointer-events: none;"></div>
-        <div class="position-absolute" style="bottom: -60px; left: 5%; width: 280px; height: 280px; background: rgba(16,185,129,0.15); filter: blur(70px); border-radius: 50%; pointer-events: none;"></div>
-
-        <div class="container py-4 text-center position-relative" style="z-index: 2;">
-            <div class="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill mb-4" style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); font-size: 0.75rem;">
-                <span class="live-dot"></span>
-                <span class="fw-bold tracking-wider text-uppercase">Portal Activo y Disponible</span>
-            </div>
-            <h2 class="heading-font fw-bold mb-3" style="font-size: clamp(1.6rem, 4vw, 2.5rem); letter-spacing: -0.02em;" x-text="t('cta_banner_title')">
+    <!-- Closing call to action -->
+    <section class="lp-cta">
+        <div class="container">
+            <h2 class="heading-font lp-h2 text-white mx-auto" style="max-width: 720px;" x-text="t('cta_banner_title')">
                 ¿Listo para acceder a tu información de arrendamiento?
             </h2>
-            <p class="mb-4 mx-auto" style="color: #94a3b8; font-size: 1.05rem; max-width: 560px; line-height: 1.65;" x-text="t('cta_banner_desc')">
+            <p class="mx-auto" style="color: rgba(255, 255, 255, 0.78); font-size: 1.05rem; max-width: 560px; line-height: 1.6; margin: 18px auto 32px;" x-text="t('cta_banner_desc')">
                 Ingresa con tu ID de inquilino para consultar recibos, contrato y reportar mantenimiento.
             </p>
             <div class="d-flex justify-content-center gap-3 flex-wrap">
-                <button type="button"
-                        class="btn text-white fw-bold rounded-3 px-4 py-3 d-inline-flex align-items-center gap-2"
-                        style="background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 6px 24px rgba(79,70,229,0.45); font-size: 0.95rem; transition: all 0.2s;"
-                        data-bs-toggle="modal" data-bs-target="#tenantAccessModal"
-                        onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 10px 30px rgba(79,70,229,0.55)'"
-                        onmouseout="this.style.transform=''; this.style.boxShadow='0 6px 24px rgba(79,70,229,0.45)'">
-                    <i class="fa-solid fa-key"></i>
+                <button type="button" class="nr-btn is-lg" style="background: #ffffff; border-color: #ffffff; color: var(--nr-ink);" data-bs-toggle="modal" data-bs-target="#tenantAccessModal">
+                    <i class="fa-solid fa-key" aria-hidden="true"></i>
                     <span x-text="t('nav_tenant_token_btn')">Ingresar al Portal</span>
                 </button>
-                <a href="#portfolio"
-                   class="btn fw-bold rounded-3 px-4 py-3 text-white d-inline-flex align-items-center gap-2"
-                   style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(10px); font-size: 0.95rem; transition: all 0.2s;"
-                   onmouseover="this.style.background='rgba(255,255,255,0.15)'"
-                   onmouseout="this.style.background='rgba(255,255,255,0.08)'">
-                    <i class="fa-solid fa-building"></i>
+                <a href="#portfolio" class="nr-btn is-lg" style="background: transparent; border-color: rgba(255, 255, 255, 0.35); color: #ffffff;">
                     <span x-text="t('hero_cta_explore')">Ver Inmuebles</span>
                 </a>
             </div>
@@ -1137,10 +1186,10 @@
                 btn_login: 'Iniciar Sesión',
                 btn_landlord_login: 'Propietarios',
                 btn_register: 'Comenzar',
-                hero_title_1: 'Tu Hogar en Línea, Pagos y Soporte',
-                hero_title_2: 'Sin Contraseñas ni Complicaciones.',
+                hero_title_1: 'Tu hogar en línea,',
+                hero_title_2: 'sin contraseñas ni complicaciones.',
                 hero_subtitle: 'Consulta tu estado de cuenta, descarga tus contratos oficiales, revisa tus recibos y solicita mantenimiento directamente con tu enlace seguro y confidencial.',
-                hero_token_label: 'Acceso Directo para Inquilinos',
+                hero_token_label: 'Entra con tu ID de inquilino',
                 hero_cta_benefits: 'Beneficios para Inquilinos',
                 hero_cta_explore: 'Explorar Propiedades Disponibles',
                 hero_cta_portal: 'Ver Portal Inquilino',
@@ -1254,10 +1303,10 @@
                 btn_login: 'Log in',
                 btn_landlord_login: 'Property Managers',
                 btn_register: 'Get Started',
-                hero_title_1: 'Your Home Online, Payments & Requests',
-                hero_title_2: 'Without Passwords or Complications.',
+                hero_title_1: 'Your home online,',
+                hero_title_2: 'no passwords, no hassle.',
                 hero_subtitle: 'Check your balance, download official lease agreements, review receipts, and request maintenance directly with your secure, private access link.',
-                hero_token_label: 'Direct Tenant Access with your ID',
+                hero_token_label: 'Sign in with your tenant ID',
                 hero_cta_benefits: 'Tenant Benefits',
                 hero_cta_explore: 'Browse Available Homes',
                 hero_cta_portal: 'View Tenant Portal',

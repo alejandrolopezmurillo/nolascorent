@@ -9,14 +9,8 @@ use Illuminate\View\View;
 
 class TenantController extends Controller
 {
-    public function index(Request $request): View
+    public function index(): View
     {
-        $tenants = Tenant::whereHas('leases.property', fn ($q) => $q->where('user_id', $request->user()->id))
-            ->orWhereDoesntHave('leases')
-            ->with(['leases.property'])
-            ->latest()
-            ->paginate(15);
-
         $tenants = Tenant::with(['leases.property'])->latest()->paginate(15);
         $totalTenants = Tenant::count();
         $activeTenantsCount = Tenant::whereHas('leases', fn ($q) => $q->where('status', 'active'))->count();

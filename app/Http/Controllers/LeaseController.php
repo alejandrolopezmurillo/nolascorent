@@ -88,13 +88,10 @@ class LeaseController extends Controller
         $this->processLateFeeRules($validated, $request);
 
         $validated['due_day'] = (int) ($validated['due_day'] ?? 5);
+        $validated['security_deposit'] ??= 0;
 
         if (empty($validated['next_due_date'])) {
-            $now = Carbon::now();
-            $dueDay = $validated['due_day'];
-            $validated['next_due_date'] = $now->day <= $dueDay
-                ? Carbon::create($now->year, $now->month, $dueDay)->format('Y-m-d')
-                : Carbon::create($now->year, $now->month, $dueDay)->addMonth()->format('Y-m-d');
+            $validated['next_due_date'] = Lease::nextDueDateFrom(Carbon::today(), $validated['due_day'])->format('Y-m-d');
         }
 
         Lease::create($validated);
@@ -153,6 +150,13 @@ class LeaseController extends Controller
         }
 
         $this->processLateFeeRules($validated, $request);
+
+        if (array_key_exists('security_deposit', $validated)) {
+            $validated['security_deposit'] ??= 0;
+        }
+        if (($validated['due_day'] ?? null) === null) {
+            unset($validated['due_day']);
+        }
 
         $lease->update($validated);
 

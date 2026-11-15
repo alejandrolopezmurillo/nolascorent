@@ -129,9 +129,7 @@
                                     <span class="fw-bold text-dark small">
                                         <i class="fa-solid fa-building text-slate-400 me-1"></i> {{ $lease->property->name ?? 'Inmueble' }}
                                     </span>
-                                    <span class="badge rounded-pill small" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-weight: 700; font-size: 0.68rem;">
-                                        {{ ucfirst($lease->status) }}
-                                    </span>
+                                    <x-status-chip kind="lease" :value="$lease->status" />
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center text-muted small pt-1">
                                     <span class="fw-semibold text-dark">${{ number_format($lease->monthly_rent, 2) }}/mes</span>
@@ -166,9 +164,7 @@
                             <div class="p-3 rounded-3 border bg-light bg-opacity-50">
                                 <div class="d-flex justify-content-between align-items-start mb-1">
                                     <span class="fw-bold text-dark small">{{ $req->title }}</span>
-                                    <span class="badge rounded-pill small" style="background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 700; font-size: 0.68rem;">
-                                        {{ ucfirst($req->priority) }} · {{ ucfirst($req->status) }}
-                                    </span>
+                                    <span class="d-inline-flex gap-1 flex-wrap justify-content-end"><x-status-chip kind="priority" :value="$req->priority" /><x-status-chip kind="maintenance" :value="$req->status" /></span>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center text-muted small pt-1">
                                     <span><i class="fa-solid fa-building text-slate-400 me-1"></i> {{ $req->property->name ?? '-' }}</span>

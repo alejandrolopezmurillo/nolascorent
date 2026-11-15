@@ -86,8 +86,9 @@
 
                 const month = parseInt(this.dueMonth) || (new Date().getMonth() + 1);
                 const year = parseInt(this.dueYear) || new Date().getFullYear();
+                const daysInMonth = new Date(year, month, 0).getDate();
                 const mStr = String(month).padStart(2, '0');
-                const dStr = String(day).padStart(2, '0');
+                const dStr = String(Math.min(day, daysInMonth)).padStart(2, '0');
                 this.dueDate = `${year}-${mStr}-${dStr}`;
                 this.calculateLateFee();
             },

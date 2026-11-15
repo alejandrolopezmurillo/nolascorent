@@ -23,6 +23,12 @@ class GenerateMonthlyCharges extends Command
         $month = (int) ($this->option('month') ?: Carbon::now()->month);
         $dueDay = (int) ($this->option('due-day') ?: 5);
 
+        if ($month < 1 || $month > 12 || $dueDay < 1 || $dueDay > 31) {
+            $this->error('Mes o día de vencimiento inválido: use --month entre 1 y 12 y --due-day entre 1 y 31.');
+
+            return self::FAILURE;
+        }
+
         $dueDate = Lease::dueDateFor($year, $month, $dueDay);
         $today = Carbon::today();
 
@@ -36,6 +42,12 @@ class GenerateMonthlyCharges extends Command
         $skipped = 0;
 
         foreach ($activeLeases as $lease) {
+            if (! $lease->coversMonth($year, $month)) {
+                $skipped++;
+
+                continue;
+            }
+
             $leaseDueDay = (int) ($lease->due_day ?: $dueDay);
             $leaseDueDate = Lease::dueDateFor($year, $month, $leaseDueDay);
 
@@ -79,7 +91,7 @@ class GenerateMonthlyCharges extends Command
             $this->line("Cobro creado para contrato #{$lease->id} - {$lease->property->name} ({$lease->tenant->full_name}) por \${$lease->monthly_rent}");
         }
 
-        $this->info("Proceso completado: {$generated} cobros generados, {$skipped} omitidos (ya existentes).");
+        $this->info("Proceso completado: {$generated} cobros generados, {$skipped} omitidos (ya existentes o fuera de la vigencia del contrato).");
 
         return self::SUCCESS;
     }

@@ -44,14 +44,14 @@
         }
 
         .btn-corp-primary {
-            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+            background: #4f46e5;
             color: #ffffff;
             font-weight: 600;
             padding: 12px 24px;
             border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: 0 4px 14px 0 rgba(79, 70, 229, 0.35);
-            transition: all 0.25s ease;
+            border: 1px solid #4f46e5;
+            box-shadow: 0 1px 2px rgba(55, 48, 163, 0.3), 0 10px 22px -12px rgba(79, 70, 229, 0.75);
+            transition: background-color 0.15s ease, border-color 0.15s ease;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
@@ -60,10 +60,9 @@
             width: 100%;
         }
         .btn-corp-primary:hover {
-            background: linear-gradient(135deg, #4338ca 0%, #3730a3 100%);
+            background: #3730a3;
+            border-color: #3730a3;
             color: #ffffff;
-            box-shadow: 0 6px 20px 0 rgba(79, 70, 229, 0.45);
-            transform: translateY(-1px);
         }
 
         .lang-toggle-btn {
@@ -94,10 +93,15 @@
         }
 
         .auth-form-card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 20px;
-            box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.08);
+            background: transparent;
+        }
+
+        .auth-photo-panel {
+            background-image:
+                linear-gradient(180deg, rgba(11, 19, 36, 0.62) 0%, rgba(11, 19, 36, 0.28) 34%, rgba(11, 19, 36, 0.94) 100%),
+                url('/images/modern_luxury_apartment.jpg');
+            background-size: cover;
+            background-position: center;
         }
 
         .live-dot {
@@ -117,43 +121,39 @@
         }
 
         .input-group-corporate .form-control {
-            border-radius: 12px;
-            border: 1.5px solid #e2e8f0;
-            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid #cfd6e2;
+            padding: 12px 14px;
             font-size: 0.95rem;
-            transition: all 0.2s ease;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
         .input-group-corporate .form-control:focus {
             border-color: #4f46e5;
             box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
         }
     </style>
+    <x-ui-styles />
 </head>
-<body class="h-full bg-slate-50" x-data="authApp()">
+<body class="h-full" x-data="authApp()">
     @if($fullWidth)
         <!-- Full-Width Executive Corporate Portal Layout -->
-        <div class="min-vh-100 d-flex flex-column" style="background: linear-gradient(145deg, #f0f4ff 0%, #f8fafc 40%, #f0fdf4 100%);">
-
-            <!-- Ambient background orbs -->
-            <div style="position: fixed; top: -80px; right: -80px; width: 400px; height: 400px; background: rgba(79, 70, 229, 0.06); filter: blur(80px); border-radius: 50%; pointer-events: none; z-index: 0;"></div>
-            <div style="position: fixed; bottom: 100px; left: -60px; width: 320px; height: 320px; background: rgba(16, 185, 129, 0.05); filter: blur(60px); border-radius: 50%; pointer-events: none; z-index: 0;"></div>
-
-            <header style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid rgba(226, 232, 240, 0.8); position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 8px rgba(15, 23, 42, 0.06);">
-                <div class="container-fluid px-4 px-lg-5 py-3 d-flex justify-content-between align-items-center">
+        <div class="nr-app min-vh-100 d-flex flex-column" style="background: var(--nr-canvas);">
+            <header style="background: #ffffff; border-bottom: 1px solid var(--nr-line); position: sticky; top: 0; z-index: 100;">
+                <div class="nr-portal-wrap py-3 d-flex justify-content-between align-items-center">
                     <a href="/" class="d-flex align-items-center text-decoration-none">
                         <div>
                             <div class="heading-font fw-bold" style="font-size: 1.25rem; color: #0f172a; letter-spacing: -0.03em; line-height: 1.1;">
                                 Nolasco<span style="color: #4f46e5;">rent</span>
                             </div>
-                            <div style="font-size: 0.62rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-top: -1px;">
-                                Portal del Inquilino
+                            <div style="font-size: 0.74rem; color: var(--nr-muted); font-weight: 500;" x-text="lang === 'es' ? 'Portal del inquilino' : 'Tenant portal'">
+                                Portal del inquilino
                             </div>
                         </div>
                     </a>
 
                     <div class="d-flex align-items-center gap-3">
-                        <a href="/" class="d-none d-sm-inline-flex align-items-center gap-2 text-decoration-none rounded-pill px-3 py-1.5" style="background: rgba(15, 23, 42, 0.04); border: 1px solid #e2e8f0; color: #64748b; font-size: 0.8rem; font-weight: 600; transition: all 0.2s;">
-                            <i class="fa-solid fa-arrow-left" style="font-size: 0.75rem;"></i>
+                        <a href="/" class="nr-btn d-none d-sm-inline-flex" style="padding: 6px 12px;">
+                            <i class="fa-solid fa-arrow-left" style="font-size: 0.72rem;"></i>
                             <span x-text="t('auth_back_home')">Inicio</span>
                         </a>
 
@@ -170,25 +170,16 @@
                 {{ $slot }}
             </main>
 
-            <footer style="background: rgba(255,255,255,0.7); backdrop-filter: blur(10px); border-top: 1px solid rgba(226,232,240,0.8); padding: 1.25rem 0; text-align: center; color: #94a3b8; font-size: 0.78rem; position: relative; z-index: 1;">
-                <div class="container">
-                    <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
-                        <span>&copy; {{ date('Y') }} Nolascorent</span>
-                        <span style="color: #cbd5e1;">·</span>
-                        <span><i class="fa-solid fa-shield-halved me-1" style="color: #10b981;"></i>Plataforma Segura</span>
-                        <span style="color: #cbd5e1;">·</span>
-                        <span x-text="t('all_rights_reserved')">Todos los derechos reservados.</span>
-                    </div>
+            <footer style="background: #ffffff; border-top: 1px solid var(--nr-line); padding: 1.1rem 0; text-align: center; color: var(--nr-faint); font-size: 0.78rem;">
+                <div class="nr-portal-wrap">
+                    &copy; {{ date('Y') }} Nolascorent. <span x-text="t('all_rights_reserved')">Todos los derechos reservados.</span>
                 </div>
             </footer>
         </div>
     @else
-        <div class="min-vh-100 d-flex flex-column flex-lg-row">
-            <!-- Left Side: Enterprise Showcase Panel (Visible on lg screens) -->
-            <div class="col-lg-5 col-xl-4 d-none d-lg-flex flex-column justify-content-between p-5 text-white position-relative" style="background: linear-gradient(145deg, #090d16 0%, #0f172a 60%, #1e1b4b 100%);">
-                <!-- Decorative Glow Elements -->
-                <div class="position-absolute" style="top: 10%; left: 10%; width: 220px; height: 220px; background: rgba(79, 70, 229, 0.2); filter: blur(60px); border-radius: 50%;"></div>
-                <div class="position-absolute" style="bottom: 10%; right: 10%; width: 200px; height: 200px; background: rgba(16, 185, 129, 0.15); filter: blur(60px); border-radius: 50%;"></div>
+        <div class="min-vh-100 d-flex flex-column flex-lg-row" style="background: #ffffff;">
+            <!-- Left side: photograph with the product promise (lg screens) -->
+            <div class="col-lg-6 d-none d-lg-flex flex-column justify-content-between p-5 text-white position-relative auth-photo-panel">
 
                 <!-- Brand Header -->
                 <div class="position-relative" style="z-index: 2;">
@@ -197,42 +188,36 @@
                             <div class="heading-font fw-bold" style="font-size: 1.4rem; color: #ffffff; letter-spacing: -0.03em;">
                                 Nolasco<span style="color: #818cf8;">rent</span>
                             </div>
-                            <div class="text-xs fw-semibold text-slate-400 text-uppercase tracking-wider" style="font-size: 0.65rem;">
-                                Gestión de Rentas
+                            <div style="font-size: 0.78rem; color: rgba(255,255,255,0.75); font-weight: 500;" x-text="lang === 'es' ? 'Gestión de rentas' : 'Rental management'">
+                                Gestión de rentas
                             </div>
                         </div>
                     </a>
                 </div>
 
-                <!-- Middle Value Highlights -->
-                <div class="my-auto py-5 position-relative" style="z-index: 2;">
-                    <h2 class="heading-font fw-bold fs-2 text-white mb-3" style="line-height: 1.2;" x-text="t('auth_sidebar_title')">
-                        Gestión inteligente y automatización para arrendadores exigentes.
+                <!-- Promise, anchored to the bottom of the photograph -->
+                <div class="position-relative" style="z-index: 2; max-width: 520px;">
+                    <h2 class="heading-font fw-semibold text-white mb-3" style="font-size: clamp(1.9rem, 2.6vw, 2.6rem); line-height: 1.12;" x-text="t('auth_sidebar_title')">
+                        Tus propiedades, contratos y cobros en un solo lugar.
                     </h2>
-                    <p class="text-slate-300 small mb-4" x-text="t('auth_sidebar_desc')">
-                        Toma el control de tu portafolio inmobiliario: contratos vigentes, recargos por mora automatizados y portal de autoservicio para tus arrendatarios.
+                    <p class="mb-4" style="color: rgba(255,255,255,0.82); font-size: 1rem; line-height: 1.6;" x-text="t('auth_sidebar_desc')">
+                        Genera los cobros del mes, aplica la mora de cada contrato y entrega recibos verificables sin hojas de cálculo.
                     </p>
 
-                    <ul class="list-unstyled d-grid gap-3 mb-0 text-slate-200 small">
-                        <li class="d-flex align-items-center gap-3"><i class="fa-solid fa-circle-check text-emerald-400"></i> <span x-text="lang === 'es' ? 'Cobros mensuales y recargos por mora automáticos' : 'Automatic monthly charges and late fees'">Cobros mensuales y recargos por mora automáticos</span></li>
-                        <li class="d-flex align-items-center gap-3"><i class="fa-solid fa-circle-check text-emerald-400"></i> <span x-text="lang === 'es' ? 'Recibos oficiales con código QR verificable' : 'Official receipts with verifiable QR code'">Recibos oficiales con código QR verificable</span></li>
-                        <li class="d-flex align-items-center gap-3"><i class="fa-solid fa-circle-check text-emerald-400"></i> <span x-text="lang === 'es' ? 'Portal de autoservicio para tus inquilinos' : 'Self-service portal for your tenants'">Portal de autoservicio para tus inquilinos</span></li>
+                    <ul class="list-unstyled d-grid gap-2 mb-0" style="color: #ffffff; font-size: 0.92rem;">
+                        <li class="d-flex align-items-center gap-3"><i class="fa-solid fa-check" style="color: var(--nr-lamp);"></i> <span x-text="lang === 'es' ? 'Cobros mensuales y recargos por mora automáticos' : 'Automatic monthly charges and late fees'">Cobros mensuales y recargos por mora automáticos</span></li>
+                        <li class="d-flex align-items-center gap-3"><i class="fa-solid fa-check" style="color: var(--nr-lamp);"></i> <span x-text="lang === 'es' ? 'Recibos oficiales con código QR verificable' : 'Official receipts with verifiable QR code'">Recibos oficiales con código QR verificable</span></li>
+                        <li class="d-flex align-items-center gap-3"><i class="fa-solid fa-check" style="color: var(--nr-lamp);"></i> <span x-text="lang === 'es' ? 'Portal de autoservicio para tus inquilinos' : 'Self-service portal for your tenants'">Portal de autoservicio para tus inquilinos</span></li>
                     </ul>
-                </div>
-
-                <!-- Footer of Sidebar -->
-                <div class="d-flex justify-content-between align-items-center text-slate-400 small pt-3 border-top border-slate-800 position-relative" style="z-index: 2;">
-                    <span><i class="fa-solid fa-shield-halved me-1 text-emerald-400"></i> <span x-text="lang === 'es' ? 'Conexión segura' : 'Secure connection'">Conexión segura</span></span>
-                    <span>&copy; {{ date('Y') }} Nolascorent</span>
                 </div>
             </div>
 
             <!-- Right Side: Clean Modern Form Panel -->
-            <div class="col-lg-7 col-xl-8 d-flex flex-column flex-grow-1 p-4 p-md-5 justify-content-between">
+            <div class="col-lg-6 d-flex flex-column flex-grow-1 p-4 p-md-5 justify-content-between">
                 <!-- Top Controls: Back to Home + Language Switcher -->
                 <div class="d-flex justify-content-between align-items-center mb-4">
-                    <a href="/" class="d-inline-flex align-items-center gap-2 text-decoration-none text-muted fw-semibold small py-1 px-3 rounded-pill bg-white border shadow-2xs">
-                        <i class="fa-solid fa-arrow-left"></i>
+                    <a href="/" class="nr-btn" style="padding: 6px 12px;">
+                        <i class="fa-solid fa-arrow-left" style="font-size: 0.72rem;"></i>
                         <span x-text="t('auth_back_home')">Volver al Inicio</span>
                     </a>
 
@@ -245,7 +230,7 @@
 
                 <!-- Central Form Container -->
                 <div class="d-flex justify-content-center align-items-center my-auto py-3">
-                    <div class="w-100" style="max-width: 460px;">
+                    <div class="w-100" style="max-width: 400px;">
                         <!-- Mobile Logo (visible on small screens) -->
                         <div class="d-lg-none text-center mb-4">
                             <a href="/" class="d-inline-flex align-items-center gap-2 text-decoration-none">
@@ -254,7 +239,7 @@
                         </div>
 
                         <!-- Injected Form View Slot -->
-                        <div class="auth-form-card p-4 p-md-5">
+                        <div class="auth-form-card">
                             {{ $slot }}
                         </div>
                     </div>
@@ -305,11 +290,11 @@
         const authI18n = {
             es: {
                 auth_badge_live: 'SISTEMA CONECTADO EN VIVO',
-                auth_sidebar_title: 'Gestión inteligente y automatización para arrendadores exigentes.',
-                auth_sidebar_desc: 'Toma el control de tu portafolio inmobiliario: contratos vigentes, recargos por mora automatizados y portal de autoservicio para tus arrendatarios.',
+                auth_sidebar_title: 'Tus propiedades, contratos y cobros en un solo lugar.',
+                auth_sidebar_desc: 'Genera los cobros del mes, aplica la mora de cada contrato y entrega recibos verificables sin hojas de cálculo.',
 
                 auth_security_badge: 'Cifrado & Tokenización SHA-256',
-                auth_back_home: 'Volver al Inicio',
+                auth_back_home: 'Volver al inicio',
                 all_rights_reserved: 'Todos los derechos reservados.',
                 
                 // Login View
@@ -319,7 +304,7 @@
                 login_password_label: 'Contraseña',
                 login_remember_me: 'Recordarme en este dispositivo',
                 login_forgot_password: '¿Olvidaste tu contraseña?',
-                login_submit_btn: 'Ingresar al Dashboard',
+                login_submit_btn: 'Ingresar',
                 login_no_account: '¿No tienes cuenta aún?',
                 login_register_link: 'Regístrate aquí',
                 login_tenant_notice: '¿Eres inquilino? Accede mediante tu enlace seguro sin contraseña enviado por tu arrendador.',
@@ -359,52 +344,52 @@
                 verify_logout_btn: 'Cerrar Sesión',
 
                 // Tenant Corporate Portal
-                tp_badge_live: 'PORTAL CORPORATIVO · ACCESO CRIPTOGRÁFICO',
-                tp_welcome: 'Bienvenido/a a tu Portal',
+                tp_badge_live: 'Acceso privado',
+                tp_welcome: 'Tu portal de inquilino',
                 tp_token_single: 'Enlace Único de 64 Caracteres',
-                tp_copy_link: 'Copiar Enlace Seguro',
+                tp_copy_link: 'Copiar enlace',
                 tp_copied: '¡Copiado!',
-                tp_req_maintenance: '+ Solicitar Mantenimiento',
-                tp_my_leases: 'Inmuebles y Contratos Activos',
-                tp_monthly_rent: 'Renta Mensual',
-                tp_total_due: 'Total Exigible',
-                tp_total_paid: 'Total Pagado',
-                tp_balance: 'Balance Pendiente',
+                tp_req_maintenance: 'Solicitar mantenimiento',
+                tp_my_leases: 'Tu vivienda y contrato',
+                tp_monthly_rent: 'Renta mensual',
+                tp_total_due: 'Total cobrado',
+                tp_total_paid: 'Pagado',
+                tp_balance: 'Saldo pendiente',
                 tp_current: 'Al día',
                 tp_period: 'Período',
-                tp_late_fee: 'Política de Mora',
-                tp_payments_title: 'Historial de Pagos y Recaudación',
+                tp_late_fee: 'Recargo por mora',
+                tp_payments_title: 'Pagos y recibos',
                 tp_tbl_due: 'Vencimiento',
                 tp_tbl_amount: 'Renta',
                 tp_tbl_late: 'Mora',
                 tp_tbl_total: 'Total',
                 tp_tbl_status: 'Estado',
                 tp_tbl_receipt: 'Recibo',
-                tp_documents_title: 'Documentos y Contratos Digitales',
-                tp_no_docs: 'No hay documentos adjuntos aún.',
-                tp_download_pdf: 'Descargar PDF',
-                tp_maintenance_title: 'Solicitudes de Mantenimiento',
-                tp_no_maint: 'No tienes incidencias o solicitudes registradas.',
+                tp_documents_title: 'Documentos',
+                tp_no_docs: 'Tu arrendador aún no ha compartido documentos.',
+                tp_download_pdf: 'Descargar',
+                tp_maintenance_title: 'Mantenimiento',
+                tp_no_maint: 'No tienes solicitudes abiertas.',
                 tp_view_all: 'Ver todas',
                 tp_back_portal: 'Volver al Portal'
             },
             en: {
                 auth_badge_live: 'LIVE CONNECTED SYSTEM',
-                auth_sidebar_title: 'Intelligent management and automation for modern landlords.',
-                auth_sidebar_desc: 'Take control of your real estate portfolio: active leases, automated late fees, and frictionless self-service tenant portals.',
+                auth_sidebar_title: 'Your properties, leases and rent collection in one place.',
+                auth_sidebar_desc: 'Generate the month’s charges, apply each lease’s late fee and issue verifiable receipts without spreadsheets.',
 
                 auth_security_badge: 'SHA-256 Tokenization & SSL',
-                auth_back_home: 'Back to Home',
+                auth_back_home: 'Back to home',
                 all_rights_reserved: 'All rights reserved.',
 
                 // Login View
-                login_title: 'Welcome Back',
+                login_title: 'Sign in',
                 login_subtitle: 'Access for property owners and managers.',
                 login_email_label: 'Email Address',
                 login_password_label: 'Password',
                 login_remember_me: 'Remember me on this device',
                 login_forgot_password: 'Forgot your password?',
-                login_submit_btn: 'Sign In to Dashboard',
+                login_submit_btn: 'Sign in',
                 login_no_account: "Don't have an account yet?",
                 login_register_link: 'Sign up here',
                 login_tenant_notice: 'Are you a tenant? Use your passwordless direct link provided by your landlord.',
@@ -444,32 +429,32 @@
                 verify_logout_btn: 'Log Out',
 
                 // Tenant Corporate Portal
-                tp_badge_live: 'CORPORATE PORTAL · CRYPTOGRAPHIC ACCESS',
-                tp_welcome: 'Welcome to your Tenant Portal',
+                tp_badge_live: 'Private access',
+                tp_welcome: 'Your tenant portal',
                 tp_token_single: 'Secure 64-Character Token',
-                tp_copy_link: 'Copy Secure Link',
+                tp_copy_link: 'Copy link',
                 tp_copied: 'Copied!',
-                tp_req_maintenance: '+ Request Maintenance',
-                tp_my_leases: 'Active Units & Leases',
-                tp_monthly_rent: 'Monthly Rent',
-                tp_total_due: 'Total Due',
-                tp_total_paid: 'Total Paid',
-                tp_balance: 'Outstanding Balance',
+                tp_req_maintenance: 'Request maintenance',
+                tp_my_leases: 'Your home and lease',
+                tp_monthly_rent: 'Monthly rent',
+                tp_total_due: 'Total charged',
+                tp_total_paid: 'Paid',
+                tp_balance: 'Balance due',
                 tp_current: 'Paid up',
-                tp_period: 'Lease Period',
-                tp_late_fee: 'Late Fee Policy',
-                tp_payments_title: 'Payment & Collection Ledger',
-                tp_tbl_due: 'Due Date',
+                tp_period: 'Lease period',
+                tp_late_fee: 'Late fee',
+                tp_payments_title: 'Payments and receipts',
+                tp_tbl_due: 'Due date',
                 tp_tbl_amount: 'Rent',
-                tp_tbl_late: 'Late Fee',
+                tp_tbl_late: 'Late fee',
                 tp_tbl_total: 'Total',
                 tp_tbl_status: 'Status',
                 tp_tbl_receipt: 'Receipt',
-                tp_documents_title: 'Digital Legal Documents',
-                tp_no_docs: 'No documents attached yet.',
-                tp_download_pdf: 'Download PDF',
-                tp_maintenance_title: 'Maintenance Service Requests',
-                tp_no_maint: 'No maintenance requests submitted yet.',
+                tp_documents_title: 'Documents',
+                tp_no_docs: 'Your landlord has not shared any documents yet.',
+                tp_download_pdf: 'Download',
+                tp_maintenance_title: 'Maintenance',
+                tp_no_maint: 'You have no open requests.',
                 tp_view_all: 'View all',
                 tp_back_portal: 'Back to Portal'
             }

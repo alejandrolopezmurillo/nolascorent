@@ -3,7 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Lease;
-use App\Models\User;
+use App\Models\Tenant;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -26,7 +26,7 @@ class RentDueNotification extends Notification
         $dueDateUs = $this->lease->next_due_date?->format('m/d/Y');
         $dueDateLatam = $this->lease->next_due_date?->format('d/m/Y');
         $propertyName = $this->lease->property->name ?? 'Propiedad';
-        $isLandlord = ($notifiable instanceof User);
+        $isLandlord = ! ($notifiable instanceof Tenant);
         $tenantName = $this->lease->tenant?->full_name ?? 'Inquilino';
 
         if ($isLandlord) {

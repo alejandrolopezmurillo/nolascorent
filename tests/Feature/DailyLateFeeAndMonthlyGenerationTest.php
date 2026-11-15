@@ -65,6 +65,8 @@ class DailyLateFeeAndMonthlyGenerationTest extends TestCase
             'tenant_id' => $tenant->id,
             'monthly_rent' => 125.00,
             'status' => 'active',
+            'start_date' => '2026-01-01',
+            'end_date' => '2026-12-31',
             'late_fee_type' => 'daily',
             'late_fee_amount' => 5.00,
             'grace_period_days' => 10,
@@ -96,6 +98,8 @@ class DailyLateFeeAndMonthlyGenerationTest extends TestCase
 
     public function test_web_route_generate_monthly_charges(): void
     {
+        $this->travelTo('2026-10-01 08:00:00');
+
         $landlord = User::factory()->create();
         $property = Property::factory()->create(['user_id' => $landlord->id]);
         $tenant = Tenant::factory()->create();
@@ -105,6 +109,8 @@ class DailyLateFeeAndMonthlyGenerationTest extends TestCase
             'tenant_id' => $tenant->id,
             'monthly_rent' => 125.00,
             'status' => 'active',
+            'start_date' => '2026-01-01',
+            'end_date' => '2026-12-31',
             'late_fee_type' => 'daily',
             'late_fee_amount' => 5.00,
             'grace_period_days' => 10,
@@ -139,6 +145,8 @@ class DailyLateFeeAndMonthlyGenerationTest extends TestCase
             'tenant_id' => $tenant->id,
             'monthly_rent' => 125.00,
             'status' => 'active',
+            'start_date' => '2026-01-01',
+            'end_date' => '2026-12-31',
             'late_fee_type' => 'daily',
             'late_fee_amount' => 5.00,
             'grace_period_days' => 10,

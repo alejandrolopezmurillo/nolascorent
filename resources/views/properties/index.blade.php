@@ -75,34 +75,16 @@
                                     <div class="small text-muted" style="font-size: 0.72rem;" x-text="currentLang === 'es' ? 'mensual' : 'monthly'">mensual</div>
                                 </td>
                                 <td>
-                                    @if($p->status === 'available')
-                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-weight: 700;">
-                                            <i class="fa-solid fa-circle-check me-1 text-emerald-600"></i> <span x-text="t('props_status_avail')">Disponible</span>
-                                        </span>
-                                    @elseif($p->status === 'occupied')
-                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #000000 !important; font-weight: 700;">
-                                            <i class="fa-solid fa-user-check me-1 text-indigo-600"></i> <span x-text="t('props_status_occ')">Ocupada</span>
-                                        </span>
-                                    @else
-                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 700;">
-                                            <i class="fa-solid fa-wrench me-1 text-amber-600"></i> <span x-text="t('props_status_maint')">Mantenimiento</span>
-                                        </span>
-                                    @endif
+                                    <x-status-chip kind="property" :value="$p->status" />
                                 </td>
                                 <td class="text-end pe-4" onclick="event.stopPropagation()">
                                     <div class="d-inline-flex gap-1.5 flex-nowrap">
-                                        <a href="{{ route('properties.show', $p) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
-                                            <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>
-                                        </a>
-                                        <a href="{{ route('properties.edit', $p) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-indigo-600 shadow-2xs fw-semibold" style="font-size: 0.78rem;">
-                                            <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
-                                        </a>
+                                        <a href="{{ route('properties.show', $p) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Ver' : 'View'" aria-label="Ver"><i class="fa-regular fa-eye" aria-hidden="true"></i></a>
+                                        <a href="{{ route('properties.edit', $p) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Editar' : 'Edit'" aria-label="Editar"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
                                         <form method="POST" action="{{ route('properties.destroy', $p) }}" onsubmit="return confirm('¿Confirmas eliminar esta propiedad? / Confirm deletion?')" class="d-inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-danger shadow-2xs fw-semibold" style="font-size: 0.78rem;">
-                                                <span x-text="currentLang === 'es' ? 'Eliminar' : 'Delete'">Eliminar</span>
-                                            </button>
+                                            <button type="submit" class="nr-icon-btn is-danger" :title="currentLang === 'es' ? 'Eliminar' : 'Delete'" aria-label="Eliminar"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
                                         </form>
                                     </div>
                                 </td>

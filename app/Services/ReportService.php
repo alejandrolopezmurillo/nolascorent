@@ -63,7 +63,8 @@ class ReportService
 
         // Payments in period (by due_date or payment_date falling in range)
         $payments = Payment::whereHas('lease.property', fn ($q) => $q->where('user_id', $user->id))
-            ->whereBetween('due_date', [$startDate->format('Y-m-d'), $endDate->format('Y-m-d')])
+            ->whereDate('due_date', '>=', $startDate)
+            ->whereDate('due_date', '<=', $endDate)
             ->with(['lease.property', 'lease.tenant'])
             ->orderBy('due_date', 'asc')
             ->get();

@@ -153,11 +153,6 @@
                 <a href="{{ route('payments.receipt', ['payment' => $payment, 'sig' => $payment->verificationHash()]) }}" target="_blank" class="btn btn-primary rounded-pill py-2.5 fw-semibold shadow-sm" style="background: #4f46e5; border-color: #4f46e5;">
                     <i class="fa-solid fa-file-pdf me-2"></i> Descargar Recibo Oficial en PDF
                 </a>
-                @if($payment->lease->tenant && $payment->lease->tenant->portal_token)
-                    <a href="{{ route('tenant.portal', $payment->lease->tenant->portal_token) }}" class="btn btn-outline-secondary rounded-pill py-2 text-decoration-none small">
-                        <i class="fa-solid fa-arrow-left me-1"></i> Ir al Portal del Inquilino
-                    </a>
-                @endif
             </div>
 
             <div class="text-center mt-4 text-muted small" style="font-size: 0.72rem;">
