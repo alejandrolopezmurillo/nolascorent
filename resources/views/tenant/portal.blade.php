@@ -329,7 +329,7 @@
                                             <div style="font-size: 0.7rem; color: #94a3b8;">{{ $doc->created_at->format('d/m/Y') }}</div>
                                         </div>
                                     </div>
-                                    <a href="{{ route('documents.download', $doc) }}" class="btn btn-sm rounded-pill px-3 fw-semibold" style="background: #0f172a; color: #fff; font-size: 0.72rem; border: none; transition: all 0.2s;">
+                                    <a href="{{ route('tenant.documents.download', [$tenant->access_token, $doc]) }}" class="btn btn-sm rounded-pill px-3 fw-semibold" style="background: #0f172a; color: #fff; font-size: 0.72rem; border: none; transition: all 0.2s;">
                                         <i class="fa-solid fa-download me-1"></i>
                                         <span x-text="t('tp_download_pdf')">PDF</span>
                                     </a>

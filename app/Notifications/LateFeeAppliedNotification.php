@@ -4,7 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Lease;
 use App\Models\Payment;
-use App\Models\User;
+use App\Models\Tenant;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -30,7 +30,7 @@ class LateFeeAppliedNotification extends Notification
         $graceDays = (int) $this->lease->grace_period_days;
         $feeType = $this->lease->late_fee_type ?? 'standard';
         $feeAmount = $this->lease->late_fee_amount;
-        $isLandlord = ($notifiable instanceof User);
+        $isLandlord = ! ($notifiable instanceof Tenant);
         $tenantName = $this->lease->tenant?->full_name ?? 'Inquilino';
 
         if ($isLandlord) {

@@ -29,10 +29,11 @@ class DashboardEmailNotification extends Mailable
     public function envelope(): Envelope
     {
         $senderName = $this->emailData['sender_name'] ?? config('app.name', 'Nolascorent');
-        $senderEmail = $this->emailData['sender_email'] ?? config('mail.from.address', 'noreply@nolascorent.com');
+        $senderEmail = $this->emailData['sender_email'] ?? null;
 
         return new Envelope(
-            from: new Address($senderEmail, $senderName),
+            from: new Address(config('mail.from.address', 'noreply@nolascorent.com'), $senderName),
+            replyTo: $senderEmail ? [new Address($senderEmail, $senderName)] : [],
             subject: $this->emailData['subject'] ?? 'Notificación Importante — Nolascorent',
         );
     }

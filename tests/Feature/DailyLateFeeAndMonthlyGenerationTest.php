@@ -96,6 +96,8 @@ class DailyLateFeeAndMonthlyGenerationTest extends TestCase
 
     public function test_web_route_generate_monthly_charges(): void
     {
+        $this->travelTo('2026-10-01 08:00:00');
+
         $landlord = User::factory()->create();
         $property = Property::factory()->create(['user_id' => $landlord->id]);
         $tenant = Tenant::factory()->create();

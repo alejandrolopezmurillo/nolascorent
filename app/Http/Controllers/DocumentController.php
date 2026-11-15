@@ -15,6 +15,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DocumentController extends Controller
 {
+    /**
+     * Same 20 MB limit applied to regular file uploads.
+     */
+    private const MAX_CAMERA_PHOTO_BYTES = 20 * 1024 * 1024;
+
     public function index(Request $request): View
     {
         $user = $request->user();
@@ -79,9 +84,17 @@ class DocumentController extends Controller
         }
 
         $hasFile = $request->hasFile('file');
-        $hasCameraPhoto = ! empty($validated['camera_photo']) && str_starts_with($validated['camera_photo'], 'data:image');
+        $cameraPhotoData = null;
 
-        if (! $hasFile && ! $hasCameraPhoto) {
+        if (! $hasFile && ! empty($validated['camera_photo'])) {
+            $cameraPhotoData = $this->decodeCameraPhoto($validated['camera_photo']);
+
+            if ($cameraPhotoData === null) {
+                return back()->withErrors(['camera_photo' => 'La foto capturada no es válida. Vuelve a tomarla e inténtalo de nuevo.']);
+            }
+        }
+
+        if (! $hasFile && $cameraPhotoData === null) {
             return back()->with('error', 'Debes adjuntar un archivo (PDF/imagen) o capturar una foto del contrato.');
         }
 
@@ -100,9 +113,7 @@ class DocumentController extends Controller
             $path = $uploadedFile->storeAs('documents/uploaded', $filename, 'local');
         } else {
             $source = 'camera_photo';
-            $dataUri = $validated['camera_photo'];
-            $parts = explode(',', $dataUri, 2);
-            $imageData = base64_decode($parts[1]);
+            $imageData = $cameraPhotoData;
             $mimeType = 'image/jpeg';
             $fileSize = strlen($imageData);
             $originalName = 'foto_contrato_'.now()->format('Ymd_His').'.jpg';
@@ -130,6 +141,24 @@ class DocumentController extends Controller
             'success',
             'Contrato guardado exitosamente en el almacén del sistema y relacionado al Contrato #'.$lease->id.' ('.$lease->property->name.').'
         );
+    }
+
+    /**
+     * Decode a base64 image data URI captured by the camera, or null when it is malformed or too large.
+     */
+    private function decodeCameraPhoto(string $dataUri): ?string
+    {
+        if (! preg_match('#^data:image/[a-z0-9.+-]+;base64,(.+)$#is', $dataUri, $matches)) {
+            return null;
+        }
+
+        $imageData = base64_decode($matches[1], true);
+
+        if ($imageData === false || $imageData === '' || strlen($imageData) > self::MAX_CAMERA_PHOTO_BYTES) {
+            return null;
+        }
+
+        return $imageData;
     }
 
     public function show(Request $request, Document $document): View

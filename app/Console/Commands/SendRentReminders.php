@@ -46,12 +46,7 @@ class SendRentReminders extends Command
             $parsedNextDue = $lease->next_due_date ? Carbon::parse($lease->next_due_date)->startOfDay() : null;
 
             if (! $parsedNextDue || $parsedNextDue->lt($today)) {
-                $candidate = Lease::dueDateFor($today->year, $today->month, $dueDay);
-                if ($candidate->lt($today)) {
-                    $nextMonth = $today->copy()->startOfMonth()->addMonth();
-                    $candidate = Lease::dueDateFor($nextMonth->year, $nextMonth->month, $dueDay);
-                }
-                $lease->next_due_date = $candidate->format('Y-m-d');
+                $lease->next_due_date = Lease::nextDueDateFrom($today, $dueDay)->format('Y-m-d');
                 $lease->save();
             }
         }

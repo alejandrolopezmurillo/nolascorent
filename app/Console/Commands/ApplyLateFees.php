@@ -27,18 +27,11 @@ class ApplyLateFees extends Command
 
         foreach ($payments as $payment) {
             $lease = $payment->lease;
-            if ($lease->late_fee_type === 'none') {
+            if (! $lease) {
                 continue;
             }
 
             $due = Carbon::parse($payment->due_date)->startOfDay();
-            $grace = (int) $lease->grace_period_days;
-            $effectiveDue = $due->copy()->addDays($grace);
-
-            $isDueTodayWithZeroGrace = ($grace === 0 && $today->isSameDay($due));
-            if (! $isDueTodayWithZeroGrace && $today->lessThanOrEqualTo($effectiveDue)) {
-                continue;
-            }
 
             $fee = $lateFeeService->calculate($lease, $due, $today);
             if ($fee > (float) $payment->late_fee_applied) {

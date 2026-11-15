@@ -4,7 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Lease;
 use App\Models\Payment;
-use App\Models\User;
+use App\Models\Tenant;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -28,7 +28,7 @@ class PastDueNotification extends Notification
         $dueDateLatam = $this->payment->due_date->format('d/m/Y');
         $propertyName = $this->lease->property->name ?? 'Propiedad';
         $graceDays = (int) $this->lease->grace_period_days;
-        $isLandlord = ($notifiable instanceof User);
+        $isLandlord = ! ($notifiable instanceof Tenant);
         $tenantName = $this->lease->tenant?->full_name ?? 'Inquilino';
 
         if ($isLandlord) {
