@@ -100,8 +100,10 @@ class KapsoWebhookTest extends TestCase
                 && $request['type'] === 'text'
                 && str_contains($body, 'Elena')
                 && str_contains($body, 'Torre Diamante 4B')
-                && str_contains($body, '05/11/2026')
-                && str_contains($body, '1,055.00')
+                && str_contains($body, 'Venció el 05/11/2026')
+                && str_contains($body, 'Saldo pendiente: $1,055.00')
+                && str_contains($body, 'Due 11/05/2026')
+                && str_contains($body, 'Balance due: $1,055.00')
                 && ! str_contains($body, 'Usted se encuentra al día');
         });
     }
@@ -113,7 +115,9 @@ class KapsoWebhookTest extends TestCase
         $this->deliver($this->inboundMessage())->assertOk();
 
         Http::assertSent(fn (Request $request): bool => str_contains($request['text']['body'], 'Usted se encuentra al día')
-            && str_contains($request['text']['body'], '05/12/2026'));
+            && str_contains($request['text']['body'], 'el 05/12/2026')
+            && str_contains($request['text']['body'], 'is up to date')
+            && str_contains($request['text']['body'], 'on 12/05/2026'));
     }
 
     public function test_request_with_a_bad_signature_is_rejected(): void

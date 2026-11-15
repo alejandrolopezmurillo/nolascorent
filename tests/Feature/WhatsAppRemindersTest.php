@@ -79,7 +79,8 @@ class WhatsAppRemindersTest extends TestCase
                 && str_contains($request['text']['body'], 'Elena')
                 && str_contains($request['text']['body'], 'Torre Diamante 4B')
                 && str_contains($request['text']['body'], '1,000.00')
-                && str_contains($request['text']['body'], '05/11/2026');
+                && str_contains($request['text']['body'], 'venció el 05/11/2026')
+                && str_contains($request['text']['body'], 'was due on 11/05/2026');
         });
         Http::assertSentCount(1);
     }
@@ -99,7 +100,7 @@ class WhatsAppRemindersTest extends TestCase
                 && $request['template']['name'] === 'rent_past_due'
                 && $request['template']['language']['code'] === 'es'
                 && $request['template']['components'][0]['type'] === 'body'
-                && $parameters === ['Elena', 'Torre Diamante 4B', '1,000.00', '05/11/2026', '1,000.00'];
+                && $parameters === ['Elena', 'Torre Diamante 4B', '1,000.00', '05/11/2026', '1,000.00', '11/05/2026'];
         });
     }
 
@@ -112,7 +113,8 @@ class WhatsAppRemindersTest extends TestCase
         $this->artisan('rent:send-reminders')->assertExitCode(0);
 
         Http::assertSent(fn (Request $request): bool => $request['to'] === '15045559876'
-            && str_contains($request['text']['body'], '15/11/2026')
+            && str_contains($request['text']['body'], 'vence el 15/11/2026')
+            && str_contains($request['text']['body'], 'is due on 11/15/2026')
             && str_contains($request['text']['body'], '1,000.00'));
     }
 
@@ -168,7 +170,8 @@ class WhatsAppRemindersTest extends TestCase
 
         Http::assertSent(fn (Request $request): bool => $request['to'] === '15045559876'
             && str_contains($request['text']['body'], '1,000.00')
-            && str_contains($request['text']['body'], 'Usted se encuentra al día'));
+            && str_contains($request['text']['body'], 'Usted se encuentra al día')
+            && str_contains($request['text']['body'], 'Your account is up to date'));
         $this->assertSame(1, $this->tenant->notifications()->where('type', PaymentReceivedNotification::class)->count());
     }
 
@@ -189,7 +192,8 @@ class WhatsAppRemindersTest extends TestCase
             ])
             ->assertRedirect(route('payments.index'));
 
-        Http::assertSent(fn (Request $request): bool => str_contains($request['text']['body'], 'saldo pendiente')
+        Http::assertSent(fn (Request $request): bool => str_contains($request['text']['body'], 'Su saldo pendiente es $1,000.00')
+            && str_contains($request['text']['body'], 'Your balance due is $1,000.00')
             && ! str_contains($request['text']['body'], 'Usted se encuentra al día'));
     }
 

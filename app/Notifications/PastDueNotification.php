@@ -66,12 +66,14 @@ class PastDueNotification extends Notification
         $property = $this->lease->property->name ?? 'su vivienda';
         $amount = number_format((float) $this->payment->amount, 2);
         $dueDate = $this->payment->due_date->format('d/m/Y');
+        $dueDateUs = $this->payment->due_date->format('m/d/Y');
         $total = number_format($this->payment->totalAmount(), 2);
 
         return new WhatsAppMessage(
-            text: "Hola {$name}, su renta de {$property} por \${$amount} venció el {$dueDate} y aún no registramos su pago. Total a pagar: \${$total}. Si ya pagó, responda a este mensaje y lo verificamos.",
+            text: "Hola {$name}, su renta de {$property} por \${$amount} venció el {$dueDate} y aún no registramos su pago. Total a pagar: \${$total}. Si ya pagó, responda a este mensaje y lo verificamos.\n\n"
+                ."Hello {$name}, your rent for {$property} of \${$amount} was due on {$dueDateUs} and we have not recorded your payment. Total due: \${$total}. If you already paid, reply to this message and we will check.",
             template: 'past_due',
-            parameters: [$name, $property, $amount, $dueDate, $total],
+            parameters: [$name, $property, $amount, $dueDate, $total, $dueDateUs],
         );
     }
 

@@ -9,7 +9,7 @@ class SendWhatsAppTest extends Command
 {
     protected $signature = 'whatsapp:test
                             {phone : Número de destino, con código de país (ej. +15045559876)}
-                            {--message=Mensaje de prueba de Nolascorent: la conexión con WhatsApp funciona. : Texto a enviar}
+                            {--message=Mensaje de prueba de Nolascorent: la conexión con WhatsApp funciona. / Nolascorent test message: the WhatsApp connection works. : Texto a enviar}
                             {--template= : Nombre de una plantilla aprobada para enviarla en lugar del texto}
                             {--param=* : Valor de cada variable de la plantilla, en orden}';
 

@@ -64,11 +64,13 @@ class RentDueNotification extends Notification
         $property = $this->lease->property->name ?? 'su vivienda';
         $amount = number_format((float) $this->lease->monthly_rent, 2);
         $dueDate = (string) $this->lease->next_due_date?->format('d/m/Y');
+        $dueDateUs = (string) $this->lease->next_due_date?->format('m/d/Y');
 
         return new WhatsAppMessage(
-            text: "Hola {$name}, le recordamos que su renta de {$property} por \${$amount} vence el {$dueDate}. Responda a este mensaje para consultar su estado de cuenta.",
+            text: "Hola {$name}, le recordamos que su renta de {$property} por \${$amount} vence el {$dueDate}. Responda a este mensaje para consultar su estado de cuenta.\n\n"
+                ."Hello {$name}, this is a reminder that your rent for {$property} of \${$amount} is due on {$dueDateUs}. Reply to this message to check your account.",
             template: 'rent_due',
-            parameters: [$name, $property, $amount, $dueDate],
+            parameters: [$name, $property, $amount, $dueDate, $dueDateUs],
         );
     }
 

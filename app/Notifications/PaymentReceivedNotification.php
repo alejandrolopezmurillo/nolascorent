@@ -31,14 +31,17 @@ class PaymentReceivedNotification extends Notification
         $name = $notifiable->first_name ?? 'inquilino';
         $amount = number_format($this->payment->totalAmount(), 2);
         $property = $this->lease->property->name ?? 'su vivienda';
-        $status = $this->outstandingBalance > 0
-            ? 'Su saldo pendiente es $'.number_format($this->outstandingBalance, 2).'.'
-            : 'Usted se encuentra al día.';
+        $balance = number_format($this->outstandingBalance, 2);
+
+        [$status, $statusEnglish] = $this->outstandingBalance > 0
+            ? ["Su saldo pendiente es \${$balance}.", "Your balance due is \${$balance}."]
+            : ['Usted se encuentra al día.', 'Your account is up to date.'];
 
         return new WhatsAppMessage(
-            text: "Hola {$name}, recibimos su pago de \${$amount} correspondiente a {$property}. {$status} Gracias por su pago.",
+            text: "Hola {$name}, recibimos su pago de \${$amount} correspondiente a {$property}. {$status} Gracias por su pago.\n\n"
+                ."Hello {$name}, we received your payment of \${$amount} for {$property}. {$statusEnglish} Thank you for your payment.",
             template: 'payment_received',
-            parameters: [$name, $amount, $property, $status],
+            parameters: [$name, $amount, $property, $status, $statusEnglish],
         );
     }
 
