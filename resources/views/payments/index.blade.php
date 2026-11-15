@@ -94,7 +94,6 @@
                             <th class="ps-4" x-text="t('payments_tbl_lease')">Contrato / Inmueble</th>
                             <th x-text="t('payments_tbl_amount')">Importe Renta</th>
                             <th x-text="t('payments_tbl_due')">Vencimiento</th>
-                            <th x-text="t('payments_tbl_paid')">Fecha de Pago</th>
                             <th x-text="t('payments_tbl_late')">Recargo Mora</th>
                             <th x-text="t('payments_tbl_total')">Total</th>
                             <th x-text="t('payments_tbl_status')">Estado</th>
@@ -112,7 +111,7 @@
                                             </div>
                                         </a>
                                         <div>
-                                            <a href="{{ route('payments.edit', $p) }}" class="fw-bold text-dark heading-font text-decoration-none hover:text-indigo-600 d-block">
+                                            <a href="{{ route('payments.edit', $p) }}" class="fw-bold text-dark heading-font text-decoration-none hover:text-indigo-600 d-block text-truncate" style="max-width: 230px;">
                                                 {{ $p->lease->property->name ?? 'Inmueble' }}
                                             </a>
                                             <div class="small text-muted" style="font-size: 0.72rem;">{{ $p->lease->tenant->full_name ?? 'Inquilino' }}</div>
@@ -128,13 +127,10 @@
 
                                 <td>
                                     <div class="small text-dark fw-medium">{{ $p->due_date->format('d/m/Y') }}</div>
-                                </td>
-
-                                <td>
                                     @if($p->payment_date)
-                                        <div class="small text-dark fw-medium">{{ $p->payment_date->format('d/m/Y') }}</div>
-                                    @else
-                                        <span class="text-muted small">—</span>
+                                        <div class="text-muted" style="font-size: 0.72rem;">
+                                            <span x-text="currentLang === 'es' ? 'Pagado el' : 'Paid on'">Pagado el</span> {{ $p->payment_date->format('d/m/Y') }}
+                                        </div>
                                     @endif
                                 </td>
 
@@ -167,23 +163,7 @@
                                 </td>
 
                                 <td>
-                                    @if($p->status === 'paid')
-                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-weight: 700;">
-                                            <i class="fa-solid fa-circle-check me-1 text-emerald-600"></i> Pagado
-                                        </span>
-                                    @elseif($p->status === 'partial')
-                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #e0f2fe; border: 1px solid #7dd3fc; color: #000000 !important; font-weight: 700;">
-                                            <i class="fa-solid fa-circle-half-stroke me-1 text-sky-600"></i> Parcial
-                                        </span>
-                                    @elseif($p->status === 'overdue')
-                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #fee2e2; border: 1px solid #fca5a5; color: #000000 !important; font-weight: 700;">
-                                            <i class="fa-solid fa-clock-rotate-left me-1 text-rose-600"></i> Vencido
-                                        </span>
-                                    @else
-                                        <span class="badge rounded-pill px-2.5 py-1 small" style="background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 700;">
-                                            <i class="fa-solid fa-hourglass-start me-1 text-amber-600"></i> Pendiente
-                                        </span>
-                                    @endif
+                                    <x-status-chip kind="payment" :value="$p->status" />
                                 </td>
 
                                 <td class="text-end pe-4" onclick="event.stopPropagation()">
@@ -191,30 +171,22 @@
                                         @if($p->status !== 'paid')
                                             <form method="POST" action="{{ route('payments.sendReminder', $p) }}" class="d-inline">
                                                 @csrf
-                                                <button type="submit" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-amber-700 shadow-2xs fw-semibold" style="font-size: 0.78rem;" title="Enviar recordatorio bilingüe Nolasco Rent al inquilino">
-                                                    <i class="fa-solid fa-bell me-1 text-amber-500"></i><span x-text="currentLang === 'es' ? 'Recordar' : 'Remind'">Recordar</span>
-                                                </button>
+                                                <button type="submit" class="nr-icon-btn" title="Enviar recordatorio bilingüe Nolasco Rent al inquilino" aria-label="Recordar"><i class="fa-regular fa-bell" aria-hidden="true"></i></button>
                                             </form>
                                         @endif
-                                        <a href="{{ route('payments.show', $p) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
-                                            <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>
-                                        </a>
-                                        <a href="{{ route('payments.edit', $p) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-indigo-600 shadow-2xs fw-semibold" style="font-size: 0.78rem;">
-                                            <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
-                                        </a>
+                                        <a href="{{ route('payments.show', $p) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Ver' : 'View'" aria-label="Ver"><i class="fa-regular fa-eye" aria-hidden="true"></i></a>
+                                        <a href="{{ route('payments.edit', $p) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Editar' : 'Edit'" aria-label="Editar"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
                                         <form method="POST" action="{{ route('payments.destroy', $p) }}" onsubmit="return confirm('¿Confirmas eliminar este registro de pago?')" class="d-inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-danger shadow-2xs fw-semibold" style="font-size: 0.78rem;">
-                                                <span x-text="currentLang === 'es' ? 'Eliminar' : 'Delete'">Eliminar</span>
-                                            </button>
+                                            <button type="submit" class="nr-icon-btn is-danger" :title="currentLang === 'es' ? 'Eliminar' : 'Delete'" aria-label="Eliminar"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
                                         </form>
                                     </div>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center py-5 text-muted">
+                                <td colspan="7" class="text-center py-5 text-muted">
                                     <i class="fa-solid fa-receipt fa-2x mb-2 text-slate-300"></i>
                                     <p class="mb-2 fw-semibold" x-text="t('payments_empty_title')">No hay registros de pagos aún.</p>
                                     <a href="{{ route('payments.create') }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #4f46e5; border-color: #4f46e5;" x-text="t('payments_empty_btn')">

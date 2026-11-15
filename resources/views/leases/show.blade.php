@@ -55,9 +55,7 @@
                                 {{ $lease->property->address }}, {{ $lease->property->city }}
                             </p>
                         </div>
-                        <span class="badge rounded-pill px-3 py-1.5 small text-uppercase" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-weight: 700;">
-                            {{ ucfirst($lease->status) }}
-                        </span>
+                        <x-status-chip kind="lease" :value="$lease->status" />
                     </div>
 
                     <div class="d-flex flex-wrap align-items-center gap-3 text-muted small pt-2 border-top">
@@ -142,9 +140,7 @@
                             <div class="p-3 rounded-3 border bg-light bg-opacity-50">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
                                     <span class="fw-bold text-dark">${{ number_format($p->amount, 2) }}</span>
-                                    <span class="badge rounded-pill small" style="{{ $p->status === 'paid' ? 'background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-weight: 700;' : ($p->status === 'overdue' ? 'background: #fee2e2; border: 1px solid #fca5a5; color: #000000 !important; font-weight: 700;' : 'background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 700;') }}">
-                                        {{ ucfirst($p->status) }}
-                                    </span>
+                                    <x-status-chip kind="payment" :value="$p->status" />
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center text-muted small" style="font-size: 0.75rem;">
                                     <span>Vence: {{ $p->due_date->format('d/m/Y') }}</span>
@@ -212,9 +208,7 @@
                             <div class="p-3 rounded-3 border bg-light bg-opacity-50">
                                 <div class="fw-bold text-dark small mb-1">{{ $r->title }}</div>
                                 <div class="d-flex justify-content-between align-items-center">
-                                    <span class="badge rounded-pill small" style="background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 700; font-size: 0.65rem;">
-                                        {{ ucfirst($r->status) }}
-                                    </span>
+                                    <x-status-chip kind="maintenance" :value="$r->status" />
                                     <a href="{{ route('maintenance.show', $r) }}" class="text-indigo-600 fw-semibold text-decoration-none small" style="font-size: 0.72rem;">
                                         Ver →
                                     </a>

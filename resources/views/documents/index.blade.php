@@ -141,9 +141,7 @@
 
                                 <td class="text-end pe-4" onclick="event.stopPropagation()">
                                     <div class="d-inline-flex gap-1.5 flex-nowrap">
-                                        <a href="{{ route('documents.edit', $doc) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-indigo-600 shadow-2xs fw-semibold" style="font-size: 0.78rem;">
-                                            <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
-                                        </a>
+                                        <a href="{{ route('documents.edit', $doc) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Editar' : 'Edit'" aria-label="Editar"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
                                         <a href="{{ route('documents.preview', $doc) }}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 py-1 shadow-2xs fw-semibold" style="font-size: 0.78rem;" title="Ver archivo en nueva pestaña">
                                             <i class="fa-solid fa-eye me-1"></i>
                                             <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>
@@ -157,9 +155,7 @@
                                         <form method="POST" action="{{ route('documents.destroy', $doc) }}" onsubmit="return confirm('¿Confirmas eliminar este documento del almacén?')" class="d-inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-danger shadow-2xs fw-semibold" style="font-size: 0.78rem;">
-                                                <span x-text="currentLang === 'es' ? 'Eliminar' : 'Delete'">Eliminar</span>
-                                            </button>
+                                            <button type="submit" class="nr-icon-btn is-danger" :title="currentLang === 'es' ? 'Eliminar' : 'Delete'" aria-label="Eliminar"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
                                         </form>
                                     </div>
                                 </td>

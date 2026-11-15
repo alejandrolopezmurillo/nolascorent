@@ -215,9 +215,7 @@
                                             </span>
                                         @endif
                                     </div>
-                                    <span class="badge rounded-pill small" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-weight: 700; font-size: 0.68rem;">
-                                        {{ ucfirst($lease->status) }}
-                                    </span>
+                                    <x-status-chip kind="lease" :value="$lease->status" />
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center text-muted small pt-2 border-top mt-2">
                                     <span class="fw-bold text-dark">${{ number_format($lease->monthly_rent, 2) }}/mo</span>
@@ -256,9 +254,7 @@
                             <div class="p-3 rounded-3 border bg-light bg-opacity-50">
                                 <div class="d-flex justify-content-between align-items-start mb-1">
                                     <span class="fw-bold text-dark small">{{ $req->title }}</span>
-                                    <span class="badge bg-amber-100 text-amber-800 rounded-pill" style="font-size: 0.68rem;">
-                                        {{ ucfirst($req->priority) }} · {{ ucfirst($req->status) }}
-                                    </span>
+                                    <span class="d-inline-flex gap-1 flex-wrap justify-content-end"><x-status-chip kind="priority" :value="$req->priority" /><x-status-chip kind="maintenance" :value="$req->status" /></span>
                                 </div>
                                 <p class="text-muted small mb-0">{{ $req->description }}</p>
                             </div>

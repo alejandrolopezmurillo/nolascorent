@@ -132,9 +132,7 @@
                                         </a>
                                         <div class="small text-muted" style="font-size: 0.72rem;">
                                             ${{ number_format($activeLease->monthly_rent, 2) }}/mes • 
-                                            <span class="badge rounded-pill px-2 py-0.5" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-weight: 700; font-size: 0.65rem;">
-                                                {{ ucfirst($activeLease->status) }}
-                                            </span>
+                                            <x-status-chip kind="lease" :value="$activeLease->status" />
                                         </div>
                                     @else
                                         <span class="badge bg-light text-muted border rounded-pill px-2.5 py-1" style="font-size: 0.72rem;" x-text="t('tenants_no_active_lease')">
@@ -170,18 +168,12 @@
                                 <!-- Row Actions -->
                                 <td class="text-end pe-4" onclick="event.stopPropagation()">
                                     <div class="d-inline-flex gap-1.5 flex-nowrap">
-                                        <a href="{{ route('tenants.show', $t) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
-                                            <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>
-                                        </a>
-                                        <a href="{{ route('tenants.edit', $t) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-indigo-600 shadow-2xs fw-semibold" style="font-size: 0.78rem;">
-                                            <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
-                                        </a>
+                                        <a href="{{ route('tenants.show', $t) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Ver' : 'View'" aria-label="Ver"><i class="fa-regular fa-eye" aria-hidden="true"></i></a>
+                                        <a href="{{ route('tenants.edit', $t) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Editar' : 'Edit'" aria-label="Editar"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
                                         <form method="POST" action="{{ route('tenants.destroy', $t) }}" onsubmit="return confirm('¿Eliminar este inquilino del sistema? Se conservarán los recibos contables.')" class="d-inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-danger shadow-2xs fw-semibold" style="font-size: 0.78rem;">
-                                                <span x-text="currentLang === 'es' ? 'Eliminar' : 'Delete'">Eliminar</span>
-                                            </button>
+                                            <button type="submit" class="nr-icon-btn is-danger" :title="currentLang === 'es' ? 'Eliminar' : 'Delete'" aria-label="Eliminar"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
                                         </form>
                                     </div>
                                 </td>

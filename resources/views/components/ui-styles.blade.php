@@ -158,6 +158,8 @@
         transition: all 0.15s ease;
     }
     .nr-icon-btn:hover { color: var(--nr-brand); border-color: #c9cdf7; background: var(--nr-brand-tint); }
+    button.nr-icon-btn { padding: 0; cursor: pointer; }
+    .nr-icon-btn.is-danger:hover { color: var(--nr-bad); border-color: #f4c4c8; background: var(--nr-bad-tint); }
 
     /* Dashboard: collection summary band */
     .nr-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -336,6 +338,146 @@
         .nr-portal-band { padding: 26px 0; }
         .nr-portal-body { padding-top: 22px; padding-bottom: 96px; }
     }
+
+    /*
+     * Internal pages: one look for every list, form and detail view.
+     * These pages are built with Bootstrap classes, so the shared system is
+     * applied to those primitives inside the .nr-app shell.
+     */
+    .nr-app .nr-page-header { padding-top: 18px; padding-bottom: 18px; box-shadow: none; border-color: var(--nr-line); }
+    .nr-app .nr-page-header h2 { font-weight: 600 !important; font-size: 1.35rem; letter-spacing: -0.02em; color: var(--nr-text) !important; }
+    .nr-app .nr-page-header h2 > i { font-size: 0.95rem; color: var(--nr-brand) !important; vertical-align: 0.05em; }
+    .nr-app .nr-page-header p { color: var(--nr-muted) !important; font-size: 0.88rem; margin-top: 2px; }
+    .nr-app .nr-page-header > .d-flex { flex-wrap: wrap; row-gap: 12px; }
+    .nr-app .nr-page-header > .d-flex > div:first-child { flex: 1 1 260px; min-width: 0; }
+
+    /* Surfaces */
+    .nr-app main .rounded-4 { border-radius: var(--nr-radius) !important; }
+    .nr-app main .bg-white.rounded-4.border,
+    .nr-app main .card.rounded-4 { border-color: var(--nr-line) !important; box-shadow: var(--nr-shadow) !important; }
+    .nr-app main .bg-light { background-color: #f8f9fc !important; }
+    .nr-app main .border { border-color: var(--nr-line) !important; }
+    .nr-app main .border-top,
+    .nr-app main .border-bottom { border-color: var(--nr-line-soft) !important; }
+
+    /* Figures */
+    .nr-app main .heading-font.fw-bold { font-weight: 600 !important; font-variant-numeric: tabular-nums; }
+    .nr-app main h1, .nr-app main h2, .nr-app main h3, .nr-app main h4, .nr-app main h5, .nr-app main h6 { letter-spacing: -0.02em; }
+
+    /* Tables */
+    .nr-app main .table { margin: 0; font-size: 0.86rem; color: var(--nr-text); --bs-table-hover-bg: #f6f7fb; }
+    .nr-app main .table thead tr,
+    .nr-app main .table thead th {
+        text-transform: none !important;
+        letter-spacing: 0 !important;
+        font-size: 0.76rem !important;
+        font-weight: 600;
+        color: var(--nr-muted) !important;
+    }
+    .nr-app main .table thead th { padding: 10px 10px; background: #f8f9fc !important; border-bottom: 1px solid var(--nr-line); }
+    .nr-app main .table tbody td { padding: 12px 10px; border-color: var(--nr-line-soft); }
+    .nr-app main .table tbody tr:last-child td { border-bottom: 0; }
+    .nr-app main .table td img { flex-shrink: 0; max-width: none; }
+    .nr-app main .table th.ps-4, .nr-app main .table td.ps-4 { padding-left: 20px !important; }
+    .nr-app main .table th.pe-4, .nr-app main .table td.pe-4 { padding-right: 20px !important; }
+
+    /* The last column holds the row actions: keep it in view when a wide table scrolls sideways */
+    .nr-app main .table-responsive > .table > thead > tr > th:last-child,
+    .nr-app main .table-responsive > .table > tbody > tr > td:last-child:not([colspan]) {
+        position: sticky;
+        right: 0;
+        z-index: 1;
+        background-color: var(--nr-paper);
+        box-shadow: -1px 0 0 var(--nr-line-soft);
+    }
+    .nr-app main .table-responsive > .table > thead > tr > th:last-child { background-color: #f8f9fc !important; }
+    @media (max-width: 767.98px) {
+        /* On phones the table scrolls as a whole; a pinned column would cover the data */
+        .nr-app main .table-responsive > .table > thead > tr > th:last-child,
+        .nr-app main .table-responsive > .table > tbody > tr > td:last-child:not([colspan]) { position: static; box-shadow: none; }
+    }
+    .nr-app main .table-hover > tbody > tr:hover > td:last-child:not([colspan]) { background-color: #f6f7fb; }
+    .nr-app main .clickable-row:hover > td:last-child:not([colspan]) { background-color: #f1f5f9 !important; }
+
+    /* Buttons */
+    .nr-app .btn { font-weight: 600; border-radius: var(--nr-radius-sm); transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+    .nr-app .btn.rounded-pill,
+    .nr-app .btn.rounded-3 { border-radius: var(--nr-radius-sm) !important; }
+    .nr-app .btn-sm { padding: 7px 12px; font-size: 0.82rem; }
+    .nr-app .table .btn { padding: 5px 10px; font-size: 0.78rem; border-radius: 8px !important; }
+    .nr-app .btn-primary {
+        background-color: var(--nr-brand) !important;
+        border-color: var(--nr-brand) !important;
+        color: #ffffff !important;
+        box-shadow: 0 1px 2px rgba(55, 48, 163, 0.3), 0 8px 18px -10px rgba(79, 70, 229, 0.7);
+    }
+    .nr-app .btn-primary:hover,
+    .nr-app .btn-primary:focus-visible { background-color: var(--nr-brand-deep) !important; border-color: var(--nr-brand-deep) !important; }
+    .nr-app .btn-outline-primary { border-color: #c9cdf7; color: var(--nr-brand-deep); background-color: var(--nr-paper); }
+    .nr-app .btn-outline-primary:hover { background-color: var(--nr-brand-tint); border-color: #c9cdf7; color: var(--nr-brand-deep); }
+    .nr-app .btn-light,
+    .nr-app .btn-outline-secondary,
+    .nr-app .btn-outline-dark {
+        background-color: var(--nr-paper);
+        border-color: var(--nr-line) !important;
+        color: var(--nr-text);
+    }
+    .nr-app .btn-light:hover,
+    .nr-app .btn-outline-secondary:hover,
+    .nr-app .btn-outline-dark:hover { background-color: #f3f5f9; border-color: #cfd6e2 !important; color: var(--nr-text); }
+    .nr-app .btn-dark { background-color: var(--nr-ink); border-color: var(--nr-ink); }
+    .nr-app .btn:focus-visible { outline: 2px solid var(--nr-brand); outline-offset: 2px; box-shadow: none; }
+
+    /* Badges */
+    .nr-app main .badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 600 !important;
+        letter-spacing: 0;
+        text-transform: none;
+    }
+
+    /* Bootstrap paints badge text white; tinted badges need their own readable colour */
+    .nr-app main .badge { color: var(--nr-text); }
+    .nr-app main .badge.bg-danger,
+    .nr-app main .badge.bg-success,
+    .nr-app main .badge.bg-primary,
+    .nr-app main .badge.bg-dark,
+    .nr-app main .badge.bg-secondary,
+    .nr-app main .badge.text-white { color: #ffffff; }
+    .nr-app main .badge.text-indigo-700,
+    .nr-app main .badge.text-indigo-800,
+    .nr-app main .badge.text-indigo-900 { color: var(--nr-brand-deep) !important; }
+    .nr-app main .badge.text-emerald-800 { color: #0b7a53 !important; }
+    .nr-app main .badge.text-amber-800,
+    .nr-app main .badge.text-amber-900 { color: var(--nr-warn) !important; }
+    .nr-app main .badge.text-rose-700 { color: var(--nr-bad) !important; }
+    .nr-app main .badge.text-slate-600,
+    .nr-app main .badge.text-slate-700 { color: #3b4658 !important; }
+    .nr-app main .badge.text-muted { color: var(--nr-muted) !important; }
+
+    /* Small labels read as sentences, not shouted captions */
+    .nr-app main .text-uppercase,
+    .nr-app main .uppercase { text-transform: none !important; letter-spacing: 0 !important; }
+
+    /* Forms */
+    .nr-app .form-control,
+    .nr-app .form-select { border-color: #cfd6e2; border-radius: var(--nr-radius-sm); font-size: 0.92rem; color: var(--nr-text); }
+    .nr-app .form-control:focus,
+    .nr-app .form-select:focus { border-color: var(--nr-brand); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15); }
+    .nr-app .input-group-text { border-color: #cfd6e2; background-color: #f8f9fc; color: var(--nr-muted); }
+    .nr-app main .form-label { font-size: 0.84rem; font-weight: 600 !important; color: var(--nr-text) !important; text-transform: none !important; letter-spacing: 0 !important; }
+    .nr-app main .form-text, .nr-app main small.text-muted { color: var(--nr-muted) !important; }
+    .nr-app .form-check-input:checked { background-color: var(--nr-brand); border-color: var(--nr-brand); }
+
+    /* Alerts */
+    .nr-app .alert { border-radius: var(--nr-radius); font-size: 0.9rem; }
+    .nr-app .alert-success { background: var(--nr-ok-tint); border-color: #bfe6d3; color: #0b5c40; }
+    .nr-app .alert-danger { background: var(--nr-bad-tint); border-color: #f4c4c8; color: #8f1d26; }
+
+    /* Modals */
+    .nr-app .modal-content { border-radius: var(--nr-radius) !important; }
 
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }

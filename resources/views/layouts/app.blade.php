@@ -733,7 +733,7 @@
         </style>
         <x-ui-styles />
     </head>
-    <body class="font-sans antialiased bg-slate-50 text-slate-900 min-h-full"
+    <body class="nr-app font-sans antialiased bg-slate-50 text-slate-900 min-h-full"
           x-data="{
               sidebarOpen: false,
               currentLang: localStorage.getItem('nolascorent_lang') || 'es',
@@ -828,7 +828,7 @@
 
                 <!-- Page Subheader (for resource views that provide $header) -->
                 @isset($header)
-                    <div class="bg-white dark:bg-gray-800 border-b border-slate-200 dark:border-gray-700 px-4 sm:px-6 lg:px-8 py-3.5 shadow-2xs">
+                    <div class="nr-page-header bg-white dark:bg-gray-800 border-b border-slate-200 dark:border-gray-700 px-4 sm:px-6 lg:px-8 py-3.5 shadow-2xs">
                         {{ $header }}
                     </div>
                 @endisset

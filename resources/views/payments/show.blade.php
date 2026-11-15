@@ -48,9 +48,7 @@
                 </div>
 
                 <div class="text-md-end">
-                    <span class="badge rounded-pill px-3 py-1.5 small text-uppercase" style="{{ $payment->status === 'paid' ? 'background: #ecfdf5; border: 1px solid #a7f3d0; color: #000000 !important; font-weight: 700;' : ($payment->status === 'overdue' ? 'background: #fee2e2; border: 1px solid #fca5a5; color: #000000 !important; font-weight: 700;' : 'background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 700;') }}">
-                        {{ ucfirst($payment->status) }}
-                    </span>
+                    <x-status-chip kind="payment" :value="$payment->status" />
                     <div class="text-muted small mt-1 font-monospace">Ref: VCH-{{ str_pad($payment->id, 6, '0', STR_PAD_LEFT) }}</div>
                 </div>
             </div>

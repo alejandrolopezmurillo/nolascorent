@@ -257,16 +257,12 @@
 
                                 <td class="text-end pe-4" onclick="event.stopPropagation()">
                                     <div class="d-inline-flex gap-1.5 flex-nowrap">
-                                        <a href="{{ route('reports.download', $rpt) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
-                                            <span x-text="currentLang === 'es' ? 'Descargar' : 'Download'">Descargar</span>
-                                        </a>
+                                        <a href="{{ route('reports.download', $rpt) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Descargar' : 'Download'" aria-label="Descargar"><i class="fa-solid fa-download" aria-hidden="true"></i></a>
 
                                         <form method="POST" action="{{ route('reports.destroy', $rpt) }}" onsubmit="return confirm('¿Eliminar este reporte del historial?')" class="d-inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-danger shadow-2xs fw-semibold" style="font-size: 0.78rem;">
-                                                <span x-text="currentLang === 'es' ? 'Eliminar' : 'Delete'">Eliminar</span>
-                                            </button>
+                                            <button type="submit" class="nr-icon-btn is-danger" :title="currentLang === 'es' ? 'Eliminar' : 'Delete'" aria-label="Eliminar"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
                                         </form>
                                     </div>
                                 </td>

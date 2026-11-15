@@ -137,7 +137,7 @@
 <body class="h-full" x-data="authApp()">
     @if($fullWidth)
         <!-- Full-Width Executive Corporate Portal Layout -->
-        <div class="min-vh-100 d-flex flex-column" style="background: var(--nr-canvas);">
+        <div class="nr-app min-vh-100 d-flex flex-column" style="background: var(--nr-canvas);">
             <header style="background: #ffffff; border-bottom: 1px solid var(--nr-line); position: sticky; top: 0; z-index: 100;">
                 <div class="nr-portal-wrap py-3 d-flex justify-content-between align-items-center">
                     <a href="/" class="d-flex align-items-center text-decoration-none">
