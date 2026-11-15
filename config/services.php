@@ -28,6 +28,20 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'kapso' => [
+        'api_key' => env('KAPSO_API_KEY'),
+        'phone_number_id' => env('KAPSO_PHONE_NUMBER_ID'),
+        'base_url' => env('KAPSO_BASE_URL', 'https://api.kapso.ai/meta/whatsapp/v24.0'),
+        'webhook_secret' => env('KAPSO_WEBHOOK_SECRET'),
+        'default_country_code' => env('KAPSO_DEFAULT_COUNTRY_CODE', '1'),
+        'template_language' => env('KAPSO_TEMPLATE_LANGUAGE', 'es'),
+        'templates' => [
+            'rent_due' => env('KAPSO_TEMPLATE_RENT_DUE'),
+            'past_due' => env('KAPSO_TEMPLATE_PAST_DUE'),
+            'payment_received' => env('KAPSO_TEMPLATE_PAYMENT_RECEIVED'),
+        ],
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

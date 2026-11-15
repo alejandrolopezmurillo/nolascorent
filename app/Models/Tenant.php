@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\WhatsAppService;
 use Database\Factories\TenantFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -59,6 +60,26 @@ class Tenant extends Model
             ->orWhere('access_token', $clean)
             ->orWhere('id', is_numeric($clean) ? (int) $clean : 0)
             ->first();
+    }
+
+    /**
+     * Find the tenant who owns a WhatsApp number given as international digits.
+     */
+    public static function findByWhatsAppNumber(string $digits): ?self
+    {
+        $whatsApp = app(WhatsAppService::class);
+
+        return self::whereNotNull('phone')
+            ->lazy()
+            ->first(fn (self $tenant): bool => $whatsApp->normalizePhone($tenant->phone) === $digits);
+    }
+
+    /**
+     * WhatsApp destination for notifications: the tenant's phone as international digits.
+     */
+    public function routeNotificationForWhatsapp(): ?string
+    {
+        return app(WhatsAppService::class)->normalizePhone($this->phone);
     }
 
     public function getFullNameAttribute(): string

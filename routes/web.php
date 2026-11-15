@@ -4,6 +4,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\KapsoWebhookController;
 use App\Http\Controllers\LeaseController;
 use App\Http\Controllers\MaintenanceRequestController;
 use App\Http\Controllers\PaymentController;
@@ -17,6 +18,9 @@ use App\Http\Controllers\TenantPortalController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// Kapso (WhatsApp) webhook: authenticated by its HMAC signature, not by a session
+Route::post('/webhooks/kapso', KapsoWebhookController::class)->middleware('throttle:120,1')->name('webhooks.kapso');
 
 // Tenant portal - single link access (no auth)
 Route::middleware('tenant.token')->group(function (): void {

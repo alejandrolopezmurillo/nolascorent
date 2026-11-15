@@ -5,6 +5,8 @@ namespace App\Notifications;
 use App\Models\Lease;
 use App\Models\Payment;
 use App\Models\Tenant;
+use App\Notifications\Channels\WhatsAppChannel;
+use App\Notifications\Messages\WhatsAppMessage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -17,7 +19,13 @@ class PastDueNotification extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['mail', 'database'];
+        $channels = ['mail', 'database'];
+
+        if (WhatsAppChannel::isAvailableFor($notifiable)) {
+            $channels[] = WhatsAppChannel::class;
+        }
+
+        return $channels;
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -50,6 +58,21 @@ class PastDueNotification extends Notification
             ->action('View Portal / Ver Portal (Nolasco Rent)', url('/tenant/'.$this->lease->tenant->access_token))
             ->line('Thank you for your prompt attention. / Agradecemos su pronta atención y regularización en Nolasco Rent.')
             ->salutation('Nolasco Rent Management / Administración Nolasco Rent');
+    }
+
+    public function toWhatsApp(object $notifiable): WhatsAppMessage
+    {
+        $name = $notifiable->first_name ?? 'inquilino';
+        $property = $this->lease->property->name ?? 'su vivienda';
+        $amount = number_format((float) $this->payment->amount, 2);
+        $dueDate = $this->payment->due_date->format('d/m/Y');
+        $total = number_format($this->payment->totalAmount(), 2);
+
+        return new WhatsAppMessage(
+            text: "Hola {$name}, su renta de {$property} por \${$amount} venció el {$dueDate} y aún no registramos su pago. Total a pagar: \${$total}. Si ya pagó, responda a este mensaje y lo verificamos.",
+            template: 'past_due',
+            parameters: [$name, $property, $amount, $dueDate, $total],
+        );
     }
 
     public function toArray(object $notifiable): array

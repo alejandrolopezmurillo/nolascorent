@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'tenant.token' => EnsureTenantToken::class,
         ]);
+        $middleware->validateCsrfTokens(except: ['webhooks/kapso']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
