@@ -33,14 +33,14 @@
                     dash_status_overdue: 'Pagos Vencidos (Overdue)',
                     dash_filter_date: 'Rango de Fecha',
                     dash_date_placeholder: 'Selecciona una fecha',
-                    dash_filter_apply: 'Aplicar Filtros',
+                    dash_filter_apply: 'Aplicar',
                     kpi_properties: 'Propiedades',
                     kpi_occ_short: 'ocup.',
                     kpi_avail_short: 'disp.',
                     kpi_leases: 'Contratos',
                     kpi_active_contracts: 'Vigentes',
                     kpi_tenants: 'Inquilinos',
-                    kpi_token_access: 'Tokens únicos',
+                    kpi_token_access: 'Con contrato en tus propiedades',
                     kpi_overdue: 'Vencidos',
                     kpi_action_required: 'Acción requerida',
                     kpi_all_current: 'Cartera al día',
@@ -66,7 +66,7 @@
                     act_nav_docs: 'Documentos',
                     dash_recent_payments_title: 'Últimos Pagos Registrados',
                     dash_recent_payments_subtitle: 'Movimientos recientes de recaudación y estado de cartera',
-                    dash_view_all_payments: 'Ver Todos',
+                    dash_view_all_payments: 'Ver todos',
                     tbl_property_lease: 'Inmueble / Contrato',
                     tbl_tenant: 'Arrendatario',
                     tbl_amount: 'Monto',
@@ -80,9 +80,9 @@
                     dash_recent_leases_title: 'Contratos Recientes',
                     dash_view_all_leases: 'Ver todos',
                     dash_no_leases: 'No hay contratos registrados aún.',
-                    dash_health_title: 'Salud del Portafolio',
+                    dash_health_title: 'Ocupación',
                     dash_occupancy_rate: 'Tasa de Ocupación',
-                    dash_stat_total_balance: 'Balance Total Pendiente:',
+                    dash_stat_total_balance: 'Por cobrar',
                     dash_stat_total_due: 'Total Exigible en Cartera:',
                     dash_btn_audit: 'Conciliación de Cartera',
                     swal_audit_title: 'Balance Consolidado del Portafolio',
@@ -295,10 +295,10 @@
                     act_send_reminders: 'Enviar Recordatorios',
                     act_add_report: '+ Reportes',
                     dash_welcome_greeting: 'Bienvenido(a),',
-                    dash_kpi_revenue: 'Recaudación Cobrada',
+                    dash_kpi_revenue: 'Cobrado',
                     dash_kpi_expected: 'Canon Mensual Activo',
-                    dash_tab_payments: 'Últimos Pagos (Ledger)',
-                    dash_tab_maintenance: 'Incidencias Técnicas',
+                    dash_tab_payments: 'Últimos pagos',
+                    dash_tab_maintenance: 'Mantenimiento',
                     dash_maint_alert_title: 'Atención Requerida',
                     dash_maint_alert_text: 'solicitudes de mantenimiento abiertas o en proceso',
                     dash_btn_reports: 'Centro de Reportes'
@@ -315,14 +315,14 @@
                     dash_status_overdue: 'Overdue Payments',
                     dash_filter_date: 'Date Range',
                     dash_date_placeholder: 'Select a date',
-                    dash_filter_apply: 'Apply Filters',
+                    dash_filter_apply: 'Apply',
                     kpi_properties: 'Properties',
                     kpi_occ_short: 'occ.',
                     kpi_avail_short: 'avail.',
                     kpi_leases: 'Leases',
                     kpi_active_contracts: 'Active',
                     kpi_tenants: 'Tenants',
-                    kpi_token_access: 'Secure tokens',
+                    kpi_token_access: 'With a lease on your properties',
                     kpi_overdue: 'Overdue',
                     kpi_action_required: 'Action required',
                     kpi_all_current: 'Portfolio current',
@@ -348,16 +348,16 @@
                     act_nav_reports: 'Reports',
                     act_nav_docs: 'Documents',
                     dash_welcome_greeting: 'Welcome back,',
-                    dash_kpi_revenue: 'Total Collected',
+                    dash_kpi_revenue: 'Collected',
                     dash_kpi_expected: 'Active Monthly Rent',
-                    dash_tab_payments: 'Recent Payments (Ledger)',
-                    dash_tab_maintenance: 'Maintenance Tickets',
+                    dash_tab_payments: 'Recent payments',
+                    dash_tab_maintenance: 'Maintenance',
                     dash_maint_alert_title: 'Action Required',
                     dash_maint_alert_text: 'open or in-progress maintenance requests',
                     dash_btn_reports: 'Reports Center',
                     dash_recent_payments_title: 'Recent Payment Ledger',
                     dash_recent_payments_subtitle: 'Latest cash flow records and collection statuses',
-                    dash_view_all_payments: 'View All',
+                    dash_view_all_payments: 'View all',
                     tbl_property_lease: 'Property / Lease',
                     tbl_tenant: 'Tenant',
                     tbl_amount: 'Amount',
@@ -371,9 +371,9 @@
                     dash_recent_leases_title: 'Recent Active Leases',
                     dash_view_all_leases: 'View all',
                     dash_no_leases: 'No leases recorded yet in the database.',
-                    dash_health_title: 'Portfolio Health',
+                    dash_health_title: 'Occupancy',
                     dash_occupancy_rate: 'Occupancy Rate',
-                    dash_stat_total_balance: 'Total Pending Balance:',
+                    dash_stat_total_balance: 'Outstanding',
                     dash_stat_total_due: 'Total Due across Leases:',
                     dash_btn_audit: 'Portfolio Reconciliation',
                     swal_audit_title: 'Consolidated Portfolio Balance',
@@ -612,7 +612,7 @@
             }
             .odometer {
                 font-family: 'Outfit', sans-serif !important;
-                font-weight: 800;
+                font-weight: 600;
             }
             .live-dot {
                 width: 8px;
@@ -731,6 +731,7 @@
                 background-color: #e2e8f0 !important;
             }
         </style>
+        <x-ui-styles />
     </head>
     <body class="font-sans antialiased bg-slate-50 text-slate-900 min-h-full"
           x-data="{
