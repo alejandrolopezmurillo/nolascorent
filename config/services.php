@@ -31,6 +31,7 @@ return [
     'kapso' => [
         'api_key' => env('KAPSO_API_KEY'),
         'phone_number_id' => env('KAPSO_PHONE_NUMBER_ID'),
+        'assistant_number' => env('KAPSO_ASSISTANT_NUMBER', '12036602538'),
         'base_url' => env('KAPSO_BASE_URL', 'https://api.kapso.ai/meta/whatsapp/v24.0'),
         'webhook_secret' => env('KAPSO_WEBHOOK_SECRET'),
         'default_country_code' => env('KAPSO_DEFAULT_COUNTRY_CODE', '1'),
