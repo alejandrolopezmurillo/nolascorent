@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Services\WhatsAppService;
 use Database\Factories\TenantFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -20,6 +21,7 @@ class Tenant extends Model
         'last_name',
         'email',
         'phone',
+        'whatsapp_username',
         'portal_code',
         'access_token',
     ];
@@ -75,11 +77,53 @@ class Tenant extends Model
     }
 
     /**
-     * WhatsApp destination for notifications: the tenant's phone as international digits.
+     * Find the tenant who wrote on WhatsApp. WhatsApp may hide the phone number of users who
+     * chose a username; those are matched by their business-scoped user ID or their username.
+     * The user ID is remembered so later messages match even if the username changes.
+     */
+    public static function findForWhatsAppSender(?string $phoneDigits, ?string $userId, ?string $username): ?self
+    {
+        $tenant = filled($userId) ? self::where('whatsapp_user_id', $userId)->first() : null;
+
+        if (! $tenant && filled($phoneDigits)) {
+            $tenant = self::findByWhatsAppNumber($phoneDigits);
+        }
+
+        $username = self::normalizeWhatsAppUsername($username);
+
+        if (! $tenant && $username !== null) {
+            $tenant = self::whereRaw('LOWER(whatsapp_username) = ?', [$username])->first();
+        }
+
+        if ($tenant && filled($userId) && $tenant->whatsapp_user_id !== $userId && ! self::where('whatsapp_user_id', $userId)->exists()) {
+            $tenant->forceFill(['whatsapp_user_id' => $userId])->saveQuietly();
+        }
+
+        return $tenant;
+    }
+
+    /**
+     * A WhatsApp username as stored for matching: lowercase, without the leading @.
+     */
+    public static function normalizeWhatsAppUsername(?string $username): ?string
+    {
+        $clean = strtolower(ltrim(trim((string) $username), '@'));
+
+        return $clean === '' ? null : $clean;
+    }
+
+    /**
+     * WhatsApp destination for notifications: the phone as international digits or, when there is
+     * no usable phone, the business-scoped user ID WhatsApp gave us.
      */
     public function routeNotificationForWhatsapp(): ?string
     {
-        return app(WhatsAppService::class)->normalizePhone($this->phone);
+        return app(WhatsAppService::class)->normalizePhone($this->phone) ?? $this->whatsapp_user_id;
+    }
+
+    protected function whatsappUsername(): Attribute
+    {
+        return Attribute::make(set: fn (?string $value): ?string => self::normalizeWhatsAppUsername($value));
     }
 
     public function getFullNameAttribute(): string

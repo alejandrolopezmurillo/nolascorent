@@ -35,25 +35,26 @@ class KapsoWebhookController extends Controller
 
         foreach ($this->inboundSenders($request->json()->all()) as $sender) {
             // An automatic reply on the other side must not turn into an endless exchange.
-            if (RateLimiter::tooManyAttempts('kapso-reply:'.$sender, self::MAX_REPLIES_PER_HOUR)) {
+            if (RateLimiter::tooManyAttempts('kapso-reply:'.$sender['address'], self::MAX_REPLIES_PER_HOUR)) {
                 continue;
             }
 
-            RateLimiter::hit('kapso-reply:'.$sender, 3600);
+            RateLimiter::hit('kapso-reply:'.$sender['address'], 3600);
 
-            $tenant = Tenant::findByWhatsAppNumber($sender);
+            $tenant = Tenant::findForWhatsAppSender($sender['phone'], $sender['user_id'], $sender['username']);
 
-            $whatsApp->sendText($sender, $tenant ? $summary->replyFor($tenant) : $summary->unknownSenderReply());
+            $whatsApp->sendText($sender['address'], $tenant ? $summary->replyFor($tenant) : $summary->unknownSenderReply());
         }
 
         return response()->json(['status' => 'ok']);
     }
 
     /**
-     * Phone numbers (digits only) that sent us a message in this delivery, each listed once.
+     * Who wrote to us in this delivery, each listed once. WhatsApp may hide the phone number of users
+     * with a username, so a sender can arrive with only a business-scoped user ID.
      *
      * @param  array<string, mixed>  $payload  A single event, or a batch envelope with the events under "data".
-     * @return list<string>
+     * @return list<array{address: string, phone: ?string, user_id: ?string, username: ?string}>
      */
     private function inboundSenders(array $payload): array
     {
@@ -61,13 +62,27 @@ class KapsoWebhookController extends Controller
         $senders = [];
 
         foreach ($events as $event) {
-            $direction = data_get($event, 'message.kapso.direction', 'inbound');
-            $from = data_get($event, 'message.from') ?? data_get($event, 'conversation.phone_number');
-            $digits = preg_replace('/\D+/', '', (string) $from) ?? '';
-
-            if ($direction === 'inbound' && $digits !== '') {
-                $senders[$digits] = $digits;
+            if (data_get($event, 'message.kapso.direction', 'inbound') !== 'inbound') {
+                continue;
             }
+
+            $from = data_get($event, 'message.from') ?? data_get($event, 'conversation.phone_number');
+            $phone = preg_replace('/\D+/', '', (string) $from) ?: null;
+            $userId = data_get($event, 'message.from_user_id') ?? data_get($event, 'conversation.business_scoped_user_id');
+            $userId = filled($userId) ? (string) $userId : null;
+            $username = data_get($event, 'message.username') ?? data_get($event, 'conversation.username');
+            $address = $phone ?? $userId;
+
+            if ($address === null) {
+                continue;
+            }
+
+            $senders[$address] = [
+                'address' => $address,
+                'phone' => $phone,
+                'user_id' => $userId,
+                'username' => filled($username) ? (string) $username : null,
+            ];
         }
 
         return array_values($senders);

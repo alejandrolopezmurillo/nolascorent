@@ -83,8 +83,8 @@ class TenantAccountSummary
      */
     public function unknownSenderReply(): string
     {
-        return "Hola. No encontramos un contrato asociado a este número de WhatsApp. Si es inquilino, pida a su arrendador que registre este número en su ficha.\n\n"
-            .'Hello. We could not find a lease linked to this WhatsApp number. If you are a tenant, ask your landlord to add this number to your profile.';
+        return "Hola. No encontramos un contrato asociado a esta cuenta de WhatsApp. Si es inquilino, pida a su arrendador que registre en su ficha su número o su usuario de WhatsApp.\n\n"
+            .'Hello. We could not find a lease linked to this WhatsApp account. If you are a tenant, ask your landlord to add your number or WhatsApp username to your profile.';
     }
 
     /**

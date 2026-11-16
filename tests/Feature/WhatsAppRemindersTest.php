@@ -248,6 +248,33 @@ class WhatsAppRemindersTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_reminder_reaches_a_tenant_known_only_by_whatsapp_user_id(): void
+    {
+        $this->enableKapso();
+        Http::fake(['api.kapso.ai/*' => Http::response(['messages' => [['id' => 'wamid.1']]])]);
+        $this->tenant->forceFill(['phone' => null, 'whatsapp_user_id' => 'CO.1778353523423442'])->save();
+        Payment::factory()->pending()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'due_date' => '2026-11-05']);
+
+        $this->artisan('rent:send-reminders')->assertExitCode(0);
+
+        Http::assertSent(fn (Request $request): bool => $request['recipient'] === 'CO.1778353523423442' && ! isset($request['to']));
+    }
+
+    public function test_landlord_can_save_a_tenant_whatsapp_username(): void
+    {
+        $this->actingAs($this->landlord)
+            ->put(route('tenants.update', $this->tenant), [
+                'first_name' => 'Elena',
+                'last_name' => 'Rios',
+                'email' => $this->tenant->email,
+                'phone' => '',
+                'whatsapp_username' => '@ElenaRios',
+            ])
+            ->assertRedirect(route('tenants.show', $this->tenant));
+
+        $this->assertSame('elenarios', $this->tenant->fresh()->whatsapp_username);
+    }
+
     public function test_phone_numbers_are_normalised_to_international_digits(): void
     {
         $this->enableKapso();

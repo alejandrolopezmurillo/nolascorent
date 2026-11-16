@@ -45,6 +45,13 @@
                         <div class="form-text" x-text="currentLang === 'es' ? 'Con código de país. A este número llegan los recordatorios por WhatsApp.' : 'Include the country code. WhatsApp reminders are sent to this number.'">Con código de país. A este número llegan los recordatorios por WhatsApp.</div>
                     </div>
 
+                    <div class="col-md-7">
+                        <label class="form-label fw-bold small text-dark"><span x-text="currentLang === 'es' ? 'Usuario de WhatsApp (opcional)' : 'WhatsApp username (optional)'">Usuario de WhatsApp (opcional)</span></label>
+                        <input name="whatsapp_username" value="{{ old('whatsapp_username', '') }}" class="form-control rounded-3 @error('whatsapp_username') is-invalid @enderror" placeholder="@usuario">
+                        @error('whatsapp_username')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <div class="form-text" x-text="currentLang === 'es' ? 'Solo si el inquilino usa un usuario de WhatsApp y oculta su número. Así se le reconoce cuando escribe.' : 'Only if the tenant uses a WhatsApp username and hides their number, so they are recognized when they write.'">Solo si el inquilino usa un usuario de WhatsApp y oculta su número. Así se le reconoce cuando escribe.</div>
+                    </div>
+
                     <!-- Portal Code -->
                     <div class="col-12">
                         <div class="p-3 rounded-3 d-flex gap-3 align-items-start" style="background: #f8fafc; border: 1px solid #e2e8f0;">

@@ -30,6 +30,7 @@ class TenantController extends Controller
             'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'unique:tenants,email'],
             'phone' => ['nullable', 'string', 'max:50'],
+            'whatsapp_username' => ['nullable', 'string', 'max:100', 'regex:/^@?[A-Za-z0-9._]+$/'],
             'portal_code' => ['nullable', 'string', 'max:50', 'unique:tenants,portal_code'],
         ]);
 
@@ -59,6 +60,7 @@ class TenantController extends Controller
             'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'unique:tenants,email,'.$tenant->id],
             'phone' => ['nullable', 'string', 'max:50'],
+            'whatsapp_username' => ['nullable', 'string', 'max:100', 'regex:/^@?[A-Za-z0-9._]+$/'],
             'portal_code' => ['nullable', 'string', 'max:50', 'unique:tenants,portal_code,'.$tenant->id],
         ]);
 

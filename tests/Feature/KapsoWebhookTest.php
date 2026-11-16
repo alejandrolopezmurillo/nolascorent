@@ -173,6 +173,63 @@ class KapsoWebhookTest extends TestCase
         Http::assertSentCount(6);
     }
 
+    /**
+     * The shape Kapso sends when WhatsApp hides the sender's phone number behind a username.
+     *
+     * @return array<string, mixed>
+     */
+    private function usernameOnlyMessage(string $userId = 'CO.1778353523423442', string $username = 'elenarios'): array
+    {
+        return [
+            'message' => [
+                'id' => 'wamid.username',
+                'from' => null,
+                'from_user_id' => $userId,
+                'username' => $username,
+                'type' => 'text',
+                'text' => ['body' => 'hola'],
+                'kapso' => ['direction' => 'inbound', 'status' => 'received'],
+            ],
+            'conversation' => ['id' => 'conv_2', 'phone_number' => null, 'business_scoped_user_id' => $userId, 'username' => $username],
+            'is_new_conversation' => false,
+            'phone_number_id' => '123456789',
+        ];
+    }
+
+    public function test_sender_without_a_phone_number_still_gets_a_reply(): void
+    {
+        $this->deliver($this->usernameOnlyMessage())->assertOk();
+
+        Http::assertSent(fn (Request $request): bool => $request['recipient'] === 'CO.1778353523423442'
+            && $request['recipient_type'] === 'individual'
+            && ! isset($request['to'])
+            && str_contains($request['text']['body'], 'No encontramos un contrato')
+            && ! str_contains($request['text']['body'], 'Elena'));
+    }
+
+    public function test_tenant_is_recognised_by_whatsapp_username_and_remembered_by_user_id(): void
+    {
+        $this->tenant->update(['whatsapp_username' => '@ElenaRios']);
+        Payment::factory()->paid()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'due_date' => '2026-11-05', 'payment_date' => '2026-11-04']);
+
+        $this->deliver($this->usernameOnlyMessage(username: 'elenarios'))->assertOk();
+
+        Http::assertSent(fn (Request $request): bool => $request['recipient'] === 'CO.1778353523423442'
+            && str_contains($request['text']['body'], 'Hola Elena')
+            && str_contains($request['text']['body'], 'Usted se encuentra al día'));
+        $this->assertSame('elenarios', $this->tenant->fresh()->whatsapp_username);
+        $this->assertSame('CO.1778353523423442', $this->tenant->fresh()->whatsapp_user_id);
+    }
+
+    public function test_remembered_user_id_matches_even_after_the_username_changes(): void
+    {
+        $this->tenant->forceFill(['whatsapp_user_id' => 'CO.1778353523423442'])->save();
+
+        $this->deliver($this->usernameOnlyMessage(username: 'another_name'))->assertOk();
+
+        Http::assertSent(fn (Request $request): bool => str_contains($request['text']['body'], 'Hola Elena'));
+    }
+
     public function test_batched_deliveries_answer_each_sender_once(): void
     {
         $batch = [

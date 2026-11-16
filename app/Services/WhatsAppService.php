@@ -25,7 +25,7 @@ class WhatsAppService
     public function sendText(string $to, string $body): bool
     {
         return $this->send([
-            'to' => $to,
+            ...$this->destination($to),
             'type' => 'text',
             'text' => ['body' => $body],
         ]);
@@ -47,7 +47,7 @@ class WhatsAppService
         ]];
 
         return $this->send([
-            'to' => $to,
+            ...$this->destination($to),
             'type' => 'template',
             'template' => [
                 'name' => $template,
@@ -88,6 +88,26 @@ class WhatsAppService
     }
 
     /**
+     * Whether a destination is a WhatsApp business-scoped user ID (e.g. "CO.1778353523423442") rather than a phone number.
+     */
+    public function isBusinessScopedUserId(string $destination): bool
+    {
+        return preg_match('/^[A-Z]{2}\.(ENT\.)?[0-9]+$/', $destination) === 1;
+    }
+
+    /**
+     * Phone numbers go in `to`; business-scoped user IDs must go in `recipient`.
+     *
+     * @return array<string, string>
+     */
+    private function destination(string $to): array
+    {
+        return $this->isBusinessScopedUserId($to)
+            ? ['recipient_type' => 'individual', 'recipient' => $to]
+            : ['to' => $to];
+    }
+
+    /**
      * Check the HMAC-SHA256 signature Kapso sends with every webhook delivery.
      */
     public function hasValidSignature(string $rawBody, ?string $signature): bool
@@ -125,7 +145,7 @@ class WhatsAppService
                 ->post($url, ['messaging_product' => 'whatsapp', ...$message]);
         } catch (ConnectionException $exception) {
             Log::warning('Kapso WhatsApp message could not be sent: connection failed.', [
-                'to' => $message['to'],
+                'to' => $message['to'] ?? $message['recipient'] ?? null,
                 'error' => $exception->getMessage(),
             ]);
 
@@ -134,7 +154,7 @@ class WhatsAppService
 
         if ($response->failed()) {
             Log::warning('Kapso WhatsApp message was rejected.', [
-                'to' => $message['to'],
+                'to' => $message['to'] ?? $message['recipient'] ?? null,
                 'type' => $message['type'],
                 'status' => $response->status(),
                 'response' => $response->json() ?? $response->body(),
