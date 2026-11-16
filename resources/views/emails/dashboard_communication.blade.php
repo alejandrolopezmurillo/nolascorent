@@ -14,7 +14,7 @@
                     
                     <!-- Header -->
                     <tr>
-                        <td style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); padding: 32px 36px; text-align: left;">
+                        <td style="background: #0b1324; padding: 32px 36px; text-align: left;">
                             <table width="100%" border="0" cellspacing="0" cellpadding="0">
                                 <tr>
                                     <td>

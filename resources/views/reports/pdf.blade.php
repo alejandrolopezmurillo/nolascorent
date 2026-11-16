@@ -303,8 +303,17 @@
                         <td><strong>{{ $item->title }}</strong></td>
                         <td>{{ $item->property->name ?? '-' }}</td>
                         <td>{{ $item->tenant->full_name ?? '-' }}</td>
-                        <td>{{ ucfirst($item->priority) }}</td>
-                        <td>{{ ucfirst($item->status) }}</td>
+                        @php
+                            $isSpanish = ($lang ?? 'es') === 'es';
+                            $priorityNames = $isSpanish
+                                ? ['low' => 'Baja', 'medium' => 'Media', 'high' => 'Alta', 'emergency' => 'Urgente']
+                                : ['low' => 'Low', 'medium' => 'Medium', 'high' => 'High', 'emergency' => 'Emergency'];
+                            $statusNames = $isSpanish
+                                ? ['open' => 'Abierta', 'in_progress' => 'En proceso', 'completed' => 'Resuelta', 'closed' => 'Cerrada']
+                                : ['open' => 'Open', 'in_progress' => 'In progress', 'completed' => 'Completed', 'closed' => 'Closed'];
+                        @endphp
+                        <td>{{ $priorityNames[$item->priority] ?? ucfirst($item->priority) }}</td>
+                        <td>{{ $statusNames[$item->status] ?? ucfirst(str_replace('_', ' ', $item->status)) }}</td>
                     </tr>
                 @endforeach
             </tbody>
