@@ -36,7 +36,7 @@ class WhatsAppService
      *
      * @param  list<string>  $parameters  Values for the template body placeholders, in order.
      */
-    public function sendTemplate(string $to, string $template, array $parameters = []): bool
+    public function sendTemplate(string $to, string $template, array $parameters = [], ?string $language = null): bool
     {
         $components = $parameters === [] ? [] : [[
             'type' => 'body',
@@ -51,7 +51,7 @@ class WhatsAppService
             'type' => 'template',
             'template' => [
                 'name' => $template,
-                'language' => ['code' => (string) config('services.kapso.template_language', 'es')],
+                'language' => ['code' => $language ?? (string) config('services.kapso.template_language', 'es')],
                 'components' => $components,
             ],
         ]);

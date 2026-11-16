@@ -41,7 +41,10 @@ class PaymentReceivedNotification extends Notification
             text: "Hola {$name}, recibimos su pago de \${$amount} correspondiente a {$property}. {$status} Gracias por su pago.\n\n"
                 ."Hello {$name}, we received your payment of \${$amount} for {$property}. {$statusEnglish} Thank you for your payment.",
             template: 'payment_received',
-            parameters: [$name, $amount, $property, $status, $statusEnglish],
+            parameters: [
+                'es' => [$name, $amount, $property, $status],
+                'en' => [$name, $amount, $property, $statusEnglish],
+            ],
         );
     }
 

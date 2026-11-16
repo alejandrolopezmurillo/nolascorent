@@ -3,14 +3,14 @@
 namespace App\Notifications\Messages;
 
 /**
- * A WhatsApp notification: the plain text, plus the approved template that carries the same content.
+ * A WhatsApp notification: the bilingual text for free-form delivery, and the approved template to use when one is configured.
  */
 class WhatsAppMessage
 {
     /**
-     * @param  string  $text  Sent as free-form text when no template is configured for this message.
-     * @param  string|null  $template  Key under services.kapso.templates that holds the approved template name.
-     * @param  list<string>  $parameters  Values for the template body placeholders, in order.
+     * @param  string  $text  Sent as free-form text when the templates are not available.
+     * @param  string|null  $template  Key under services.kapso.templates (rent_due, past_due or payment_received).
+     * @param  array<string, list<string>>  $parameters  Template variables for each language ('es' and 'en'), in order.
      */
     public function __construct(
         public string $text,

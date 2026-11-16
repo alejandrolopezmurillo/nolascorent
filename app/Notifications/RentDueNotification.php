@@ -70,7 +70,10 @@ class RentDueNotification extends Notification
             text: "Hola {$name}, le recordamos que su renta de {$property} por \${$amount} vence el {$dueDate}. Responda a este mensaje para consultar su estado de cuenta.\n\n"
                 ."Hello {$name}, this is a reminder that your rent for {$property} of \${$amount} is due on {$dueDateUs}. Reply to this message to check your account.",
             template: 'rent_due',
-            parameters: [$name, $property, $amount, $dueDate, $dueDateUs],
+            parameters: [
+                'es' => [$name, $property, $amount, $dueDate],
+                'en' => [$name, $property, $amount, $dueDateUs],
+            ],
         );
     }
 

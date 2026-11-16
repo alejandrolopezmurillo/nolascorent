@@ -58,7 +58,12 @@ class WhatsAppRemindersTest extends TestCase
             'webhook_secret' => 'hook-secret',
             'default_country_code' => '1',
             'template_language' => 'es',
-            'templates' => ['rent_due' => null, 'past_due' => null, 'payment_received' => null],
+            'template_languages' => ['es' => 'es', 'en' => 'en_US'],
+            'templates' => [
+                'rent_due' => ['es' => null, 'en' => null],
+                'past_due' => ['es' => null, 'en' => null],
+                'payment_received' => ['es' => null, 'en' => null],
+            ],
         ], $overrides)]);
     }
 
@@ -85,23 +90,27 @@ class WhatsAppRemindersTest extends TestCase
         Http::assertSentCount(1);
     }
 
-    public function test_reminder_uses_the_approved_template_when_one_is_configured(): void
+    public function test_reminder_is_sent_as_an_approved_template_in_each_language(): void
     {
-        $this->enableKapso(['templates' => ['rent_due' => null, 'past_due' => 'rent_past_due', 'payment_received' => null]]);
+        $this->enableKapso(['templates' => [
+            'rent_due' => ['es' => 'renta_vence_es', 'en' => 'renta_vence_en'],
+            'past_due' => ['es' => 'renta_vencida_es', 'en' => 'renta_vencida_en'],
+            'payment_received' => ['es' => 'pago_recibido_es', 'en' => 'pago_recibido_en'],
+        ]]);
         Http::fake(['api.kapso.ai/*' => Http::response(['messages' => [['id' => 'wamid.1']]])]);
         Payment::factory()->pending()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'due_date' => '2026-11-05']);
 
         $this->artisan('rent:send-reminders')->assertExitCode(0);
 
-        Http::assertSent(function (Request $request): bool {
-            $parameters = array_column($request['template']['components'][0]['parameters'] ?? [], 'text');
-
-            return $request['type'] === 'template'
-                && $request['template']['name'] === 'rent_past_due'
-                && $request['template']['language']['code'] === 'es'
-                && $request['template']['components'][0]['type'] === 'body'
-                && $parameters === ['Elena', 'Torre Diamante 4B', '1,000.00', '05/11/2026', '1,000.00', '11/05/2026'];
-        });
+        Http::assertSentCount(2);
+        Http::assertSent(fn (Request $request): bool => $request['type'] === 'template'
+            && $request['template']['name'] === 'renta_vencida_es'
+            && $request['template']['language']['code'] === 'es'
+            && array_column($request['template']['components'][0]['parameters'], 'text') === ['Elena', 'Torre Diamante 4B', '1,000.00', '05/11/2026', '1,000.00']);
+        Http::assertSent(fn (Request $request): bool => $request['type'] === 'template'
+            && $request['template']['name'] === 'renta_vencida_en'
+            && $request['template']['language']['code'] === 'en_US'
+            && array_column($request['template']['components'][0]['parameters'], 'text') === ['Elena', 'Torre Diamante 4B', '1,000.00', '11/05/2026', '1,000.00']);
     }
 
     public function test_upcoming_rent_reminder_is_sent_by_whatsapp(): void

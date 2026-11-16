@@ -35,10 +35,23 @@ return [
         'webhook_secret' => env('KAPSO_WEBHOOK_SECRET'),
         'default_country_code' => env('KAPSO_DEFAULT_COUNTRY_CODE', '1'),
         'template_language' => env('KAPSO_TEMPLATE_LANGUAGE', 'es'),
+        'template_languages' => [
+            'es' => 'es',
+            'en' => 'en_US',
+        ],
         'templates' => [
-            'rent_due' => env('KAPSO_TEMPLATE_RENT_DUE'),
-            'past_due' => env('KAPSO_TEMPLATE_PAST_DUE'),
-            'payment_received' => env('KAPSO_TEMPLATE_PAYMENT_RECEIVED'),
+            'rent_due' => [
+                'es' => env('KAPSO_TEMPLATE_RENT_DUE_ES', 'renta_vence_es'),
+                'en' => env('KAPSO_TEMPLATE_RENT_DUE_EN', 'renta_vence_en'),
+            ],
+            'past_due' => [
+                'es' => env('KAPSO_TEMPLATE_PAST_DUE_ES', 'renta_vencida_es'),
+                'en' => env('KAPSO_TEMPLATE_PAST_DUE_EN', 'renta_vencida_en'),
+            ],
+            'payment_received' => [
+                'es' => env('KAPSO_TEMPLATE_PAYMENT_RECEIVED_ES', 'pago_recibido_es'),
+                'en' => env('KAPSO_TEMPLATE_PAYMENT_RECEIVED_EN', 'pago_recibido_en'),
+            ],
         ],
     ],
 
