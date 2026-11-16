@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="mb-4">
-        <h3 class="heading-font fw-bold text-dark fs-3 mb-1" x-text="t('verify_title')">Verificar Correo Electrónico</h3>
-        <p class="text-muted small mb-0" x-text="t('verify_desc')">
+        <h1 class="heading-font fw-semibold mb-2" style="font-size: 2rem; color: var(--nr-text); line-height: 1.15;" x-text="t('verify_title')">Verificar Correo Electrónico</h1>
+        <p class="mb-0" style="color: var(--nr-muted); font-size: 0.95rem;" x-text="t('verify_desc')">
             ¡Gracias por unirte a Nolascorent! Te hemos enviado un enlace de verificación a tu correo. Haz clic en él para activar tu cuenta.
         </p>
     </div>
@@ -17,8 +17,7 @@
         <form method="POST" action="{{ route('verification.send') }}">
             @csrf
             <button type="submit" class="btn-corp-primary py-3">
-                <i class="fa-solid fa-paper-plane"></i>
-                <span x-text="t('verify_resend_btn')">Reenviar Correo de Verificación</span>
+            <span x-text="t('verify_resend_btn')">Reenviar Correo de Verificación</span>
             </button>
         </form>
 

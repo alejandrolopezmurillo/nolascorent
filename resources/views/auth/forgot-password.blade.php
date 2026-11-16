@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="mb-4">
-        <h3 class="heading-font fw-bold text-dark fs-3 mb-1" x-text="t('forgot_title')">Recuperar Contraseña</h3>
-        <p class="text-muted small mb-0" x-text="t('forgot_desc')">
+        <h1 class="heading-font fw-semibold mb-2" style="font-size: 2rem; color: var(--nr-text); line-height: 1.15;" x-text="t('forgot_title')">Recuperar Contraseña</h1>
+        <p class="mb-0" style="color: var(--nr-muted); font-size: 0.95rem;" x-text="t('forgot_desc')">
             Ingresa tu correo y te enviaremos un enlace seguro para restablecer tu contraseña.
         </p>
     </div>
@@ -13,8 +13,7 @@
 
         <!-- Email Address -->
         <div class="mb-4 input-group-corporate">
-            <label for="email" class="form-label small fw-bold text-dark mb-1">
-                <i class="fa-solid fa-envelope text-muted me-1"></i> <span x-text="t('login_email_label')">Correo Electrónico</span>
+            <label for="email" class="form-label small fw-semibold mb-1" style="color: var(--nr-text);"><span x-text="t('login_email_label')">Correo Electrónico</span>
             </label>
             <input id="email" class="form-control @error('email') is-invalid @enderror"
                    type="email" name="email" value="{{ old('email') }}" required autofocus
@@ -25,13 +24,12 @@
         </div>
 
         <button type="submit" class="btn-corp-primary py-3 mb-3">
-            <i class="fa-solid fa-paper-plane"></i>
             <span x-text="t('forgot_submit_btn')">Enviar Enlace de Recuperación</span>
         </button>
     </form>
 
     <div class="text-center pt-3 border-top small text-muted">
-        <a href="{{ route('login') }}" class="fw-bold text-indigo-600 text-decoration-none" x-text="t('forgot_back_to_login')">
+        <a href="{{ route('login') }}" style="color: var(--nr-brand);" class="fw-bold text-decoration-none" x-text="t('forgot_back_to_login')">
             ← Regresar a Iniciar Sesión
         </a>
     </div>
