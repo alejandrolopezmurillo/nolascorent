@@ -25,42 +25,15 @@
         @endif
 
         <!-- Quick Portfolio Roster Stats -->
-        <div class="row g-3 mb-4">
-            <div class="col-md-4">
-                <div class="bg-white rounded-4 border p-3 shadow-2xs d-flex align-items-center gap-3">
-                    <div class="w-12 h-12 rounded-3 bg-indigo-50 text-indigo-600 d-flex align-items-center justify-content-center fs-4">
-                        <i class="fa-solid fa-address-book"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small" style="font-size: 0.75rem;" x-text="t('tenants_stat_total')">Total Arrendatarios</div>
-                        <div class="heading-font fw-bold fs-4 text-dark">{{ $totalTenants ?? $tenants->total() }}</div>
-                    </div>
+        <div class="nr-card mb-4">
+            <div class="nr-summary is-2">
+                <div>
+                    <span class="nr-label" x-text="t('tenants_stat_total')">Total Arrendatarios</span>
+                    <div class="nr-num">{{ $totalTenants ?? $tenants->total() }}</div>
                 </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="bg-white rounded-4 border p-3 shadow-2xs d-flex align-items-center gap-3">
-                    <div class="w-12 h-12 rounded-3 bg-emerald-50 text-emerald-600 d-flex align-items-center justify-content-center fs-4">
-                        <i class="fa-solid fa-file-signature"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small" style="font-size: 0.75rem;" x-text="t('tenants_stat_active')">Con Contrato Activo</div>
-                        <div class="heading-font fw-bold fs-4 text-dark">{{ $activeTenantsCount ?? 0 }}</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="bg-white rounded-4 border p-3 shadow-2xs d-flex align-items-center gap-3">
-                    <div class="w-12 h-12 rounded-3 bg-purple-50 text-purple-600 d-flex align-items-center justify-content-center fs-4">
-                        <i class="fa-solid fa-shield-halved"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small" style="font-size: 0.75rem;" x-text="t('tenants_stat_portals')">Portales de Acceso</div>
-                        <div class="heading-font fw-bold fs-4 text-dark">
-                            <span class="live-dot d-inline-block me-1"></span> 100% Activos
-                        </div>
-                    </div>
+                <div>
+                    <span class="nr-label" x-text="t('tenants_stat_active')">Con Contrato Activo</span>
+                    <div class="nr-num">{{ $activeTenantsCount ?? 0 }}</div>
                 </div>
             </div>
         </div>
@@ -72,7 +45,7 @@
                 <span x-text="currentLang === 'es' ? 'Desliza horizontalmente para ver la tabla completa' : 'Swipe horizontally to view full table'">Desliza horizontalmente para ver la tabla completa</span>
             </div>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 nr-stack">
                     <thead class="table-light">
                         <tr class="text-muted text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.05em;">
                             <th class="ps-4" x-text="t('tenants_tbl_tenant')">Arrendatario</th>

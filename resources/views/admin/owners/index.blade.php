@@ -26,7 +26,7 @@
 
         <div class="bg-white rounded-4 border shadow-sm overflow-hidden">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 nr-stack">
                     <thead>
                         <tr>
                             <th class="ps-4" x-text="currentLang === 'es' ? 'Cuenta' : 'Account'">Cuenta</th>

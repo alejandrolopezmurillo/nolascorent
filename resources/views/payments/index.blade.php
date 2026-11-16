@@ -38,45 +38,22 @@
         @endif
 
         <!-- Revenue KPI Cards -->
-        <div class="row g-3 mb-4">
-            <div class="col-md-4">
-                <div class="bg-white rounded-4 border p-3.5 shadow-2xs d-flex align-items-center gap-3">
-                    <div class="w-12 h-12 rounded-3 bg-emerald-50 text-emerald-600 d-flex align-items-center justify-content-center fs-4">
-                        <i class="fa-solid fa-circle-dollar-to-slot"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small" style="font-size: 0.75rem;" x-text="t('payments_stat_collected')">Total Recaudado</div>
-                        <div class="heading-font fw-bold fs-4 text-emerald-600">${{ number_format($totalCollected ?? 0, 2) }}</div>
-                        <div class="small text-muted" style="font-size: 0.70rem;">Cobros efectivamente acreditados</div>
-                    </div>
+        <div class="nr-card mb-4">
+            <div class="nr-summary is-3">
+                <div>
+                    <span class="nr-label" x-text="t('payments_stat_collected')">Total Recaudado</span>
+                    <div class="nr-num" style="color: var(--nr-ok);">${{ number_format($totalCollected ?? 0, 2) }}</div>
+                    <small>Cobros efectivamente acreditados</small>
                 </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="bg-white rounded-4 border p-3.5 shadow-2xs d-flex align-items-center gap-3">
-                    <div class="w-12 h-12 rounded-3 bg-amber-50 text-amber-600 d-flex align-items-center justify-content-center fs-4">
-                        <i class="fa-solid fa-hourglass-half"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small" style="font-size: 0.75rem;" x-text="t('payments_stat_pending')">Saldo Exigible</div>
-                        <div class="heading-font fw-bold fs-4 text-amber-600">${{ number_format($totalPending ?? 0, 2) }}</div>
-                        <div class="small text-muted" style="font-size: 0.70rem;">Canon pendiente + moras acumuladas</div>
-                    </div>
+                <div>
+                    <span class="nr-label" x-text="t('payments_stat_pending')">Saldo Exigible</span>
+                    <div class="nr-num" style="color: var(--nr-warn);">${{ number_format($totalPending ?? 0, 2) }}</div>
+                    <small>Canon pendiente + moras acumuladas</small>
                 </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="bg-white rounded-4 border p-3.5 shadow-2xs d-flex align-items-center gap-3">
-                    <div class="w-12 h-12 rounded-3 bg-rose-50 text-rose-600 d-flex align-items-center justify-content-center fs-4">
-                        <i class="fa-solid fa-scale-balanced"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small" style="font-size: 0.75rem;" x-text="t('payments_stat_overdue')">Moras Aplicadas</div>
-                        <div class="heading-font fw-bold fs-4 text-rose-600">${{ number_format($totalLateFees ?? 0, 2) }}</div>
-                        <div class="small text-muted" style="font-size: 0.70rem;">
-                            {{ $overduePaymentsCount ?? 0 }} {{ ($overduePaymentsCount ?? 0) === 1 ? 'cuota con recargo' : 'cuotas con recargo' }}
-                        </div>
-                    </div>
+                <div>
+                    <span class="nr-label" x-text="t('payments_stat_overdue')">Moras Aplicadas</span>
+                    <div class="nr-num" style="color: var(--nr-bad);">${{ number_format($totalLateFees ?? 0, 2) }}</div>
+                    <small>{{ $overduePaymentsCount ?? 0 }} {{ ($overduePaymentsCount ?? 0) === 1 ? 'cuota con recargo' : 'cuotas con recargo' }}</small>
                 </div>
             </div>
         </div>
@@ -88,7 +65,7 @@
                 <span x-text="currentLang === 'es' ? 'Desliza horizontalmente para ver la tabla completa' : 'Swipe horizontally to view full table'">Desliza horizontalmente para ver la tabla completa</span>
             </div>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 nr-stack">
                     <thead class="table-light">
                         <tr class="text-muted text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.05em;">
                             <th class="ps-4" x-text="t('payments_tbl_lease')">Contrato / Inmueble</th>
@@ -138,17 +115,7 @@
                                     <span class="small {{ $p->late_fee_applied > 0 ? 'text-danger fw-bold' : 'text-muted' }}">
                                         {{ $p->late_fee_applied > 0 ? '+$' . number_format($p->late_fee_applied, 2) : '$0.00' }}
                                     </span>
-                                    <div class="text-muted" style="font-size: 0.68rem;" title="Cláusula de mora estipulada en el contrato">
-                                        @if($p->lease->late_fee_type === 'daily')
-                                            ${{ number_format($p->lease->late_fee_amount, 0) }}/d (Día {{ $p->lease->due_day ?? 5 }})
-                                        @elseif($p->lease->late_fee_type === 'fixed')
-                                            Fijo ${{ number_format($p->lease->late_fee_amount, 0) }}
-                                        @elseif($p->lease->late_fee_type === 'percentage')
-                                            {{ $p->lease->late_fee_amount }}%
-                                        @else
-                                            Sin recargo
-                                        @endif
-                                    </div>
+                                    <div class="text-muted" style="font-size: 0.72rem;"><x-late-fee-summary :lease="$p->lease" /></div>
                                 </td>
 
                                 <td>

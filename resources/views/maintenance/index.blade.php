@@ -21,40 +21,19 @@
         @endif
 
         <!-- Maintenance KPI Cards -->
-        <div class="row g-3 mb-4">
-            <div class="col-md-4">
-                <div class="bg-white rounded-4 border p-3.5 shadow-2xs d-flex align-items-center gap-3">
-                    <div class="w-12 h-12 rounded-3 bg-indigo-50 text-indigo-600 d-flex align-items-center justify-content-center fs-4">
-                        <i class="fa-solid fa-toolbox"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small" style="font-size: 0.75rem;" x-text="t('maint_stat_total')">Total Solicitudes</div>
-                        <div class="heading-font fw-bold fs-4 text-dark">{{ $totalCount ?? $requests->total() }}</div>
-                    </div>
+        <div class="nr-card mb-4">
+            <div class="nr-summary is-3">
+                <div>
+                    <span class="nr-label" x-text="t('maint_stat_total')">Total Solicitudes</span>
+                    <div class="nr-num">{{ $totalCount ?? $requests->total() }}</div>
                 </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="bg-white rounded-4 border p-3.5 shadow-2xs d-flex align-items-center gap-3">
-                    <div class="w-12 h-12 rounded-3 bg-amber-50 text-amber-600 d-flex align-items-center justify-content-center fs-4">
-                        <i class="fa-solid fa-triangle-exclamation"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small" style="font-size: 0.75rem;" x-text="t('maint_stat_pending')">Pendientes / En Curso</div>
-                        <div class="heading-font fw-bold fs-4 text-amber-600">{{ $pendingCount ?? 0 }}</div>
-                    </div>
+                <div>
+                    <span class="nr-label" x-text="t('maint_stat_pending')">Pendientes / En Curso</span>
+                    <div class="nr-num" style="color: var(--nr-warn);">{{ $pendingCount ?? 0 }}</div>
                 </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="bg-white rounded-4 border p-3.5 shadow-2xs d-flex align-items-center gap-3">
-                    <div class="w-12 h-12 rounded-3 bg-emerald-50 text-emerald-600 d-flex align-items-center justify-content-center fs-4">
-                        <i class="fa-solid fa-circle-check"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small" style="font-size: 0.75rem;" x-text="t('maint_stat_resolved')">Resueltas</div>
-                        <div class="heading-font fw-bold fs-4 text-emerald-600">{{ $completedCount ?? 0 }}</div>
-                    </div>
+                <div>
+                    <span class="nr-label" x-text="t('maint_stat_resolved')">Resueltas</span>
+                    <div class="nr-num" style="color: var(--nr-ok);">{{ $completedCount ?? 0 }}</div>
                 </div>
             </div>
         </div>
@@ -66,7 +45,7 @@
                 <span x-text="currentLang === 'es' ? 'Desliza horizontalmente para ver la tabla completa' : 'Swipe horizontally to view full table'">Desliza horizontalmente para ver la tabla completa</span>
             </div>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 nr-stack">
                     <thead class="table-light">
                         <tr class="text-muted text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.05em;">
                             <th class="ps-4" x-text="t('maint_tbl_title')">Incidencia / Título</th>
