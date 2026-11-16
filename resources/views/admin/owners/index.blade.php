@@ -60,6 +60,9 @@
                                 </td>
                                 <td class="text-end pe-4">
                                     @unless($owner->isAdmin())
+                                        <a href="{{ route('admin.owners.edit', $owner) }}" class="btn btn-sm btn-light border me-1">
+                                            <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
+                                        </a>
                                         <form method="POST" action="{{ route('admin.owners.status', $owner) }}" class="d-inline"
                                               onsubmit="return confirm('{{ $owner->is_active ? '¿Suspender esta cuenta? No podrá entrar hasta que la reactives.' : '¿Reactivar esta cuenta?' }}')">
                                             @csrf

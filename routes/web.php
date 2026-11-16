@@ -78,6 +78,8 @@ Route::middleware(['auth', 'active', 'verified'])->group(function (): void {
 
 Route::middleware(['auth', 'active', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/owners', [OwnerController::class, 'index'])->name('owners.index');
+    Route::get('/owners/{owner}/edit', [OwnerController::class, 'edit'])->name('owners.edit');
+    Route::put('/owners/{owner}', [OwnerController::class, 'update'])->name('owners.update');
     Route::patch('/owners/{owner}/status', [OwnerController::class, 'toggleStatus'])->name('owners.status');
 });
 

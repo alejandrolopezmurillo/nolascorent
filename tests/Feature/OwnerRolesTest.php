@@ -178,6 +178,84 @@ class OwnerRolesTest extends TestCase
         $this->assertTrue($other->fresh()->is_active);
     }
 
+    public function test_admin_can_change_an_owners_email_and_password(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.owners.edit', $this->luis))
+            ->assertOk()
+            ->assertSee($this->luis->email);
+
+        $this->actingAs($admin)
+            ->put(route('admin.owners.update', $this->luis), [
+                'email' => '  Nuevo.Correo@Example.com ',
+                'password' => 'ClaveNueva2026',
+                'password_confirmation' => 'ClaveNueva2026',
+            ])
+            ->assertRedirect(route('admin.owners.index'))
+            ->assertSessionHas('success');
+
+        $this->assertSame('nuevo.correo@example.com', $this->luis->fresh()->email);
+
+        $this->post('/logout');
+        $this->post('/login', ['email' => 'nuevo.correo@example.com', 'password' => 'ClaveNueva2026'])->assertRedirect(route('dashboard', absolute: false));
+        $this->assertAuthenticatedAs($this->luis->fresh());
+    }
+
+    public function test_leaving_the_password_empty_keeps_the_current_one(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $hash = $this->luis->password;
+
+        $this->actingAs($admin)
+            ->put(route('admin.owners.update', $this->luis), ['email' => 'solo.correo@example.com', 'password' => '', 'password_confirmation' => ''])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('solo.correo@example.com', $this->luis->fresh()->email);
+        $this->assertSame($hash, $this->luis->fresh()->password);
+    }
+
+    public function test_email_must_be_valid_and_not_used_by_another_account(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->put(route('admin.owners.update', $this->luis), ['email' => $this->ana->email])
+            ->assertSessionHasErrors('email');
+        $this->actingAs($admin)
+            ->put(route('admin.owners.update', $this->luis), ['email' => 'no-es-un-correo'])
+            ->assertSessionHasErrors('email');
+
+        $this->actingAs($admin)
+            ->put(route('admin.owners.update', $this->luis), ['email' => $this->luis->email])
+            ->assertSessionHasNoErrors();
+    }
+
+    public function test_new_password_must_be_confirmed_and_strong_enough(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->put(route('admin.owners.update', $this->luis), ['email' => $this->luis->email, 'password' => 'ClaveNueva2026', 'password_confirmation' => 'otra'])
+            ->assertSessionHasErrors('password');
+        $this->actingAs($admin)
+            ->put(route('admin.owners.update', $this->luis), ['email' => $this->luis->email, 'password' => '123', 'password_confirmation' => '123'])
+            ->assertSessionHasErrors('password');
+    }
+
+    public function test_owners_cannot_edit_accounts_and_admin_accounts_are_not_editable(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $otherAdmin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($this->ana)->get(route('admin.owners.edit', $this->luis))->assertForbidden();
+        $this->actingAs($this->ana)->put(route('admin.owners.update', $this->luis), ['email' => 'x@example.com'])->assertForbidden();
+
+        $this->actingAs($admin)->get(route('admin.owners.edit', $otherAdmin))->assertForbidden();
+        $this->actingAs($admin)->put(route('admin.owners.update', $otherAdmin), ['email' => 'x@example.com'])->assertForbidden();
+    }
+
     public function test_suspended_owner_cannot_sign_in(): void
     {
         $this->luis->forceFill(['is_active' => false])->save();

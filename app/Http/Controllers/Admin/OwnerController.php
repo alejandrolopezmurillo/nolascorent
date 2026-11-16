@@ -6,6 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class OwnerController extends Controller
@@ -18,6 +22,57 @@ class OwnerController extends Controller
         $owners = User::withCount(['properties', 'tenants'])->orderByDesc('created_at')->paginate(20);
 
         return view('admin.owners.index', compact('owners'));
+    }
+
+    public function edit(User $owner): View
+    {
+        abort_if($owner->isAdmin(), 403);
+
+        return view('admin.owners.edit', compact('owner'));
+    }
+
+    /**
+     * Change an owner's email and/or set a new password. Administrator accounts are never edited from here.
+     */
+    public function update(Request $request, User $owner): RedirectResponse
+    {
+        abort_if($owner->isAdmin(), 403);
+
+        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
+
+        $validated = $request->validate([
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)->ignore($owner->id)],
+            'password' => ['nullable', 'confirmed', Password::defaults()],
+        ]);
+
+        $owner->email = $validated['email'];
+
+        $passwordChanged = filled($validated['password'] ?? null);
+
+        if ($passwordChanged) {
+            $owner->password = $validated['password'];
+            $owner->setRememberToken(Str::random(60));
+        }
+
+        $owner->save();
+
+        if ($passwordChanged) {
+            $this->endOpenSessions($owner);
+        }
+
+        return redirect()->route('admin.owners.index')->with('success', $passwordChanged
+            ? "Se actualizaron el correo y la contraseña de {$owner->name}. Sus sesiones abiertas se cerraron."
+            : "Se actualizó el correo de {$owner->name}.");
+    }
+
+    /**
+     * Sign the owner out everywhere after a password change, when sessions are stored in the database.
+     */
+    private function endOpenSessions(User $owner): void
+    {
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))->where('user_id', $owner->id)->delete();
+        }
     }
 
     public function toggleStatus(Request $request, User $owner): RedirectResponse
