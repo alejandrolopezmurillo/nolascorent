@@ -54,19 +54,66 @@ class AutomaticReminderFrequencyTest extends TestCase
         $this->assertSame(0, $this->countTenantNotifications($lease, RentDueNotification::class));
     }
 
-    public function test_past_due_reminder_is_repeated_every_three_days(): void
+    public function test_past_due_reminder_is_sent_every_day_until_paid(): void
     {
         Mail::fake();
         $lease = Lease::factory()->create(['status' => 'active', 'next_due_date' => '2026-12-01']);
-        Payment::factory()->create(['lease_id' => $lease->id, 'due_date' => '2026-09-10', 'status' => 'overdue']);
+        $payment = Payment::factory()->create(['lease_id' => $lease->id, 'due_date' => '2026-09-10', 'status' => 'overdue']);
 
-        foreach (['2026-09-11', '2026-09-12', '2026-09-13', '2026-09-14', '2026-09-15', '2026-09-16', '2026-09-17'] as $day) {
+        foreach (['2026-09-11', '2026-09-12', '2026-09-13', '2026-09-14'] as $day) {
             Carbon::setTestNow(Carbon::parse($day.' 08:00'));
             $this->artisan('rent:send-reminders')->assertExitCode(0);
         }
 
-        // Sent on the 11th, 14th and 17th.
+        $this->assertSame(4, $this->countTenantNotifications($lease, PastDueNotification::class));
+
+        $payment->update(['status' => 'paid', 'payment_date' => '2026-09-14']);
+        Carbon::setTestNow(Carbon::parse('2026-09-15 08:00'));
+        $this->artisan('rent:send-reminders')->assertExitCode(0);
+
+        $this->assertSame(4, $this->countTenantNotifications($lease, PastDueNotification::class));
+    }
+
+    public function test_past_due_reminder_is_sent_only_once_on_the_same_day(): void
+    {
+        Mail::fake();
+        Carbon::setTestNow(Carbon::parse('2026-09-11 08:00'));
+        $lease = Lease::factory()->create(['status' => 'active', 'next_due_date' => '2026-12-01']);
+        Payment::factory()->create(['lease_id' => $lease->id, 'due_date' => '2026-09-10', 'status' => 'overdue']);
+
+        $this->artisan('rent:send-reminders')->assertExitCode(0);
+        Carbon::setTestNow(Carbon::parse('2026-09-11 18:00'));
+        $this->artisan('rent:send-reminders')->assertExitCode(0);
+
+        $this->assertSame(1, $this->countTenantNotifications($lease, PastDueNotification::class));
+    }
+
+    public function test_partially_paid_charge_keeps_getting_reminders(): void
+    {
+        Mail::fake();
+        Carbon::setTestNow(Carbon::parse('2026-09-11 08:00'));
+        $lease = Lease::factory()->create(['status' => 'active', 'next_due_date' => '2026-12-01']);
+        Payment::factory()->create(['lease_id' => $lease->id, 'due_date' => '2026-09-10', 'status' => 'partial']);
+
+        $this->artisan('rent:send-reminders')->assertExitCode(0);
+
+        $this->assertSame(1, $this->countTenantNotifications($lease, PastDueNotification::class));
+    }
+
+    public function test_landlord_gets_a_copy_only_with_the_first_past_due_reminder(): void
+    {
+        Mail::fake();
+        $lease = Lease::factory()->create(['status' => 'active', 'next_due_date' => '2026-12-01']);
+        Payment::factory()->create(['lease_id' => $lease->id, 'due_date' => '2026-09-10', 'status' => 'overdue']);
+        $landlord = $lease->property->landlord;
+
+        foreach (['2026-09-11', '2026-09-12', '2026-09-13'] as $day) {
+            Carbon::setTestNow(Carbon::parse($day.' 08:00'));
+            $this->artisan('rent:send-reminders')->assertExitCode(0);
+        }
+
         $this->assertSame(3, $this->countTenantNotifications($lease, PastDueNotification::class));
+        $this->assertSame(1, $landlord->notifications()->where('type', PastDueNotification::class)->count());
     }
 
     public function test_late_fee_email_is_sent_even_if_fee_was_applied_when_viewing_payments(): void
