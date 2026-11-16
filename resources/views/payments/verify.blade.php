@@ -5,13 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Validación de Recibo / Receipt Verification - {{ $payment->receiptReference() }}</title>
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700|outfit:600,700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body {
-            font-family: 'Figtree', sans-serif;
-            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #f5f6fa;
+            color: #0f172a;
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -20,15 +21,15 @@
         }
         .cert-card {
             background: #ffffff;
-            border-radius: 24px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+            border-radius: 16px;
+            box-shadow: 0 1px 2px rgba(11, 19, 36, 0.04), 0 22px 44px -22px rgba(11, 19, 36, 0.28);
             max-width: 580px;
             width: 100%;
             overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            border: 1px solid #e3e7ef;
         }
         .cert-header {
-            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+            background: #0b1324;
             color: #ffffff;
             padding: 30px 24px;
             text-align: center;
@@ -94,7 +95,7 @@
             </div>
 
             <!-- Total Amount Card -->
-            <div class="rounded-4 p-3 text-center mb-4" style="background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%); border: 1px solid #c7d2fe;">
+            <div class="rounded-4 p-3 text-center mb-4" style="background: #f5f6fa; border: 1px solid #e3e7ef;">
                 <span class="text-uppercase fw-semibold text-muted small" style="font-size: 0.72rem; letter-spacing: 0.5px;">
                     Monto Conciliado / Total Amount
                 </span>
