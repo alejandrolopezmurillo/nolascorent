@@ -17,6 +17,16 @@ class KapsoWebhookController extends Controller
 {
     private const MAX_REPLIES_PER_HOUR = 6;
 
+    /**
+     * Wrong portal codes allowed per WhatsApp account per hour.
+     */
+    private const MAX_CODE_ATTEMPTS = 5;
+
+    /**
+     * How long a verified code lets the tenant keep asking without typing it again.
+     */
+    private const VERIFIED_MINUTES = 30;
+
     public function __invoke(Request $request, WhatsAppService $whatsApp, TenantAccountSummary $summary): JsonResponse
     {
         if (! $whatsApp->hasValidSignature($request->getContent(), $request->header('X-Webhook-Signature'))) {
@@ -43,10 +53,62 @@ class KapsoWebhookController extends Controller
 
             $tenant = Tenant::findForWhatsAppSender($sender['phone'], $sender['user_id'], $sender['username']);
 
-            $whatsApp->sendText($sender['address'], $tenant ? $summary->replyFor($tenant) : $summary->unknownSenderReply());
+            $whatsApp->sendText($sender['address'], $this->replyTo($sender, $tenant, $summary));
         }
 
         return response()->json(['status' => 'ok']);
+    }
+
+    /**
+     * Account data is only sent when the message comes from the WhatsApp registered on the tenant's
+     * profile AND the tenant has typed their own portal access code in the last few minutes.
+     *
+     * @param  array{address: string, phone: ?string, user_id: ?string, username: ?string, text: ?string}  $sender
+     */
+    private function replyTo(array $sender, ?Tenant $tenant, TenantAccountSummary $summary): string
+    {
+        if (! $tenant) {
+            return $summary->unknownSenderReply();
+        }
+
+        $verifiedKey = 'kapso-verified:'.$sender['address'];
+
+        if ((int) Cache::get($verifiedKey) === $tenant->id) {
+            Cache::put($verifiedKey, $tenant->id, now()->addMinutes(self::VERIFIED_MINUTES));
+
+            return $summary->replyFor($tenant);
+        }
+
+        $code = trim((string) $sender['text']);
+
+        if (! $this->looksLikeACode($code)) {
+            return $summary->askForPortalCode($tenant);
+        }
+
+        $attemptsKey = 'kapso-code-attempts:'.$sender['address'];
+
+        if (RateLimiter::tooManyAttempts($attemptsKey, self::MAX_CODE_ATTEMPTS)) {
+            return $summary->tooManyCodeAttempts();
+        }
+
+        if (! $tenant->matchesPortalCode($code)) {
+            RateLimiter::hit($attemptsKey, 3600);
+
+            return $summary->codeNotVerified();
+        }
+
+        RateLimiter::clear($attemptsKey);
+        Cache::put($verifiedKey, $tenant->id, now()->addMinutes(self::VERIFIED_MINUTES));
+
+        return $summary->replyFor($tenant);
+    }
+
+    /**
+     * A single word that contains a digit is read as a code attempt; greetings and questions are not.
+     */
+    private function looksLikeACode(string $text): bool
+    {
+        return preg_match('/^[A-Za-z0-9._-]{1,64}$/', $text) === 1 && preg_match('/\d/', $text) === 1;
     }
 
     /**
@@ -54,7 +116,7 @@ class KapsoWebhookController extends Controller
      * with a username, so a sender can arrive with only a business-scoped user ID.
      *
      * @param  array<string, mixed>  $payload  A single event, or a batch envelope with the events under "data".
-     * @return list<array{address: string, phone: ?string, user_id: ?string, username: ?string}>
+     * @return list<array{address: string, phone: ?string, user_id: ?string, username: ?string, text: ?string}>
      */
     private function inboundSenders(array $payload): array
     {
@@ -77,11 +139,14 @@ class KapsoWebhookController extends Controller
                 continue;
             }
 
+            $text = data_get($event, 'message.text.body');
+
             $senders[$address] = [
                 'address' => $address,
                 'phone' => $phone,
                 'user_id' => $userId,
                 'username' => filled($username) ? (string) $username : null,
+                'text' => is_string($text) ? $text : null,
             ];
         }
 

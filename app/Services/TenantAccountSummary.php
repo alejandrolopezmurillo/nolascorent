@@ -53,7 +53,22 @@ class TenantAccountSummary
     }
 
     /**
-     * The reply a tenant gets when they write to ask about their account, in Spanish and English.
+     * Unpaid charges that are not due yet.
+     *
+     * @return Collection<int, Payment>
+     */
+    public function upcomingPayments(Lease $lease): Collection
+    {
+        $today = Carbon::today();
+
+        return $lease->payments
+            ->filter(fn (Payment $payment): bool => in_array($payment->status, ['pending', 'partial'], true) && $payment->due_date->gte($today))
+            ->sortBy('due_date')
+            ->values();
+    }
+
+    /**
+     * The reply a verified tenant gets: each active lease, its terms, and what is overdue or coming up, in Spanish and English.
      */
     public function replyFor(Tenant $tenant): string
     {
@@ -64,18 +79,36 @@ class TenantAccountSummary
                 ."Hello {$tenant->first_name}, we could not find an active lease in your name. Please contact your landlord.";
         }
 
-        $spanish = [];
-        $english = [];
+        $spanish = $leases->map(fn (Lease $lease): string => $this->leaseSection($lease, 'es'))->implode("\n\n");
+        $english = $leases->map(fn (Lease $lease): string => $this->leaseSection($lease, 'en'))->implode("\n\n");
 
-        foreach ($leases as $lease) {
-            $owed = $this->outstandingBalance($lease);
-            $spanish[] = $owed > 0 ? $this->overdueSection($lease, $owed, 'es') : $this->upToDateSection($lease, 'es');
-            $english[] = $owed > 0 ? $this->overdueSection($lease, $owed, 'en') : $this->upToDateSection($lease, 'en');
-        }
-
-        return "Hola {$tenant->first_name}.\n\n".implode("\n\n", $spanish)
-            ."\n\nHello {$tenant->first_name}.\n\n".implode("\n\n", $english)
+        return "Hola {$tenant->first_name}.\n\n".$spanish
+            ."\n\nHello {$tenant->first_name}.\n\n".$english
             ."\n\nDetalle y recibos / Details and receipts: ".url('/tenant/'.$tenant->access_token);
+    }
+
+    /**
+     * Asks a recognised tenant for their portal access code before sending any account data.
+     */
+    public function askForPortalCode(Tenant $tenant): string
+    {
+        return "Hola {$tenant->first_name}. Para ver sus contratos y pagos pendientes, responda con su código de acceso al portal. Lo encuentra en el mensaje de bienvenida o se lo puede dar su arrendador.\n\n"
+            ."Hello {$tenant->first_name}. To see your leases and pending payments, reply with your portal access code. You can find it in your welcome message or ask your landlord for it.";
+    }
+
+    /**
+     * The code was wrong, or it belongs to someone else. Never says which.
+     */
+    public function codeNotVerified(): string
+    {
+        return "No pudimos verificar el código. Revise que sea su código de acceso al portal y que escriba desde el WhatsApp registrado en su ficha.\n\n"
+            .'We could not verify the code. Check that it is your portal access code and that you are writing from the WhatsApp registered on your profile.';
+    }
+
+    public function tooManyCodeAttempts(): string
+    {
+        return "Demasiados intentos con un código incorrecto. Por seguridad, vuelva a intentarlo en una hora o pida su código a su arrendador.\n\n"
+            .'Too many attempts with a wrong code. For your security, try again in an hour or ask your landlord for your code.';
     }
 
     /**
@@ -88,57 +121,62 @@ class TenantAccountSummary
     }
 
     /**
+     * One lease: its terms, then what is overdue (with late fees), what is coming up, and the balance.
+     *
      * @param  'es'|'en'  $language
      */
-    private function overdueSection(Lease $lease, float $owed, string $language): string
+    private function leaseSection(Lease $lease, string $language): string
     {
         $isSpanish = $language === 'es';
+        $date = fn (Carbon $value): string => $value->format($isSpanish ? 'd/m/Y' : 'm/d/Y');
+        $money = fn (float $value): string => '$'.number_format($value, 2);
 
-        $lines = $this->overduePayments($lease)->map(function (Payment $payment) use ($lease, $isSpanish): string {
-            $total = $this->amountOwed($lease, $payment);
-            $lateFee = round($total - (float) $payment->amount, 2);
+        $title = $lease->property->name.($lease->unit_number ? " ({$lease->unit_number})" : '');
+        $lines = [
+            $title,
+            ($isSpanish ? 'Contrato: ' : 'Lease: ').$date($lease->start_date).' – '.$date($lease->end_date),
+            ($isSpanish ? 'Renta: ' : 'Rent: ').$money((float) $lease->monthly_rent)
+                .($isSpanish ? ' · vence el día '.$lease->due_day.' de cada mes' : ' · due on day '.$lease->due_day.' of each month'),
+        ];
 
-            if ($isSpanish) {
-                $line = '- Venció el '.$payment->due_date->format('d/m/Y').': $'.number_format($total, 2);
+        $overdue = $this->overduePayments($lease);
+        $upcoming = $this->upcomingPayments($lease);
 
-                return $lateFee > 0 ? $line.' (incluye $'.number_format($lateFee, 2).' de mora)' : $line;
-            }
-
-            $line = '- Due '.$payment->due_date->format('m/d/Y').': $'.number_format($total, 2);
-
-            return $lateFee > 0 ? $line.' (includes a $'.number_format($lateFee, 2).' late fee)' : $line;
-        });
-
-        $heading = $isSpanish
-            ? "Este es su estado de cuenta de {$lease->property->name}:"
-            : "This is your account statement for {$lease->property->name}:";
-        $balance = ($isSpanish ? 'Saldo pendiente: $' : 'Balance due: $').number_format($owed, 2);
-
-        return $heading."\n".$lines->implode("\n")."\n".$balance;
-    }
-
-    /**
-     * @param  'es'|'en'  $language
-     */
-    private function upToDateSection(Lease $lease, string $language): string
-    {
-        $today = Carbon::today();
-        $nextCharge = $lease->payments
-            ->filter(fn (Payment $payment): bool => $payment->status !== 'paid' && $payment->due_date->gte($today))
-            ->sortBy('due_date')
-            ->first();
-
-        $nextDate = $nextCharge?->due_date ?? $lease->next_due_date;
-        $nextAmount = number_format((float) ($nextCharge?->amount ?? $lease->monthly_rent), 2);
-
-        if ($language === 'es') {
-            $section = "Usted se encuentra al día con la renta de {$lease->property->name}.";
-
-            return $nextDate ? $section." Próximo pago: \${$nextAmount} el ".$nextDate->format('d/m/Y').'.' : $section;
+        if ($overdue->isNotEmpty() || $upcoming->isNotEmpty()) {
+            $lines[] = $isSpanish ? 'Pagos pendientes:' : 'Pending payments:';
         }
 
-        $section = "Your rent for {$lease->property->name} is up to date.";
+        foreach ($overdue as $payment) {
+            $total = $this->amountOwed($lease, $payment);
+            $lateFee = round($total - (float) $payment->amount, 2);
+            $line = ($isSpanish ? '- Venció el ' : '- Due ').$date($payment->due_date).': '.$money($total);
 
-        return $nextDate ? $section." Next payment: \${$nextAmount} on ".$nextDate->format('m/d/Y').'.' : $section;
+            if ($lateFee > 0) {
+                $line .= $isSpanish ? ' (incluye '.$money($lateFee).' de mora)' : ' (includes a '.$money($lateFee).' late fee)';
+            }
+
+            $lines[] = $line;
+        }
+
+        foreach ($upcoming as $payment) {
+            $lines[] = ($isSpanish ? '- Vence el ' : '- Upcoming ').$date($payment->due_date).': '.$money((float) $payment->amount);
+        }
+
+        $owed = $this->outstandingBalance($lease);
+
+        if ($owed > 0) {
+            $lines[] = ($isSpanish ? 'Saldo pendiente: ' : 'Balance due: ').$money($owed);
+
+            return implode("\n", $lines);
+        }
+
+        $nextDate = $upcoming->first()?->due_date ?? $lease->next_due_date;
+        $nextAmount = (float) ($upcoming->first()?->amount ?? $lease->monthly_rent);
+
+        $lines[] = $isSpanish
+            ? 'Usted se encuentra al día.'.($nextDate ? ' Próximo pago: '.$money($nextAmount).' el '.$date($nextDate).'.' : '')
+            : 'Your rent is up to date.'.($nextDate ? ' Next payment: '.$money($nextAmount).' on '.$date($nextDate).'.' : '');
+
+        return implode("\n", $lines);
     }
 }

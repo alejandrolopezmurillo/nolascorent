@@ -153,6 +153,23 @@ class Tenant extends Model
         return Attribute::make(set: fn (?string $value): ?string => self::normalizeWhatsAppUsername($value));
     }
 
+    /**
+     * Whether the given text is this tenant's portal access code (the custom code, or the ID when there is none).
+     */
+    public function matchesPortalCode(string $code): bool
+    {
+        $code = trim($code);
+
+        if ($code === '') {
+            return false;
+        }
+
+        $portalCode = (string) ($this->portal_code ?: $this->id);
+
+        return strcasecmp($portalCode, $code) === 0
+            || (filled($this->access_token) && hash_equals((string) $this->access_token, $code));
+    }
+
     public function getFullNameAttribute(): string
     {
         return trim($this->first_name.' '.$this->last_name);
