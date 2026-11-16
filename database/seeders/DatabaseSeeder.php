@@ -137,7 +137,7 @@ class DatabaseSeeder extends Seeder
                 if ($property->property_type === 'multifamily') {
                     $units = ['Apto 101', 'Apto 102', 'Apto 103'];
                     foreach ($units as $unit) {
-                        $tenant = Tenant::factory()->create();
+                        $tenant = Tenant::factory()->create(['user_id' => $property->user_id]);
                         $lease = Lease::factory()->create([
                             'property_id' => $property->id,
                             'tenant_id' => $tenant->id,
@@ -184,7 +184,7 @@ class DatabaseSeeder extends Seeder
                         ]);
                     }
                 } else {
-                    $tenant = Tenant::factory()->create();
+                    $tenant = Tenant::factory()->create(['user_id' => $property->user_id]);
                     $lease = Lease::factory()->create([
                         'property_id' => $property->id,
                         'tenant_id' => $tenant->id,

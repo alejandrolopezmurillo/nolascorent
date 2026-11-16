@@ -62,7 +62,7 @@ class PropertyController extends Controller
             'maintenanceRequests',
             'expenses' => fn ($q) => $q->orderBy('expense_date', 'desc')->orderBy('id', 'desc'),
         ]);
-        $tenants = Tenant::orderBy('first_name')->get();
+        $tenants = Tenant::ownedBy($request->user())->orderBy('first_name')->get();
 
         return view('properties.show', compact('property', 'tenants'));
     }

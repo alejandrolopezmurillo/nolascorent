@@ -4,9 +4,11 @@ namespace App\Models;
 
 use App\Services\WhatsAppService;
 use Database\Factories\TenantFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
@@ -17,6 +19,7 @@ class Tenant extends Model
     use HasFactory, Notifiable;
 
     protected $fillable = [
+        'user_id',
         'first_name',
         'last_name',
         'email',
@@ -49,6 +52,30 @@ class Tenant extends Model
                 $tenant->saveQuietly();
             }
         });
+    }
+
+    /**
+     * Tenants that belong to the given owner. Every screen of the owner's panel reads tenants through this.
+     *
+     * @param  Builder<Tenant>  $query
+     * @return Builder<Tenant>
+     */
+    public function scopeOwnedBy(Builder $query, User $owner): Builder
+    {
+        return $query->where('user_id', $owner->id);
+    }
+
+    public function isOwnedBy(User $user): bool
+    {
+        return $this->user_id !== null && $this->user_id === $user->id;
+    }
+
+    /**
+     * @return BelongsTo<User, Tenant>
+     */
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     public static function findByAccessKey(string|int $key): ?self

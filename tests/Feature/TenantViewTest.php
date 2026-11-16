@@ -24,6 +24,7 @@ class TenantViewTest extends TestCase
         ]);
 
         $tenant = Tenant::factory()->create([
+            'user_id' => $landlord->id,
             'first_name' => 'Carlos',
             'last_name' => 'Santana',
             'email' => 'carlos@example.com',

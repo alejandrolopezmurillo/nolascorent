@@ -100,7 +100,7 @@ class SyncPreregisteredData extends Command
                 foreach ($units as $i => $unitNumber) {
                     $tData = $tenantNames[$i];
                     $tenant = Tenant::firstOrCreate(
-                        ['email' => $tData[2]],
+                        ['user_id' => $landlord->id, 'email' => $tData[2]],
                         [
                             'first_name' => $tData[0],
                             'last_name' => $tData[1],

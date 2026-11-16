@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\OwnerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ExpenseController;
@@ -36,7 +37,7 @@ Route::middleware('tenant.token')->group(function (): void {
 Route::get('/receipts/verify/{payment}', [PaymentController::class, 'verifyReceipt'])->name('payments.receipt.verify');
 Route::get('/payments/{payment}/receipt', [PaymentController::class, 'downloadReceipt'])->name('payments.receipt');
 
-Route::middleware(['auth', 'verified'])->group(function (): void {
+Route::middleware(['auth', 'active', 'verified'])->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/dashboard/send-email', [DashboardController::class, 'sendEmail'])->name('dashboard.sendEmail');
 
@@ -75,7 +76,12 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::delete('/reports/{report}', [ReportController::class, 'destroy'])->name('reports.destroy');
 });
 
-Route::middleware('auth')->group(function (): void {
+Route::middleware(['auth', 'active', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function (): void {
+    Route::get('/owners', [OwnerController::class, 'index'])->name('owners.index');
+    Route::patch('/owners/{owner}/status', [OwnerController::class, 'toggleStatus'])->name('owners.status');
+});
+
+Route::middleware(['auth', 'active'])->group(function (): void {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

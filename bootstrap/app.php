@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsureTenantToken;
+use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'tenant.token' => EnsureTenantToken::class,
+            'admin' => EnsureUserIsAdmin::class,
+            'active' => EnsureAccountIsActive::class,
         ]);
         $middleware->validateCsrfTokens(except: ['webhooks/kapso']);
     })

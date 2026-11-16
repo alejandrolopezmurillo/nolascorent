@@ -35,6 +35,7 @@ class BackofficeCrudViewsTest extends TestCase
             'city' => 'Metropolis',
         ]);
         $this->tenant = Tenant::factory()->create([
+            'user_id' => $this->landlord->id,
             'first_name' => 'Alejandro',
             'last_name' => 'Vargas',
             'email' => 'alejandro@example.com',

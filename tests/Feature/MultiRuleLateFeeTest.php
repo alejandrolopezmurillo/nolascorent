@@ -19,7 +19,7 @@ class MultiRuleLateFeeTest extends TestCase
     {
         $user = User::factory()->create();
         $property = Property::factory()->create(['user_id' => $user->id]);
-        $tenant = Tenant::factory()->create();
+        $tenant = Tenant::factory()->create(['user_id' => $user->id]);
 
         $rules = [
             ['type' => 'daily', 'amount' => 5.00, 'grace_period_days' => 0],
@@ -61,7 +61,7 @@ class MultiRuleLateFeeTest extends TestCase
     {
         $user = User::factory()->create();
         $property = Property::factory()->create(['user_id' => $user->id]);
-        $tenant = Tenant::factory()->create();
+        $tenant = Tenant::factory()->create(['user_id' => $user->id]);
 
         $lease = Lease::factory()->create([
             'property_id' => $property->id,
@@ -157,7 +157,7 @@ class MultiRuleLateFeeTest extends TestCase
     {
         $user = User::factory()->create();
         $property = Property::factory()->create(['user_id' => $user->id]);
-        $tenant = Tenant::factory()->create();
+        $tenant = Tenant::factory()->create(['user_id' => $user->id]);
 
         $lease = Lease::factory()->create([
             'property_id' => $property->id,

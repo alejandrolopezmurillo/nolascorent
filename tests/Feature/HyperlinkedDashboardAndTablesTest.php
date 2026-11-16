@@ -28,6 +28,7 @@ class HyperlinkedDashboardAndTablesTest extends TestCase
         ]);
 
         $tenant = Tenant::factory()->create([
+            'user_id' => $landlord->id,
             'first_name' => 'Roberto',
             'last_name' => 'Gomez',
         ]);
@@ -88,6 +89,7 @@ class HyperlinkedDashboardAndTablesTest extends TestCase
         $this->actingAs($landlord);
 
         $tenant = Tenant::factory()->create([
+            'user_id' => $landlord->id,
             'first_name' => 'Maria',
             'last_name' => 'Rodriguez',
         ]);
@@ -106,7 +108,7 @@ class HyperlinkedDashboardAndTablesTest extends TestCase
         $this->actingAs($landlord);
 
         $property = Property::factory()->create(['user_id' => $landlord->id]);
-        $tenant = Tenant::factory()->create();
+        $tenant = Tenant::factory()->create(['user_id' => $landlord->id]);
         $lease = Lease::factory()->create([
             'property_id' => $property->id,
             'tenant_id' => $tenant->id,
@@ -126,7 +128,7 @@ class HyperlinkedDashboardAndTablesTest extends TestCase
         $this->actingAs($landlord);
 
         $property = Property::factory()->create(['user_id' => $landlord->id]);
-        $tenant = Tenant::factory()->create();
+        $tenant = Tenant::factory()->create(['user_id' => $landlord->id]);
         $lease = Lease::factory()->create([
             'property_id' => $property->id,
             'tenant_id' => $tenant->id,
@@ -195,7 +197,7 @@ class HyperlinkedDashboardAndTablesTest extends TestCase
         $this->actingAs($landlord);
 
         $property = Property::factory()->create(['user_id' => $landlord->id]);
-        $tenant = Tenant::factory()->create();
+        $tenant = Tenant::factory()->create(['user_id' => $landlord->id]);
         $lease = Lease::factory()->create([
             'property_id' => $property->id,
             'tenant_id' => $tenant->id,
@@ -242,7 +244,7 @@ class HyperlinkedDashboardAndTablesTest extends TestCase
         $this->actingAs($landlord);
 
         $property = Property::factory()->create(['user_id' => $landlord->id]);
-        $tenant = Tenant::factory()->create();
+        $tenant = Tenant::factory()->create(['user_id' => $landlord->id]);
         $lease = Lease::factory()->create([
             'property_id' => $property->id,
             'tenant_id' => $tenant->id,

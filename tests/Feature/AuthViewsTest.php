@@ -27,11 +27,9 @@ class AuthViewsTest extends TestCase
         $response->assertSee('██╗  ██╗ █████╗', false);
     }
 
-    public function test_register_screen_redirects_to_login(): void
+    public function test_register_screen_is_available(): void
     {
-        $response = $this->get('/register');
-
-        $response->assertRedirect(route('login'));
+        $this->get('/register')->assertOk()->assertSee('authApp()', false);
     }
 
     public function test_forgot_password_screen_renders_with_corporate_bilingual_layout(): void

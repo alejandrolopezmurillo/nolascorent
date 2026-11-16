@@ -8,6 +8,7 @@ use App\Models\Tenant;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class LeaseController extends Controller
@@ -28,7 +29,7 @@ class LeaseController extends Controller
     public function create(Request $request): View
     {
         $properties = Property::where('user_id', $request->user()->id)->get();
-        $tenants = Tenant::all();
+        $tenants = Tenant::ownedBy($request->user())->orderBy('first_name')->get();
 
         return view('leases.create', compact('properties', 'tenants'));
     }
@@ -59,11 +60,11 @@ class LeaseController extends Controller
         if ($tenantMode === 'new') {
             $rules['new_first_name'] = ['required', 'string', 'max:100'];
             $rules['new_last_name'] = ['required', 'string', 'max:100'];
-            $rules['new_email'] = ['required', 'email', 'max:255', 'unique:tenants,email'];
+            $rules['new_email'] = ['required', 'email', 'max:255', Rule::unique('tenants', 'email')->where('user_id', $request->user()->id)];
             $rules['new_phone'] = ['nullable', 'string', 'max:50'];
             $rules['new_portal_code'] = ['nullable', 'string', 'max:50', 'unique:tenants,portal_code'];
         } else {
-            $rules['tenant_id'] = ['required', 'exists:tenants,id'];
+            $rules['tenant_id'] = ['required', Rule::exists('tenants', 'id')->where('user_id', $request->user()->id)];
         }
 
         $validated = $request->validate($rules);
@@ -74,13 +75,15 @@ class LeaseController extends Controller
         }
 
         if ($tenantMode === 'new') {
-            $tenant = Tenant::create([
+            $tenant = new Tenant([
                 'first_name' => $validated['new_first_name'],
                 'last_name' => $validated['new_last_name'],
                 'email' => $validated['new_email'],
                 'phone' => $validated['new_phone'] ?? null,
                 'portal_code' => ! empty($validated['new_portal_code']) ? $validated['new_portal_code'] : null,
             ]);
+            $tenant->user_id = $request->user()->id;
+            $tenant->save();
             $validated['tenant_id'] = $tenant->id;
             unset($validated['new_first_name'], $validated['new_last_name'], $validated['new_email'], $validated['new_phone'], $validated['new_portal_code']);
         }
@@ -115,7 +118,7 @@ class LeaseController extends Controller
     {
         $this->authorizeLease($request, $lease);
         $properties = Property::where('user_id', $request->user()->id)->get();
-        $tenants = Tenant::all();
+        $tenants = Tenant::ownedBy($request->user())->orderBy('first_name')->get();
 
         return view('leases.edit', compact('lease', 'properties', 'tenants'));
     }
@@ -126,7 +129,7 @@ class LeaseController extends Controller
 
         $validated = $request->validate([
             'property_id' => ['required', 'exists:properties,id'],
-            'tenant_id' => ['required', 'exists:tenants,id'],
+            'tenant_id' => ['required', Rule::exists('tenants', 'id')->where('user_id', $request->user()->id)],
             'unit_number' => ['nullable', 'string', 'max:100'],
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after:start_date'],

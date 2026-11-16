@@ -94,6 +94,14 @@
             <i class="fa-solid fa-chart-pie w-5 text-center {{ request()->routeIs('reports.*') ? 'text-white' : 'text-slate-400' }}"></i>
             <span x-text="currentLang === 'es' ? 'Reportes' : 'Reports'">Reportes</span>
         </a>
+
+        @if(auth()->user()->isAdmin())
+        <a href="{{ route('admin.owners.index') }}" @click="sidebarOpen = false"
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('admin.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+            <i class="fa-solid fa-user-shield w-5 text-center {{ request()->routeIs('admin.*') ? 'text-white' : 'text-slate-400' }}"></i>
+            <span x-text="currentLang === 'es' ? 'Propietarios' : 'Owners'">Propietarios</span>
+        </a>
+        @endif
     </nav>
 
     <!-- Mobile Drawer Footer -->
@@ -195,6 +203,14 @@
             <i class="fa-solid fa-chart-pie w-5 text-center {{ request()->routeIs('reports.*') ? 'text-white' : 'text-slate-400' }}"></i>
             <span x-text="currentLang === 'es' ? 'Reportes' : 'Reports'">Reportes</span>
         </a>
+
+        @if(auth()->user()->isAdmin())
+        <a href="{{ route('admin.owners.index') }}"
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('admin.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+            <i class="fa-solid fa-user-shield w-5 text-center {{ request()->routeIs('admin.*') ? 'text-white' : 'text-slate-400' }}"></i>
+            <span x-text="currentLang === 'es' ? 'Propietarios' : 'Owners'">Propietarios</span>
+        </a>
+        @endif
     </nav>
 
     <!-- Desktop Sidebar Footer / User Profile Card -->

@@ -30,6 +30,7 @@ class MultifamilyPropertyLeasesTest extends TestCase
 
         // 2. Add first lease for unit "Apto 101" with existing tenant
         $tenant1 = Tenant::factory()->create([
+            'user_id' => $landlord->id,
             'first_name' => 'Carlos',
             'last_name' => 'Gomez',
             'email' => 'carlos@example.com',

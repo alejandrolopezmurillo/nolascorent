@@ -36,7 +36,7 @@ class WhatsAppRemindersTest extends TestCase
 
         $this->landlord = User::factory()->create();
         $property = Property::factory()->create(['user_id' => $this->landlord->id, 'name' => 'Torre Diamante 4B']);
-        $this->tenant = Tenant::factory()->create(['first_name' => 'Elena', 'last_name' => 'Rios', 'phone' => '(504) 555-9876']);
+        $this->tenant = Tenant::factory()->create(['user_id' => $this->landlord->id, 'first_name' => 'Elena', 'last_name' => 'Rios', 'phone' => '(504) 555-9876']);
         $this->lease = Lease::factory()->withoutLateFee()->create([
             'property_id' => $property->id,
             'tenant_id' => $this->tenant->id,

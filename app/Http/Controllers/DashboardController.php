@@ -33,8 +33,8 @@ class DashboardController extends Controller
         $leases = Lease::whereHas('property', fn ($q) => $q->where('user_id', $user->id));
         $activeLeases = (clone $leases)->where('status', 'active')->count();
 
-        $tenants = Tenant::whereHas('leases.property', fn ($q) => $q->where('user_id', $user->id))->count();
-        $tenantsList = Tenant::whereHas('leases.property', fn ($q) => $q->where('user_id', $user->id))
+        $tenants = Tenant::ownedBy($user)->count();
+        $tenantsList = Tenant::ownedBy($user)
             ->with(['leases' => fn ($q) => $q->where('status', 'active')->with('property')])
             ->orderBy('first_name')
             ->get();

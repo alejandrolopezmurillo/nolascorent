@@ -52,4 +52,8 @@
         </button>
     </form>
 
+    <div class="text-center pt-3 border-top small text-muted">
+        <span x-text="lang === 'es' ? '¿Eres propietario y aún no tienes cuenta?' : 'Are you a property owner without an account?'">¿Eres propietario y aún no tienes cuenta?</span>
+        <a href="{{ route('register') }}" class="fw-bold text-decoration-none ms-1" style="color: var(--nr-brand);" x-text="lang === 'es' ? 'Crea tu cuenta' : 'Create your account'">Crea tu cuenta</a>
+    </div>
 </x-guest-layout>

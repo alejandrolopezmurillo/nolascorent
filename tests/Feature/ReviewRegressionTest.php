@@ -41,7 +41,7 @@ class ReviewRegressionTest extends TestCase
 
         $this->landlord = User::factory()->create();
         $this->property = Property::factory()->create(['user_id' => $this->landlord->id]);
-        $this->tenant = Tenant::factory()->create();
+        $this->tenant = Tenant::factory()->create(['user_id' => $this->landlord->id]);
         $this->lease = Lease::factory()->withoutLateFee()->create([
             'property_id' => $this->property->id,
             'tenant_id' => $this->tenant->id,
