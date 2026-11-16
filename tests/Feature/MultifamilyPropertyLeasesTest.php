@@ -165,4 +165,18 @@ class MultifamilyPropertyLeasesTest extends TestCase
             ->assertDontSee('Exinquilino Viejo')
             ->assertSee(route('leases.create', ['property_id' => $building->id]), false);
     }
+
+    public function test_new_lease_forms_leave_the_monthly_rent_empty(): void
+    {
+        $landlord = User::factory()->create();
+        $property = Property::factory()->create(['user_id' => $landlord->id, 'property_type' => 'multifamily', 'monthly_rent' => 125]);
+
+        $this->actingAs($landlord)->get(route('leases.create'))
+            ->assertOk()
+            ->assertSee('name="monthly_rent" value=""', false);
+
+        $this->actingAs($landlord)->get(route('properties.show', $property))
+            ->assertOk()
+            ->assertDontSee('value="125.00" placeholder', false);
+    }
 }
