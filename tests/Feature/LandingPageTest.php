@@ -212,4 +212,15 @@ class LandingPageTest extends TestCase
         $response->assertDontSee('Apartamento Rentado Centro');
         $response->assertSee('Contacto Habilitado');
     }
+
+    public function test_landing_page_has_the_whatsapp_assistant_pointing_to_the_bot_number(): void
+    {
+        config(['services.kapso.assistant_number' => '+1 (203) 660-2538']);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('¡Hola! Soy tu asistente')
+            ->assertSee('Código de acceso al portal')
+            ->assertSee("whatsAppAssistant('12036602538')", false);
+    }
 }

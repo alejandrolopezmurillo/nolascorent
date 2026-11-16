@@ -835,6 +835,8 @@
         </div>
     </footer>
 
+    <x-whatsapp-assistant />
+
     <!-- Mobile App-Style Fixed Bottom Dock for Landing Page -->
     <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 text-white shadow-2xl transition-all"
          style="background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-color: rgba(255, 255, 255, 0.12) !important; padding-bottom: env(safe-area-inset-bottom, 6px);"
