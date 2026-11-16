@@ -43,7 +43,7 @@
                     </div>
                     <div>
                         <h4 class="heading-font fw-bold text-dark mb-0">NOLASCORENT ENTERPRISE</h4>
-                        <span class="text-muted small">Recibo Oficial de Recaudación Inmobiliaria</span>
+                        <span class="text-muted small" x-text="currentLang === 'es' ? 'Recibo oficial de pago' : 'Official payment receipt'">Recibo oficial de pago</span>
                     </div>
                 </div>
 
@@ -143,8 +143,8 @@
                     </span>
                 </div>
                 <div>
-                    <span class="badge {{ $payment->late_fee_applied > 0 ? 'bg-danger text-white' : 'bg-success text-white' }} px-2.5 py-1">
-                        {{ $payment->late_fee_applied > 0 ? 'Mora aplicada: +$' . number_format($payment->late_fee_applied, 2) : 'Sin mora aplicable' }}
+                    <span class="nr-chip {{ $payment->late_fee_applied > 0 ? 'is-bad' : 'is-ok' }}">
+                        {{ $payment->late_fee_applied > 0 ? 'Mora aplicada: +$' . number_format($payment->late_fee_applied, 2) : 'Sin mora' }}
                     </span>
                 </div>
             </div>
@@ -159,14 +159,12 @@
                     </div>
                     <div class="col">
                         <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
-                            <span class="badge bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-pill px-2.5 py-1 fw-bold" style="font-size: 0.72rem;">
-                                <i class="fa-solid fa-shield-halved me-1"></i> Certificación Digital QR / Digital Certification
-                            </span>
+                            <span class="nr-chip is-ok"><span x-text="currentLang === 'es' ? 'Recibo verificable' : 'Verifiable receipt'">Recibo verificable</span></span>
                             <span class="text-muted small font-monospace" style="font-size: 0.72rem;">Ref: {{ $payment->receiptReference() }}</span>
                         </div>
-                        <h6 class="heading-font fw-bold text-dark mb-1">Escanea para verificar autenticidad en tiempo real</h6>
-                        <p class="text-muted small mb-2" style="font-size: 0.78rem;">
-                            Scan this QR code with any smartphone camera to instantly verify payment authenticity, legal issuer details, and ledger status.
+                        <h6 class="heading-font fw-bold text-dark mb-1" x-text="currentLang === 'es' ? 'Escanee el código para comprobar el recibo' : 'Scan the code to check the receipt'">Escanee el código para comprobar el recibo</h6>
+                        <p class="text-muted small mb-2" style="font-size: 0.82rem;" x-text="currentLang === 'es' ? 'Con la cámara de cualquier celular se abre la página que confirma que este pago es auténtico.' : 'Any phone camera opens the page that confirms this payment is genuine.'">
+                            Con la cámara de cualquier celular se abre la página que confirma que este pago es auténtico.
                         </p>
                         <div class="d-flex flex-wrap gap-2 align-items-center">
                             <a href="{{ $verificationUrl }}" target="_blank" class="btn btn-xs btn-outline-dark rounded-pill px-3 py-1 fw-semibold" style="font-size: 0.75rem;">
