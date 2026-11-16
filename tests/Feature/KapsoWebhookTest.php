@@ -203,7 +203,7 @@ class KapsoWebhookTest extends TestCase
         Http::assertSent(fn (Request $request): bool => $request['recipient'] === 'CO.1778353523423442'
             && $request['recipient_type'] === 'individual'
             && ! isset($request['to'])
-            && str_contains($request['text']['body'], 'No encontramos un contrato')
+            && str_contains($request['text']['body'], 'código de acceso al portal')
             && ! str_contains($request['text']['body'], 'Elena'));
     }
 
@@ -264,24 +264,49 @@ class KapsoWebhookTest extends TestCase
         });
     }
 
-    public function test_correct_code_from_an_unregistered_number_shows_nothing(): void
+    public function test_correct_code_from_another_number_shows_that_tenants_account(): void
     {
         $this->deliver($this->inboundMessage(from: '15550001111', text: $this->tenant->portal_code))->assertOk();
 
         Http::assertSent(fn (Request $request): bool => $request['to'] === '15550001111'
-            && ! str_contains($request['text']['body'], 'Elena')
+            && str_contains($request['text']['body'], 'Hola Elena')
+            && str_contains($request['text']['body'], 'Torre Diamante 4B')
+            && str_contains($request['text']['body'], 'Contrato: 01/01/2026 – 12/31/2026'));
+    }
+
+    public function test_code_is_matched_without_regard_to_case(): void
+    {
+        $this->tenant->update(['portal_code' => 'ELENA2026']);
+
+        $this->deliver($this->inboundMessage(from: '15550001111', text: 'elena2026'))->assertOk();
+
+        Http::assertSent(fn (Request $request): bool => str_contains($request['text']['body'], 'Torre Diamante 4B'));
+    }
+
+    public function test_tenant_id_is_not_accepted_when_the_tenant_has_its_own_code(): void
+    {
+        $this->tenant->update(['portal_code' => 'ELENA2026']);
+
+        $this->deliver($this->inboundMessage(from: '15550001111', text: (string) $this->tenant->id))->assertOk();
+
+        Http::assertSent(fn (Request $request): bool => str_contains($request['text']['body'], 'No pudimos verificar')
             && ! str_contains($request['text']['body'], 'Torre Diamante 4B'));
     }
 
-    public function test_another_tenants_code_from_a_registered_number_is_not_accepted(): void
+    public function test_unknown_number_without_a_code_is_asked_for_one(): void
     {
-        $other = Tenant::factory()->create(['first_name' => 'Otro', 'phone' => '+1 555 777 8888']);
-        $otherLease = Lease::factory()->create(['tenant_id' => $other->id, 'property_id' => Property::factory()->create(['name' => 'Casa Ajena'])->id, 'status' => 'active']);
+        $this->deliver($this->inboundMessage(from: '15550001111', text: 'hola'))->assertOk();
 
-        $this->deliver($this->inboundMessage(text: $other->portal_code))->assertOk();
+        Http::assertSent(fn (Request $request): bool => str_contains($request['text']['body'], 'código de acceso al portal')
+            && ! str_contains($request['text']['body'], 'Elena'));
+    }
+
+    public function test_wrong_code_shows_no_account_data(): void
+    {
+        $this->deliver($this->inboundMessage(text: 'ZZ9999'))->assertOk();
 
         Http::assertSent(fn (Request $request): bool => str_contains($request['text']['body'], 'No pudimos verificar')
-            && ! str_contains($request['text']['body'], 'Casa Ajena'));
+            && ! str_contains($request['text']['body'], 'Torre Diamante 4B'));
     }
 
     public function test_after_verifying_the_code_the_next_message_is_answered_directly(): void

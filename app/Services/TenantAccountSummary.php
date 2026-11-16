@@ -90,10 +90,13 @@ class TenantAccountSummary
     /**
      * Asks a recognised tenant for their portal access code before sending any account data.
      */
-    public function askForPortalCode(Tenant $tenant): string
+    public function askForPortalCode(?Tenant $tenant = null): string
     {
-        return "Hola {$tenant->first_name}. Para ver sus contratos y pagos pendientes, responda con su código de acceso al portal. Lo encuentra en el mensaje de bienvenida o se lo puede dar su arrendador.\n\n"
-            ."Hello {$tenant->first_name}. To see your leases and pending payments, reply with your portal access code. You can find it in your welcome message or ask your landlord for it.";
+        $esGreeting = $tenant ? "Hola {$tenant->first_name}." : 'Hola.';
+        $enGreeting = $tenant ? "Hello {$tenant->first_name}." : 'Hello.';
+
+        return "{$esGreeting} Para ver sus contratos y pagos pendientes, responda con su código de acceso al portal. Lo encuentra en el mensaje de bienvenida o se lo puede dar su arrendador.\n\n"
+            ."{$enGreeting} To see your leases and pending payments, reply with your portal access code. You can find it in your welcome message or ask your landlord for it.";
     }
 
     /**
@@ -101,23 +104,14 @@ class TenantAccountSummary
      */
     public function codeNotVerified(): string
     {
-        return "No pudimos verificar el código. Revise que sea su código de acceso al portal y que escriba desde el WhatsApp registrado en su ficha.\n\n"
-            .'We could not verify the code. Check that it is your portal access code and that you are writing from the WhatsApp registered on your profile.';
+        return "No pudimos verificar el código. Revise que sea su código de acceso al portal, tal como se lo entregó su arrendador.\n\n"
+            .'We could not verify the code. Check that it is your portal access code, exactly as your landlord gave it to you.';
     }
 
     public function tooManyCodeAttempts(): string
     {
         return "Demasiados intentos con un código incorrecto. Por seguridad, vuelva a intentarlo en una hora o pida su código a su arrendador.\n\n"
             .'Too many attempts with a wrong code. For your security, try again in an hour or ask your landlord for your code.';
-    }
-
-    /**
-     * The reply for a number that is not registered to any tenant. It never includes account data.
-     */
-    public function unknownSenderReply(): string
-    {
-        return "Hola. No encontramos un contrato asociado a esta cuenta de WhatsApp. Si es inquilino, pida a su arrendador que registre en su ficha su número o su usuario de WhatsApp.\n\n"
-            .'Hello. We could not find a lease linked to this WhatsApp account. If you are a tenant, ask your landlord to add your number or WhatsApp username to your profile.';
     }
 
     /**

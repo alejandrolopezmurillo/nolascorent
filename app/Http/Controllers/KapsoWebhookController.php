@@ -60,29 +60,26 @@ class KapsoWebhookController extends Controller
     }
 
     /**
-     * Account data is only sent when the message comes from the WhatsApp registered on the tenant's
-     * profile AND the tenant has typed their own portal access code in the last few minutes.
+     * Account data is only sent after the sender types a valid portal access code, from any WhatsApp.
+     * The code decides whose account is shown; the registered number is only used to greet by name.
      *
      * @param  array{address: string, phone: ?string, user_id: ?string, username: ?string, text: ?string}  $sender
      */
-    private function replyTo(array $sender, ?Tenant $tenant, TenantAccountSummary $summary): string
+    private function replyTo(array $sender, ?Tenant $registeredTenant, TenantAccountSummary $summary): string
     {
-        if (! $tenant) {
-            return $summary->unknownSenderReply();
-        }
-
         $verifiedKey = 'kapso-verified:'.$sender['address'];
-
-        if ((int) Cache::get($verifiedKey) === $tenant->id) {
-            Cache::put($verifiedKey, $tenant->id, now()->addMinutes(self::VERIFIED_MINUTES));
-
-            return $summary->replyFor($tenant);
-        }
-
         $code = trim((string) $sender['text']);
 
         if (! $this->looksLikeACode($code)) {
-            return $summary->askForPortalCode($tenant);
+            $verifiedTenant = Tenant::find(Cache::get($verifiedKey));
+
+            if ($verifiedTenant) {
+                Cache::put($verifiedKey, $verifiedTenant->id, now()->addMinutes(self::VERIFIED_MINUTES));
+
+                return $summary->replyFor($verifiedTenant);
+            }
+
+            return $summary->askForPortalCode($registeredTenant);
         }
 
         $attemptsKey = 'kapso-code-attempts:'.$sender['address'];
@@ -91,7 +88,9 @@ class KapsoWebhookController extends Controller
             return $summary->tooManyCodeAttempts();
         }
 
-        if (! $tenant->matchesPortalCode($code)) {
+        $tenant = Tenant::findByPortalCode($code);
+
+        if (! $tenant) {
             RateLimiter::hit($attemptsKey, 3600);
 
             return $summary->codeNotVerified();

@@ -154,20 +154,20 @@ class Tenant extends Model
     }
 
     /**
-     * Whether the given text is this tenant's portal access code (the custom code, or the ID when there is none).
+     * The tenant whose portal access code (ignoring case) or private access token is the given text.
+     * The ID only counts for a tenant that has no portal code of its own.
      */
-    public function matchesPortalCode(string $code): bool
+    public static function findByPortalCode(string $code): ?self
     {
         $code = trim($code);
 
         if ($code === '') {
-            return false;
+            return null;
         }
 
-        $portalCode = (string) ($this->portal_code ?: $this->id);
-
-        return strcasecmp($portalCode, $code) === 0
-            || (filled($this->access_token) && hash_equals((string) $this->access_token, $code));
+        return self::whereRaw('LOWER(portal_code) = ?', [mb_strtolower($code)])->first()
+            ?? self::where('access_token', $code)->first()
+            ?? (ctype_digit($code) ? self::whereKey((int) $code)->where(fn ($query) => $query->whereNull('portal_code')->orWhere('portal_code', ''))->first() : null);
     }
 
     public function getFullNameAttribute(): string
