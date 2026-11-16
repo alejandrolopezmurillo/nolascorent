@@ -24,40 +24,19 @@
         @endif
 
         <!-- Quick Leases KPI Cards -->
-        <div class="row g-3 mb-4">
-            <div class="col-md-4">
-                <div class="bg-white rounded-4 border p-3 shadow-2xs d-flex align-items-center gap-3">
-                    <div class="w-12 h-12 rounded-3 bg-indigo-50 text-indigo-600 d-flex align-items-center justify-content-center fs-4">
-                        <i class="fa-solid fa-folder-tree"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small" style="font-size: 0.75rem;" x-text="t('leases_stat_total')">Total Contratos</div>
-                        <div class="heading-font fw-bold fs-4 text-dark">{{ $totalLeasesCount ?? $leases->total() }}</div>
-                    </div>
+        <div class="nr-card mb-4">
+            <div class="nr-summary is-3">
+                <div>
+                    <span class="nr-label" x-text="t('leases_stat_total')">Total Contratos</span>
+                    <div class="nr-num">{{ $totalLeasesCount ?? $leases->total() }}</div>
                 </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="bg-white rounded-4 border p-3 shadow-2xs d-flex align-items-center gap-3">
-                    <div class="w-12 h-12 rounded-3 bg-emerald-50 text-emerald-600 d-flex align-items-center justify-content-center fs-4">
-                        <i class="fa-solid fa-file-circle-check"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small" style="font-size: 0.75rem;" x-text="t('leases_stat_active')">Vigentes</div>
-                        <div class="heading-font fw-bold fs-4 text-dark">{{ $activeLeasesCount ?? 0 }}</div>
-                    </div>
+                <div>
+                    <span class="nr-label" x-text="t('leases_stat_active')">Vigentes</span>
+                    <div class="nr-num">{{ $activeLeasesCount ?? 0 }}</div>
                 </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="bg-white rounded-4 border p-3 shadow-2xs d-flex align-items-center gap-3">
-                    <div class="w-12 h-12 rounded-3 bg-slate-100 text-slate-700 d-flex align-items-center justify-content-center fs-4">
-                        <i class="fa-solid fa-clock-rotate-left"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small" style="font-size: 0.75rem;" x-text="t('leases_stat_expired')">Vencidos / Otros</div>
-                        <div class="heading-font fw-bold fs-4 text-dark">{{ max(0, ($totalLeasesCount ?? 0) - ($activeLeasesCount ?? 0)) }}</div>
-                    </div>
+                <div>
+                    <span class="nr-label" x-text="t('leases_stat_expired')">Vencidos / Otros</span>
+                    <div class="nr-num">{{ max(0, ($totalLeasesCount ?? 0) - ($activeLeasesCount ?? 0)) }}</div>
                 </div>
             </div>
         </div>
@@ -69,12 +48,12 @@
                 <span x-text="currentLang === 'es' ? 'Desliza horizontalmente para ver la tabla completa' : 'Swipe horizontally to view full table'">Desliza horizontalmente para ver la tabla completa</span>
             </div>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 nr-stack">
                     <thead class="table-light">
                         <tr class="text-muted text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.05em;">
                             <th class="ps-4" x-text="t('leases_tbl_property')">Inmueble</th>
                             <th x-text="t('leases_tbl_tenant')">Arrendatario</th>
-                            <th x-text="t('leases_tbl_rent')">Canon Mensual</th>
+                            <th x-text="t('leases_tbl_rent')">Renta Mensual</th>
                             <th x-text="t('leases_tbl_period')">Vigencia</th>
                             <th x-text="t('leases_tbl_late')">Cláusula de Mora</th>
                             <th x-text="t('leases_tbl_status')">Estado</th>
@@ -129,7 +108,7 @@
 
                                 <td>
                                     <div class="small text-dark fw-medium">
-                                        {{ $l->start_date->format('d/m/Y') }} → {{ $l->end_date->format('d/m/Y') }}
+                                        {{ $l->start_date->format('m/d/Y') }} → {{ $l->end_date->format('m/d/Y') }}
                                     </div>
                                     <div class="small text-muted" style="font-size: 0.72rem;">
                                         {{ (int) now()->diffInDays($l->end_date, false) > 0 ? (int) now()->diffInDays($l->end_date) . ' días restantes' : 'Contrato cumplido' }}
@@ -137,21 +116,7 @@
                                 </td>
 
                                 <td>
-                                    @if($l->late_fee_type === 'none')
-                                        <span class="badge border rounded-pill px-2 py-1 small" style="background: #f8fafc; border: 1px solid #cbd5e1; color: #000000 !important; font-weight: 600;">Sin recargo</span>
-                                    @elseif($l->late_fee_type === 'fixed')
-                                        <span class="badge border rounded-pill px-2 py-1 small" style="background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 600;">
-                                            ${{ $l->late_fee_amount }} fijos / {{ $l->grace_period_days }}d gracia
-                                        </span>
-                                    @elseif($l->late_fee_type === 'daily')
-                                        <span class="badge border rounded-pill px-2 py-1 small" style="background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 600;">
-                                            ${{ $l->late_fee_amount }}/día / {{ $l->grace_period_days }}d gracia
-                                        </span>
-                                    @else
-                                        <span class="badge border rounded-pill px-2 py-1 small" style="background: #fef3c7; border: 1px solid #fde68a; color: #000000 !important; font-weight: 600;">
-                                            {{ $l->late_fee_amount }}% / {{ $l->grace_period_days }}d gracia
-                                        </span>
-                                    @endif
+                                    <x-late-fee-summary :lease="$l" class="small text-muted" style="white-space: normal; display: inline-block; max-width: 190px;" />
                                 </td>
 
                                 <td>

@@ -26,7 +26,7 @@
 
         <div class="bg-white rounded-4 border shadow-sm overflow-hidden">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 nr-stack">
                     <thead>
                         <tr>
                             <th class="ps-4" x-text="currentLang === 'es' ? 'Cuenta' : 'Account'">Cuenta</th>
@@ -52,7 +52,7 @@
                                 </td>
                                 <td class="text-end">{{ $owner->properties_count }}</td>
                                 <td class="text-end">{{ $owner->tenants_count }}</td>
-                                <td>{{ $owner->created_at?->format('d/m/Y') }}</td>
+                                <td>{{ $owner->created_at?->format('m/d/Y') }}</td>
                                 <td>
                                     <span class="nr-chip {{ $owner->is_active ? 'is-ok' : 'is-bad' }}">
                                         <span x-text="currentLang === 'es' ? '{{ $owner->is_active ? 'Activa' : 'Suspendida' }}' : '{{ $owner->is_active ? 'Active' : 'Suspended' }}'">{{ $owner->is_active ? 'Activa' : 'Suspendida' }}</span>

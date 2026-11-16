@@ -61,18 +61,18 @@
 
             <!-- Maintenance notice -->
             @if(isset($openMaintenance) && $openMaintenance > 0)
-                <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 mb-4 px-3 py-3 px-md-4"
-                     style="background: var(--nr-warn-tint); border: 1px solid #f3dcae; border-radius: var(--nr-radius);">
+                <div class="nr-card d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 mb-4 px-3 py-3 px-md-4"
+                     style="border-left: 3px solid var(--nr-warn);">
                     <div class="d-flex align-items-start gap-3">
                         <i class="fa-solid fa-screwdriver-wrench mt-1" style="color: var(--nr-warn);"></i>
-                        <div style="font-size: 0.9rem; color: #5b3a06;">
+                        <div style="font-size: 0.9rem; color: var(--nr-text);">
                             <strong>
                                 <span x-text="t('dash_maint_alert_title')">Atención Requerida</span>: {{ $openMaintenance }} <span x-text="t('dash_maint_alert_text')">solicitudes de mantenimiento abiertas o en proceso</span>.
                             </strong>
-                            <span class="d-block" style="font-size: 0.82rem; color: #7a5a1c;">Asigna un técnico para que no se retrasen las reparaciones.</span>
+                            <span class="d-block" style="font-size: 0.82rem; color: var(--nr-muted);">Asigna un técnico para que no se retrasen las reparaciones.</span>
                         </div>
                     </div>
-                    <a href="{{ route('maintenance.index') }}" class="nr-btn is-dark flex-shrink-0">
+                    <a href="{{ route('maintenance.index') }}" class="nr-btn flex-shrink-0">
                         <span x-text="t('act_view_maintenance')">Mantenimiento</span> <i class="fa-solid fa-arrow-right" style="font-size: 0.72rem;"></i>
                     </a>
                 </div>
@@ -274,7 +274,7 @@
                                                 @endif
                                             </td>
                                             <td>
-                                                {{ $payment->due_date ? $payment->due_date->format('d/m/Y') : '-' }}
+                                                {{ $payment->due_date ? $payment->due_date->format('m/d/Y') : '-' }}
                                                 <span class="nr-sub moment-from" data-date="{{ $payment->due_date ? $payment->due_date->toIsoString() : '' }}"></span>
                                             </td>
                                             <td class="text-end" onclick="event.stopPropagation()">
@@ -626,14 +626,14 @@
                             ? 'Recordatorio: Se Aproxima el Pago de Renta — Nolasco Rent' 
                             : 'Upcoming Rent Reminder: Payment Approaching — Nolasco Rent';
                         this.message = isEs
-                            ? "Estimado(a) arrendatario(a),\n\nLe recordamos cordialmente que se aproxima la fecha límite de pago correspondiente al canon de arrendamiento de su inmueble en Nolasco Rent. Agradecemos gestionar su abono oportunamente para mantener su cuenta al día y evitar recargos contractuales por mora.\n\nSi ya realizó su pago, por favor ignore este mensaje o adjúntenos el comprobante respectivo.\n\nCordialmente,\nAdministración Nolasco Rent"
+                            ? "Estimado(a) arrendatario(a),\n\nLe recordamos cordialmente que se aproxima la fecha límite de pago correspondiente a la renta de su inmueble en Nolasco Rent. Agradecemos gestionar su abono oportunamente para mantener su cuenta al día y evitar recargos contractuales por mora.\n\nSi ya realizó su pago, por favor ignore este mensaje o adjúntenos el comprobante respectivo.\n\nCordialmente,\nAdministración Nolasco Rent"
                             : "Dear Tenant,\n\nThis is a friendly reminder that your upcoming rent payment deadline for your property at Nolasco Rent is approaching. Please ensure your payment is made on or before the due date to maintain your account in good standing and avoid contractual late fees.\n\nIf you have already submitted payment, please disregard this notice.\n\nBest regards,\nNolasco Rent Management";
                     } else if (type === 'overdue') {
                         this.subject = isEs 
                             ? 'Aviso Urgente: No ha Pagado su Renta (Vencido) — Nolasco Rent' 
                             : 'Urgent Notice: Rent Has Not Been Paid (Past Due) — Nolasco Rent';
                         this.message = isEs
-                            ? "Estimado(a) arrendatario(a),\n\nLe notificamos formalmente que a la fecha no ha pagado el canon de arrendamiento correspondiente a su inmueble en Nolasco Rent, encontrándose su pago vencido y pendiente de acreditación. Le solicitamos gestionar la regularización inmediata del saldo pendiente a la mayor brevedad para evitar recargos contractuales por mora o acciones de cobranza.\n\nSi ya realizó su pago recientemente, por favor ignore este aviso o remítanos el comprobante respectivo a la brevedad.\n\nAtentamente,\nAdministración Nolasco Rent"
+                            ? "Estimado(a) arrendatario(a),\n\nLe notificamos formalmente que a la fecha no ha pagado la renta correspondiente a su inmueble en Nolasco Rent, encontrándose su pago vencido y pendiente de acreditación. Le solicitamos gestionar la regularización inmediata del saldo pendiente a la mayor brevedad para evitar recargos contractuales por mora o acciones de cobranza.\n\nSi ya realizó su pago recientemente, por favor ignore este aviso o remítanos el comprobante respectivo a la brevedad.\n\nAtentamente,\nAdministración Nolasco Rent"
                             : "Dear Tenant,\n\nPlease be advised that our records indicate you have not paid your rent for your property at Nolasco Rent, and your account is now past due. We kindly request that you settle this outstanding balance immediately to avoid contractual late fees or further collection procedures.\n\nIf you have already submitted your payment recently, please disregard this notice or reply with your payment receipt promptly.\n\nSincerely,\nNolasco Rent Management";
                     } else if (type === 'lease') {
                         this.subject = isEs 

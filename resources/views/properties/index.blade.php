@@ -27,7 +27,7 @@
                 <span x-text="currentLang === 'es' ? 'Desliza horizontalmente para ver la tabla completa' : 'Swipe horizontally to view full table'">Desliza horizontalmente para ver la tabla completa</span>
             </div>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 nr-stack">
                     <thead class="table-light">
                         <tr class="text-muted text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.05em;">
                             <th class="ps-4" style="width: 70px;" x-text="t('props_tbl_photo')">Foto</th>
@@ -41,7 +41,7 @@
                     </thead>
                     <tbody>
                         @forelse($properties as $p)
-                            <tr class="clickable-row" onclick="window.location='{{ route('properties.edit', $p) }}'">
+                            <tr class="clickable-row nr-has-subrow" onclick="window.location='{{ route('properties.edit', $p) }}'">
                                 <td class="ps-4">
                                     <a href="{{ route('properties.edit', $p) }}" class="d-inline-block">
                                         @if($p->image_path)
@@ -86,6 +86,31 @@
                                             @method('DELETE')
                                             <button type="submit" class="nr-icon-btn is-danger" :title="currentLang === 'es' ? 'Eliminar' : 'Delete'" aria-label="Eliminar"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
                                         </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="nr-subrow">
+                                <td colspan="7" class="ps-4 pe-4 pt-0 pb-3">
+                                    <div class="nr-subrow-box">
+                                        <div class="nr-subrow-head">
+                                            <span><i class="fa-solid fa-users me-1"></i><span x-text="currentLang === 'es' ? 'Inquilinos' : 'Tenants'">Inquilinos</span> · {{ $p->leases->count() }}</span>
+                                            <a href="{{ route('leases.create', ['property_id' => $p->id]) }}" class="nr-subrow-add"><i class="fa-solid fa-plus me-1"></i><span x-text="currentLang === 'es' ? 'Agregar inquilino' : 'Add tenant'">Agregar inquilino</span></a>
+                                        </div>
+                                        @forelse($p->leases as $lease)
+                                            <a href="{{ $lease->tenant ? route('tenants.show', $lease->tenant) : route('leases.show', $lease) }}" class="nr-subrow-item">
+                                                <i class="fa-solid fa-turn-up fa-rotate-90 text-slate-300 small"></i>
+                                                @if($lease->unit_number)
+                                                    <span class="nr-chip">{{ $lease->unit_number }}</span>
+                                                @endif
+                                                <span class="fw-semibold text-dark">{{ $lease->tenant->full_name ?? '—' }}</span>
+                                                <span class="nr-subrow-meta">
+                                                    <span class="text-muted small">${{ number_format($lease->monthly_rent, 2) }}</span>
+                                                    <x-status-chip kind="lease" :value="$lease->status" />
+                                                </span>
+                                            </a>
+                                        @empty
+                                            <div class="text-muted small ps-1" x-text="currentLang === 'es' ? 'Sin inquilinos asignados' : 'No tenants assigned'">Sin inquilinos asignados</div>
+                                        @endforelse
                                     </div>
                                 </td>
                             </tr>

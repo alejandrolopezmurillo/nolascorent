@@ -33,7 +33,7 @@ class PastDueNotification extends Notification
         $recipientName = $notifiable->name ?? $notifiable->full_name ?? 'Tenant / Arrendatario';
         $formattedAmount = number_format((float) $this->payment->amount, 2);
         $dueDateUs = $this->payment->due_date->format('m/d/Y');
-        $dueDateLatam = $this->payment->due_date->format('d/m/Y');
+        $dueDateLatam = $this->payment->due_date->format('m/d/Y');
         $propertyName = $this->lease->property->name ?? 'Propiedad';
         $graceDays = (int) $this->lease->grace_period_days;
         $isLandlord = ! ($notifiable instanceof Tenant);
@@ -44,7 +44,7 @@ class PastDueNotification extends Notification
                 ->subject('[Copia Administración] Aviso de Mora: El Inquilino No ha Pagado — '.$tenantName.' — Nolasco Rent ('.$propertyName.')')
                 ->greeting('Hello / Estimado(a) Administrador(a) '.$recipientName.',')
                 ->line('Overdue Rent Notice (Admin Copy): Tenant '.$tenantName.' has not paid the rent of $'.$formattedAmount.' due on '.$dueDateUs.' for '.$propertyName.'. The payment is currently past due (grace period: '.$graceDays.' days).')
-                ->line('Copia Administrativa — Aviso de Cartera Vencida: Le informamos que el inquilino '.$tenantName.' no ha pagado su canon de $'.$formattedAmount.' correspondiente a '.$propertyName.', el cual venció el '.$dueDateLatam.'. Su cuenta se encuentra en mora y el sistema ha enviado el requerimiento de cobro.')
+                ->line('Copia Administrativa — Aviso de Cartera Vencida: Le informamos que el inquilino '.$tenantName.' no ha pagado su renta de $'.$formattedAmount.' correspondiente a '.$propertyName.', el cual venció el '.$dueDateLatam.'. Su cuenta se encuentra en mora y el sistema ha enviado el requerimiento de cobro.')
                 ->action('Ver Cobro en Panel / View Payment', route('payments.show', $this->payment))
                 ->line('Automated collection monitoring / Monitoreo automático de cartera en Nolasco Rent.')
                 ->salutation('Nolasco Rent Management / Sistema de Cobranzas Automáticas');
@@ -65,7 +65,7 @@ class PastDueNotification extends Notification
         $name = $notifiable->first_name ?? 'inquilino';
         $property = $this->lease->property->name ?? 'su vivienda';
         $amount = number_format((float) $this->payment->amount, 2);
-        $dueDate = $this->payment->due_date->format('d/m/Y');
+        $dueDate = $this->payment->due_date->format('m/d/Y');
         $dueDateUs = $this->payment->due_date->format('m/d/Y');
         $total = number_format($this->payment->totalAmount(), 2);
 
@@ -89,7 +89,7 @@ class PastDueNotification extends Notification
             'amount' => $this->payment->amount,
             'due_date' => $this->payment->due_date->format('Y-m-d'),
             'message_en' => 'Nolasco Rent: Payment of $'.number_format((float) $this->payment->amount, 2).' due on '.$this->payment->due_date->format('m/d/Y').' has not been paid (past due)',
-            'message_es' => 'Nolasco Rent: No ha pagado su canon de $'.number_format((float) $this->payment->amount, 2).' vencido desde el '.$this->payment->due_date->format('d/m/Y').', no ha sido recibido',
+            'message_es' => 'Nolasco Rent: No ha pagado su renta de $'.number_format((float) $this->payment->amount, 2).' vencido desde el '.$this->payment->due_date->format('m/d/Y').', no ha sido recibido',
         ];
     }
 }

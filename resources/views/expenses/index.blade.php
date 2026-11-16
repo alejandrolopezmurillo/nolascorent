@@ -35,45 +35,22 @@
         @endif
 
         <!-- Expense KPI Cards -->
-        <div class="row g-3 mb-4">
-            <div class="col-md-4">
-                <div class="bg-white rounded-4 border p-3.5 shadow-2xs d-flex align-items-center gap-3">
-                    <div class="w-12 h-12 rounded-3 bg-rose-50 text-rose-600 d-flex align-items-center justify-content-center fs-4 shadow-2xs" style="width: 48px; height: 48px;">
-                        <i class="fa-solid fa-vault"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small" style="font-size: 0.75rem;" x-text="t('expenses_stat_total')">Gastos Históricos</div>
-                        <div class="heading-font fw-bold fs-4 text-rose-600">${{ number_format($totalAllTime ?? 0, 2) }}</div>
-                        <div class="small text-muted" style="font-size: 0.70rem;">Total acumulado de todas las propiedades</div>
-                    </div>
+        <div class="nr-card mb-4">
+            <div class="nr-summary is-3">
+                <div>
+                    <span class="nr-label" x-text="t('expenses_stat_total')">Gastos Históricos</span>
+                    <div class="nr-num" style="color: var(--nr-bad);">${{ number_format($totalAllTime ?? 0, 2) }}</div>
+                    <small>Total acumulado de todas las propiedades</small>
                 </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="bg-white rounded-4 border p-3.5 shadow-2xs d-flex align-items-center gap-3">
-                    <div class="w-12 h-12 rounded-3 bg-indigo-50 text-indigo-600 d-flex align-items-center justify-content-center fs-4 shadow-2xs" style="width: 48px; height: 48px;">
-                        <i class="fa-solid fa-calendar-days"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small" style="font-size: 0.75rem;" x-text="t('expenses_stat_month')">Gastos de Este Mes</div>
-                        <div class="heading-font fw-bold fs-4 text-indigo-600">${{ number_format($totalThisMonth ?? 0, 2) }}</div>
-                        <div class="small text-muted" style="font-size: 0.70rem;">Egresos facturados en {{ now()->translatedFormat('F Y') }}</div>
-                    </div>
+                <div>
+                    <span class="nr-label" x-text="t('expenses_stat_month')">Gastos de Este Mes</span>
+                    <div class="nr-num">${{ number_format($totalThisMonth ?? 0, 2) }}</div>
+                    <small>Egresos facturados en {{ now()->translatedFormat('F Y') }}</small>
                 </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="bg-white rounded-4 border p-3.5 shadow-2xs d-flex align-items-center gap-3">
-                    <div class="w-12 h-12 rounded-3 bg-amber-50 text-amber-600 d-flex align-items-center justify-content-center fs-4 shadow-2xs" style="width: 48px; height: 48px;">
-                        <i class="fa-solid fa-filter-circle-dollar"></i>
-                    </div>
-                    <div>
-                        <div class="text-muted small" style="font-size: 0.75rem;" x-text="t('expenses_stat_filtered')">Total Filtrado</div>
-                        <div class="heading-font fw-bold fs-4 text-amber-600">${{ number_format($filteredTotal ?? 0, 2) }}</div>
-                        <div class="small text-muted" style="font-size: 0.70rem;">
-                            {{ $expenses->total() }} {{ $expenses->total() === 1 ? 'registro según criterios' : 'registros según criterios' }}
-                        </div>
-                    </div>
+                <div>
+                    <span class="nr-label" x-text="t('expenses_stat_filtered')">Total Filtrado</span>
+                    <div class="nr-num" style="color: var(--nr-warn);">${{ number_format($filteredTotal ?? 0, 2) }}</div>
+                    <small>{{ $expenses->total() }} {{ $expenses->total() === 1 ? 'registro según criterios' : 'registros según criterios' }}</small>
                 </div>
             </div>
         </div>
@@ -135,7 +112,7 @@
                 <span x-text="currentLang === 'es' ? 'Desliza horizontalmente para ver la tabla completa' : 'Swipe horizontally to view full table'">Desliza horizontalmente para ver la tabla completa</span>
             </div>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 nr-stack">
                     <thead class="table-light">
                         <tr class="text-muted text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.05em;">
                             <th class="ps-4" x-text="t('expenses_tbl_property')">Propiedad</th>
@@ -181,7 +158,7 @@
 
                                 <td>
                                     <div class="small text-dark fw-medium">
-                                        {{ $exp->expense_date ? $exp->expense_date->format('d/m/Y') : '—' }}
+                                        {{ $exp->expense_date ? $exp->expense_date->format('m/d/Y') : '—' }}
                                     </div>
                                 </td>
 

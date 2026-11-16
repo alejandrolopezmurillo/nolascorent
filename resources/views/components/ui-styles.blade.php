@@ -167,6 +167,9 @@
     .nr-summary > div:first-child { border-left: 0; }
     .nr-summary .nr-num { font-size: 1.7rem; margin-top: 6px; overflow-wrap: anywhere; }
     .nr-summary small { display: block; margin-top: 6px; font-size: 0.78rem; color: var(--nr-muted); }
+    .nr-summary.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nr-summary.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .nr-summary.is-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .nr-meter { height: 8px; border-radius: 999px; background: #e9edf4; overflow: hidden; }
     .nr-meter > span { display: block; height: 100%; border-radius: 999px; background: var(--nr-brand); }
     .nr-meter.is-ok > span { background: var(--nr-ok); }
@@ -479,7 +482,113 @@
     /* Modals */
     .nr-app .modal-content { border-radius: var(--nr-radius) !important; }
 
+    @media (max-width: 991.98px) {
+        .nr-summary.is-3, .nr-summary.is-5 { grid-template-columns: minmax(0, 1fr); }
+        .nr-summary.is-3 > div, .nr-summary.is-5 > div { border-left: 0; border-top: 1px solid var(--nr-line-soft); }
+        .nr-summary.is-3 > div:first-child, .nr-summary.is-5 > div:first-child { border-top: 0; }
+        .nr-summary.is-3 .nr-num, .nr-summary.is-5 .nr-num { font-size: 1.35rem; }
+    }
+
+    /* Section headings inside cards: one size, brand-tinted icon */
+    .nr-app main .card-title,
+    .nr-app main h4.heading-font,
+    .nr-app main h5.heading-font { font-size: 1.05rem !important; font-weight: 600 !important; color: var(--nr-text) !important; }
+    .nr-app main h4.heading-font > i,
+    .nr-app main h5.heading-font > i,
+    .nr-app main h5.heading-font > div > i { color: var(--nr-brand) !important; }
+    .nr-app main h5.heading-font > div[style*="background"] { background: var(--nr-brand-tint) !important; }
+
+    /* A property's tenants, listed under its row. */
+    .nr-app tr.nr-has-subrow > td { border-bottom: 0 !important; }
+    .nr-app tr.nr-subrow:hover > td { background: transparent !important; }
+    .nr-subrow-box { border: 1px solid var(--nr-line); border-radius: 12px; padding: 8px 10px; background: #f8fafc; display: flex; flex-direction: column; gap: 4px; }
+    .nr-subrow-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--nr-muted); padding: 0 4px 2px; }
+    .nr-subrow-add { text-transform: none; letter-spacing: 0; color: #4f46e5; text-decoration: none; font-weight: 600; }
+    .nr-subrow-item { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; border-radius: 8px; text-decoration: none; font-size: 0.86rem; }
+    .nr-subrow-item:hover { background: #eef2ff; }
+    .nr-subrow-meta { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
+    @media (max-width: 767.98px) {
+        .nr-app table.nr-stack tbody tr.nr-has-subrow { border-bottom: 0; padding-bottom: 4px; }
+        .nr-app table.nr-stack tbody tr.nr-subrow { padding-top: 0; }
+        .nr-app table.nr-stack tbody tr.nr-subrow td { padding: 0 !important; }
+        .nr-subrow-box { width: 100%; }
+    }
+
+    /*
+     * Lists on phones: tables marked .nr-stack become stacked cards. Each cell shows its column
+     * name, copied from the header by a small script in the layout.
+     */
+    @media (max-width: 767.98px) {
+        .nr-app .table-responsive > table.nr-stack { min-width: 0 !important; }
+        .nr-app .table-mobile-hint:has(~ .table-responsive table.nr-stack) { display: none !important; }
+        .nr-app table.nr-stack thead { display: none; }
+        .nr-app table.nr-stack,
+        .nr-app table.nr-stack tbody,
+        .nr-app table.nr-stack tr,
+        .nr-app table.nr-stack td { display: block; width: 100%; }
+        .nr-app table.nr-stack tbody tr { padding: 12px 16px; border-bottom: 1px solid var(--nr-line); }
+        .nr-app table.nr-stack tbody tr:last-child { border-bottom: 0; }
+        .nr-app table.nr-stack tbody td {
+            display: grid;
+            grid-template-columns: minmax(64px, 38%) minmax(0, 1fr);
+            justify-items: end;
+            align-items: start;
+            column-gap: 16px;
+            row-gap: 2px;
+            padding: 4px 0 !important;
+            border: 0 !important;
+            white-space: normal !important;
+            text-align: right;
+            position: static !important;
+            box-shadow: none !important;
+            background: transparent !important;
+        }
+        .nr-app table.nr-stack tbody td > * { min-width: 0; }
+        .nr-app table.nr-stack tbody td > * { grid-column: 2; }
+        .nr-app table.nr-stack tbody td::before {
+            content: attr(data-label);
+            grid-column: 1;
+            grid-row: 1 / span 6;
+            justify-self: start;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--nr-muted);
+            text-align: left;
+        }
+        .nr-app table.nr-stack tbody td:first-child,
+        .nr-app table.nr-stack tbody td[colspan] { grid-template-columns: minmax(0, 1fr); justify-items: start; padding-bottom: 8px !important; text-align: left; }
+        .nr-app table.nr-stack tbody td:first-child > *,
+        .nr-app table.nr-stack tbody td[colspan] > * { grid-column: 1; }
+        .nr-app table.nr-stack tbody td:first-child::before,
+        .nr-app table.nr-stack tbody td:last-child::before,
+        .nr-app table.nr-stack tbody td[colspan]::before { content: none; }
+        .nr-app table.nr-stack tbody td:last-child:not(:first-child) { grid-template-columns: minmax(0, 1fr); justify-items: end; padding-top: 8px !important; }
+        .nr-app table.nr-stack tbody td:last-child:not(:first-child) > * { grid-column: 1; }
+        .nr-app table.nr-stack tbody td[colspan] { justify-items: center; text-align: center; }
+        .nr-app table.nr-stack tbody td .text-truncate { max-width: 60vw !important; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     }
 </style>
+<script>
+    /* Phones show list tables as cards: give every cell the name of its column. */
+    (function () {
+        function labelStackedTables() {
+            document.querySelectorAll('table.nr-stack').forEach(function (table) {
+                var headers = Array.from(table.querySelectorAll('thead th')).map(function (th) { return th.textContent.trim(); });
+                table.querySelectorAll('tbody tr').forEach(function (row) {
+                    Array.from(row.children).forEach(function (cell, index) {
+                        if (headers[index]) { cell.setAttribute('data-label', headers[index]); }
+                    });
+                });
+            });
+        }
+        document.addEventListener('DOMContentLoaded', function () { setTimeout(labelStackedTables, 60); });
+        window.addEventListener('lang-changed', function () { setTimeout(labelStackedTables, 60); });
+        document.addEventListener('click', function (event) {
+            if (event.target.closest('.lang-toggle-btn')) { setTimeout(labelStackedTables, 60); }
+        });
+    })();
+</script>

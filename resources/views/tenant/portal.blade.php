@@ -97,7 +97,7 @@
                                 </div>
                                 <div>
                                     <dt x-text="t('tp_period')">Período</dt>
-                                    <dd>{{ $lease->start_date->format('d/m/Y') }} – {{ $lease->end_date->format('d/m/Y') }}</dd>
+                                    <dd>{{ $lease->start_date->format('m/d/Y') }} – {{ $lease->end_date->format('m/d/Y') }}</dd>
                                 </div>
                                 <div>
                                     <dt x-text="t('tp_late_fee')">Recargo por mora</dt>
@@ -175,7 +175,7 @@
                                     @php $hasAnyPayments = true; @endphp
                                     <tr>
                                         <td>
-                                            <span class="fw-semibold">{{ $pay->due_date->format('d/m/Y') }}</span>
+                                            <span class="fw-semibold">{{ $pay->due_date->format('m/d/Y') }}</span>
                                             <span class="nr-sub nr-from-now" data-date="{{ $pay->due_date->format('Y-m-d') }}"></span>
                                         </td>
                                         <td style="color: var(--nr-muted);">{{ $lease->property->name }}</td>
@@ -234,7 +234,7 @@
                                         <span class="nr-module-icon" style="--m: var(--nr-brand); --mt: var(--nr-brand-tint);"><i class="fa-solid fa-file-lines"></i></span>
                                         <div class="nr-row-main">
                                             <span class="nr-row-title">{{ $documentLabels[$doc->type] ?? ucfirst($doc->type) }} · {{ $lease->property->name }}</span>
-                                            <span class="nr-row-meta">{{ $doc->created_at->format('d/m/Y') }}</span>
+                                            <span class="nr-row-meta">{{ $doc->created_at->format('m/d/Y') }}</span>
                                         </div>
                                     </div>
                                     <a href="{{ route('tenant.documents.download', [$tenant->access_token, $doc]) }}" class="nr-btn flex-shrink-0" style="padding: 5px 10px; font-size: 0.78rem;">
@@ -264,7 +264,7 @@
                             <a href="{{ route('tenant.maintenance.show', [$tenant->access_token, $req]) }}" class="nr-row">
                                 <div class="nr-row-main">
                                     <span class="nr-row-title">{{ $req->title }}</span>
-                                    <span class="nr-row-meta">{{ $req->property->name ?? 'Propiedad' }} · {{ $req->created_at->format('d/m/Y') }}</span>
+                                    <span class="nr-row-meta">{{ $req->property->name ?? 'Propiedad' }} · {{ $req->created_at->format('m/d/Y') }}</span>
                                 </div>
                                 @if($req->priority === 'emergency')
                                     <span class="nr-chip is-bad flex-shrink-0">Urgente</span>

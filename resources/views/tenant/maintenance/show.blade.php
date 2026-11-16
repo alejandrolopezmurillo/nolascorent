@@ -107,7 +107,7 @@
                 <div class="d-flex justify-content-between align-items-center pt-3 flex-wrap gap-2" style="border-top: 1px solid #f1f5f9; font-size: 0.8rem; color: #94a3b8;">
                     <div class="d-flex align-items-center gap-1">
                         <i class="fa-regular fa-clock"></i>
-                        <span>Radicado el {{ $maintenanceRequest->created_at->format('d/m/Y H:i') }}</span>
+                        <span>Radicado el {{ $maintenanceRequest->created_at->format('m/d/Y H:i') }}</span>
                     </div>
                     <a href="{{ route('tenant.maintenance.index', $tenant->access_token) }}"
                        class="btn btn-sm rounded-pill px-3 fw-semibold"

@@ -290,7 +290,7 @@
 
                     <!-- Amount -->
                     <div class="col-md-6">
-                        <label class="form-label fw-bold small text-dark">Monto / Canon de Renta ($ USD) <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small text-dark">Monto / Renta ($ USD) <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text">$</span>
                             <input type="number" step="0.01" name="amount" x-model="amount" @input="calculateLateFee()"
@@ -327,19 +327,19 @@
 
                     <!-- Live Calculation Card: Rent + Late Fee Breakdown -->
                     <div class="col-12" x-show="selectedLeaseId">
-                        <div class="p-3 rounded-3 border" :class="lateFeeCalculated > 0 ? 'bg-amber-50/70 border-amber-200' : 'bg-slate-50 border-slate-200'">
+                        <div class="p-3 rounded-3 border" style="background: #f8f9fc;" :style="lateFeeCalculated > 0 ? 'border-left: 3px solid var(--nr-warn) !important' : ''">
                             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2 pb-2 border-bottom">
                                 <h6 class="fw-bold mb-0 text-dark d-flex align-items-center gap-1.5">
-                                    <i class="fa-solid fa-calculator" :class="lateFeeCalculated > 0 ? 'text-amber-600' : 'text-primary'"></i>
-                                    Liquidación Automática de Renta y Mora
+                                    <i class="fa-solid fa-calculator text-primary"></i>
+                                    Total a pagar
                                 </h6>
-                                <span class="badge" :class="lateFeeCalculated > 0 ? 'bg-danger text-white' : 'bg-success text-white'"
-                                      x-text="lateFeeCalculated > 0 ? 'Mora Automática Activa' : 'Sin Recargos Pendientes'"></span>
+                                <span class="nr-chip" :class="lateFeeCalculated > 0 ? 'is-warn' : 'is-ok'"
+                                      x-text="lateFeeCalculated > 0 ? 'Incluye mora' : 'Sin mora'"></span>
                             </div>
 
                             <div class="row g-2 small">
                                 <div class="col-sm-3">
-                                    <div class="text-muted">Canon Base:</div>
+                                    <div class="text-muted">Renta Base:</div>
                                     <div class="fw-bold fs-6 text-dark">$<span x-text="parseFloat(amount || 0).toFixed(2)"></span></div>
                                 </div>
                                 <div class="col-sm-3">

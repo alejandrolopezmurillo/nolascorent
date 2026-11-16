@@ -165,7 +165,7 @@
                                 </span>
                             </div>
                             <p class="text-muted small mb-0">
-                                Esta propiedad admite múltiples inquilinos, cada uno con su contrato, unidad/apartamento, canon de renta y acceso digital al portal independiente.
+                                Esta propiedad admite múltiples inquilinos, cada uno con su contrato, unidad/apartamento, renta y acceso digital al portal independiente.
                             </p>
                         </div>
                     </div>
@@ -219,7 +219,7 @@
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center text-muted small pt-2 border-top mt-2">
                                     <span class="fw-bold text-dark">${{ number_format($lease->monthly_rent, 2) }}/mo</span>
-                                    <span><i class="fa-regular fa-calendar me-1"></i>{{ $lease->start_date ? $lease->start_date->format('d/m/Y') : '' }} → {{ $lease->end_date ? $lease->end_date->format('d/m/Y') : '' }}</span>
+                                    <span><i class="fa-regular fa-calendar me-1"></i>{{ $lease->start_date ? $lease->start_date->format('m/d/Y') : '' }} → {{ $lease->end_date ? $lease->end_date->format('m/d/Y') : '' }}</span>
                                     <div class="d-flex gap-1.5">
                                         <a href="{{ route('leases.show', $lease) }}" class="btn btn-xs btn-outline-dark rounded-pill px-2 py-0.5" style="font-size: 0.72rem;" x-text="currentLang === 'es' ? 'Ver Contrato' : 'View Lease'">Ver</a>
                                         <a href="{{ route('payments.create', ['lease_id' => $lease->id]) }}" class="btn btn-xs btn-outline-success rounded-pill px-2 py-0.5" style="font-size: 0.72rem;"><i class="fa-solid fa-money-bill-transfer me-1"></i>Pago</a>
@@ -328,7 +328,7 @@
                                 @endphp
                                 <tr>
                                     <td class="px-3 py-3 small text-dark fw-semibold">
-                                        <i class="fa-regular fa-calendar text-slate-400 me-1.5"></i>{{ $expense->expense_date ? $expense->expense_date->format('d/m/Y') : '-' }}
+                                        <i class="fa-regular fa-calendar text-slate-400 me-1.5"></i>{{ $expense->expense_date ? $expense->expense_date->format('m/d/Y') : '-' }}
                                     </td>
                                     <td class="px-3 py-3">
                                         <span class="badge rounded-pill px-2.5 py-1 fw-semibold d-inline-flex align-items-center gap-1.5 border {{ $catMeta['color'] }}"
@@ -507,7 +507,7 @@
                         </label>
                         <div class="row g-3">
                             <div class="col-md-4">
-                                <label class="form-label small text-muted mb-1">Canon Mensual ($) *</label>
+                                <label class="form-label small text-muted mb-1">Renta Mensual ($) *</label>
                                 <input type="number" step="0.01" min="0" name="monthly_rent" required class="form-control rounded-3 fw-bold"
                                        value="{{ $isMultifamily ? '125.00' : $property->monthly_rent }}" placeholder="125.00">
                             </div>

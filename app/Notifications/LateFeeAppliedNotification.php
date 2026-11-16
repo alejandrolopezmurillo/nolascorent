@@ -25,7 +25,7 @@ class LateFeeAppliedNotification extends Notification
         $recipientName = $notifiable->name ?? $notifiable->full_name ?? 'Tenant / Arrendatario';
         $formattedFee = number_format($this->lateFee, 2);
         $dueDateUs = $this->payment->due_date->format('m/d/Y');
-        $dueDateLatam = $this->payment->due_date->format('d/m/Y');
+        $dueDateLatam = $this->payment->due_date->format('m/d/Y');
         $propertyName = $this->lease->property->name ?? 'Propiedad';
         $graceDays = (int) $this->lease->grace_period_days;
         $feeType = $this->lease->late_fee_type ?? 'standard';
@@ -38,7 +38,7 @@ class LateFeeAppliedNotification extends Notification
                 ->subject('[Copia Administración] Recargo por Mora Aplicado — Inquilino: '.$tenantName.' — '.$propertyName)
                 ->greeting('Hello / Estimado(a) Administrador(a) '.$recipientName.',')
                 ->line('Late Fee Applied (Admin Copy): A late fee of $'.$formattedFee.' has been applied to tenant '.$tenantName.' for payment due '.$dueDateUs.' on '.$propertyName.'.')
-                ->line('Copia Administrativa — Recargo por Mora: El sistema ha aplicado automáticamente un recargo por mora de $'.$formattedFee.' a la cuenta del inquilino '.$tenantName.' por su canon vencido el '.$dueDateLatam.' en '.$propertyName.'.')
+                ->line('Copia Administrativa — Recargo por Mora: El sistema ha aplicado automáticamente un recargo por mora de $'.$formattedFee.' a la cuenta del inquilino '.$tenantName.' por su renta vencida el '.$dueDateLatam.' en '.$propertyName.'.')
                 ->action('Ver Cobro en Panel / View Payment', route('payments.show', $this->payment))
                 ->line('Automated property management monitoring / Monitoreo automático en Nolasco Rent.');
         }
@@ -60,7 +60,7 @@ class LateFeeAppliedNotification extends Notification
             'payment_id' => $this->payment->id,
             'late_fee' => $this->lateFee,
             'message_en' => 'Late fee of $'.number_format($this->lateFee, 2).' applied to payment due '.$this->payment->due_date->format('m/d/Y'),
-            'message_es' => 'Recargo por mora de $'.number_format($this->lateFee, 2).' aplicado al pago vencido el '.$this->payment->due_date->format('d/m/Y'),
+            'message_es' => 'Recargo por mora de $'.number_format($this->lateFee, 2).' aplicado al pago vencido el '.$this->payment->due_date->format('m/d/Y'),
         ];
     }
 }

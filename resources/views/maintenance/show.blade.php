@@ -26,7 +26,7 @@
             <div class="d-flex justify-content-between align-items-start border-bottom pb-4 mb-4 flex-wrap gap-2">
                 <div>
                     <h4 class="heading-font fw-bold text-dark mb-1">{{ $maintenanceRequest->title }}</h4>
-                    <span class="text-muted small">Reportado el {{ $maintenanceRequest->created_at->format('d/m/Y H:i') }}</span>
+                    <span class="text-muted small">Reportado el {{ $maintenanceRequest->created_at->format('m/d/Y H:i') }}</span>
                 </div>
 
                 <div class="d-flex gap-2">

@@ -42,7 +42,7 @@ class ReportService
             // Custom Range
             $startDate = $from ? Carbon::parse($from)->startOfDay() : now()->subMonth()->startOfDay();
             $endDate = $to ? Carbon::parse($to)->endOfDay() : now()->endOfDay();
-            $periodLabel = $startDate->format('d/m/Y').' - '.$endDate->format('d/m/Y');
+            $periodLabel = $startDate->format('m/d/Y').' - '.$endDate->format('m/d/Y');
         }
 
         // Properties & Occupancy
@@ -224,7 +224,7 @@ class ReportService
         $xml .= '    <Cell ss:StyleID="HeaderRow"><Data ss:Type="String">'.($isEs ? 'Arrendatario' : 'Tenant').'</Data></Cell>'."\n";
         $xml .= '    <Cell ss:StyleID="HeaderRow"><Data ss:Type="String">'.($isEs ? 'Vencimiento' : 'Due Date').'</Data></Cell>'."\n";
         $xml .= '    <Cell ss:StyleID="HeaderRow"><Data ss:Type="String">'.($isEs ? 'Fecha Pago' : 'Payment Date').'</Data></Cell>'."\n";
-        $xml .= '    <Cell ss:StyleID="HeaderRow"><Data ss:Type="String">'.($isEs ? 'Canon Renta' : 'Rent Amount').'</Data></Cell>'."\n";
+        $xml .= '    <Cell ss:StyleID="HeaderRow"><Data ss:Type="String">'.($isEs ? 'Renta' : 'Rent Amount').'</Data></Cell>'."\n";
         $xml .= '    <Cell ss:StyleID="HeaderRow"><Data ss:Type="String">'.($isEs ? 'Recargo Mora' : 'Late Fee').'</Data></Cell>'."\n";
         $xml .= '    <Cell ss:StyleID="HeaderRow"><Data ss:Type="String">'.($isEs ? 'Total' : 'Total Due').'</Data></Cell>'."\n";
         $xml .= '    <Cell ss:StyleID="HeaderRow"><Data ss:Type="String">'.($isEs ? 'Estado' : 'Status').'</Data></Cell>'."\n";

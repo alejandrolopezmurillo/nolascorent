@@ -3,15 +3,14 @@
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div>
                 <h2 class="heading-font fw-bold text-xl text-dark mb-0">
-                    <i class="fa-solid fa-file-pdf text-rose-600 me-2"></i> <span x-text="t('docs_title')">Documentos</span>
+                    <i class="fa-solid fa-file-pdf text-indigo-600 me-2"></i> <span x-text="t('docs_title')">Documentos</span>
                 </h2>
                 <p class="text-muted small mb-0" x-text="t('docs_subtitle')">
                     Repositorio oficial de contratos, adendas, recibos y notificaciones en PDF
                 </p>
             </div>
             <div class="d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-sm btn-success rounded-pill px-3 shadow-2xs fw-semibold" data-bs-toggle="modal" data-bs-target="#uploadContractModal" style="background: #059669; border-color: #059669;">
-                    <i class="fa-solid fa-camera me-1"></i>
+                <button type="button" class="btn btn-sm btn-light border" data-bs-toggle="modal" data-bs-target="#uploadContractModal">
                     <i class="fa-solid fa-cloud-arrow-up me-1"></i>
                     <span x-text="currentLang === 'es' ? 'Subir o Tomar Foto al Contrato' : 'Upload or Photo Contract'">Subir o Tomar Foto al Contrato</span>
                 </button>
@@ -53,7 +52,7 @@
                 <span x-text="currentLang === 'es' ? 'Desliza horizontalmente para ver la tabla completa' : 'Swipe horizontally to view full table'">Desliza horizontalmente para ver la tabla completa</span>
             </div>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 nr-stack">
                     <thead class="table-light">
                         <tr class="text-muted text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.05em;">
                             <th class="ps-4" x-text="t('docs_tbl_type')">Tipo de Documento</th>
@@ -136,7 +135,7 @@
                                 </td>
 
                                 <td>
-                                    <div class="small text-muted">{{ $doc->created_at->format('d/m/Y H:i') }}</div>
+                                    <div class="small text-muted">{{ $doc->created_at->format('m/d/Y H:i') }}</div>
                                 </td>
 
                                 <td class="text-end pe-4" onclick="event.stopPropagation()">
@@ -166,7 +165,7 @@
                                     <i class="fa-solid fa-file-pdf fa-2x mb-2 text-slate-300"></i>
                                     <p class="mb-2 fw-semibold" x-text="t('docs_empty_title')">No hay documentos registrados aún en el almacén.</p>
                                     <div class="d-flex justify-content-center gap-2 mt-3">
-                                        <button type="button" class="btn btn-sm btn-success rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#uploadContractModal" style="background: #059669; border-color: #059669;">
+                                        <button type="button" class="btn btn-sm btn-light border px-3" data-bs-toggle="modal" data-bs-target="#uploadContractModal">
                                             <i class="fa-solid fa-cloud-arrow-up me-1"></i> Subir o Tomar Foto al Contrato
                                         </button>
                                         <a href="{{ route('documents.create') }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #4f46e5; border-color: #4f46e5;" x-text="t('docs_empty_btn')">

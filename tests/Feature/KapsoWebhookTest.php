@@ -91,7 +91,7 @@ class KapsoWebhookTest extends TestCase
     {
         Payment::factory()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'late_fee_applied' => 55, 'due_date' => '2026-11-05', 'status' => 'overdue', 'payment_date' => null]);
 
-        $this->deliver($this->inboundMessage())->assertOk();
+        $this->deliver($this->inboundMessage(text: $this->tenant->portal_code))->assertOk();
 
         Http::assertSent(function (Request $request): bool {
             $body = $request['text']['body'] ?? '';
@@ -100,7 +100,7 @@ class KapsoWebhookTest extends TestCase
                 && $request['type'] === 'text'
                 && str_contains($body, 'Elena')
                 && str_contains($body, 'Torre Diamante 4B')
-                && str_contains($body, 'Venció el 05/11/2026')
+                && str_contains($body, 'Venció el 11/05/2026')
                 && str_contains($body, 'Saldo pendiente: $1,055.00')
                 && str_contains($body, 'Due 11/05/2026')
                 && str_contains($body, 'Balance due: $1,055.00')
@@ -112,10 +112,10 @@ class KapsoWebhookTest extends TestCase
     {
         Payment::factory()->paid()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'due_date' => '2026-11-05', 'payment_date' => '2026-11-04']);
 
-        $this->deliver($this->inboundMessage())->assertOk();
+        $this->deliver($this->inboundMessage(text: $this->tenant->portal_code))->assertOk();
 
         Http::assertSent(fn (Request $request): bool => str_contains($request['text']['body'], 'Usted se encuentra al día')
-            && str_contains($request['text']['body'], 'el 05/12/2026')
+            && str_contains($request['text']['body'], 'el 12/05/2026')
             && str_contains($request['text']['body'], 'is up to date')
             && str_contains($request['text']['body'], 'on 12/05/2026'));
     }
@@ -178,7 +178,7 @@ class KapsoWebhookTest extends TestCase
      *
      * @return array<string, mixed>
      */
-    private function usernameOnlyMessage(string $userId = 'CO.1778353523423442', string $username = 'elenarios'): array
+    private function usernameOnlyMessage(string $userId = 'CO.1778353523423442', string $username = 'elenarios', string $text = 'hola'): array
     {
         return [
             'message' => [
@@ -187,7 +187,7 @@ class KapsoWebhookTest extends TestCase
                 'from_user_id' => $userId,
                 'username' => $username,
                 'type' => 'text',
-                'text' => ['body' => 'hola'],
+                'text' => ['body' => $text],
                 'kapso' => ['direction' => 'inbound', 'status' => 'received'],
             ],
             'conversation' => ['id' => 'conv_2', 'phone_number' => null, 'business_scoped_user_id' => $userId, 'username' => $username],
@@ -212,7 +212,7 @@ class KapsoWebhookTest extends TestCase
         $this->tenant->update(['whatsapp_username' => '@ElenaRios']);
         Payment::factory()->paid()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'due_date' => '2026-11-05', 'payment_date' => '2026-11-04']);
 
-        $this->deliver($this->usernameOnlyMessage(username: 'elenarios'))->assertOk();
+        $this->deliver($this->usernameOnlyMessage(username: 'elenarios', text: $this->tenant->portal_code))->assertOk();
 
         Http::assertSent(fn (Request $request): bool => $request['recipient'] === 'CO.1778353523423442'
             && str_contains($request['text']['body'], 'Hola Elena')
@@ -225,9 +225,100 @@ class KapsoWebhookTest extends TestCase
     {
         $this->tenant->forceFill(['whatsapp_user_id' => 'CO.1778353523423442'])->save();
 
-        $this->deliver($this->usernameOnlyMessage(username: 'another_name'))->assertOk();
+        $this->deliver($this->usernameOnlyMessage(username: 'another_name', text: $this->tenant->portal_code))->assertOk();
 
-        Http::assertSent(fn (Request $request): bool => str_contains($request['text']['body'], 'Hola Elena'));
+        Http::assertSent(fn (Request $request): bool => str_contains($request['text']['body'], 'Hola Elena')
+            && str_contains($request['text']['body'], 'Torre Diamante 4B'));
+    }
+
+    public function test_registered_tenant_is_asked_for_the_portal_code_before_any_data(): void
+    {
+        Payment::factory()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'due_date' => '2026-11-05', 'status' => 'overdue', 'payment_date' => null]);
+
+        $this->deliver($this->inboundMessage(text: 'Hola, ¿cuánto debo?'))->assertOk();
+
+        Http::assertSent(fn (Request $request): bool => $request['to'] === '15045559876'
+            && str_contains($request['text']['body'], 'código de acceso al portal')
+            && str_contains($request['text']['body'], 'portal access code')
+            && ! str_contains($request['text']['body'], 'Torre Diamante 4B')
+            && ! str_contains($request['text']['body'], '1,000.00'));
+    }
+
+    public function test_correct_code_shows_the_leases_and_pending_dates(): void
+    {
+        Payment::factory()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'late_fee_applied' => 55, 'due_date' => '2026-11-05', 'status' => 'overdue', 'payment_date' => null]);
+        Payment::factory()->pending()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'due_date' => '2026-12-05']);
+
+        $this->deliver($this->inboundMessage(text: ' '.$this->tenant->portal_code.' '))->assertOk();
+
+        Http::assertSent(function (Request $request): bool {
+            $body = $request['text']['body'];
+
+            return str_contains($body, 'Torre Diamante 4B')
+                && str_contains($body, 'Contrato: 01/01/2026 – 12/31/2026')
+                && str_contains($body, 'Renta: $1,000.00')
+                && str_contains($body, 'Venció el 11/05/2026')
+                && str_contains($body, 'Vence el 12/05/2026: $1,000.00')
+                && str_contains($body, 'Lease: 01/01/2026 – 12/31/2026')
+                && str_contains($body, 'Upcoming 12/05/2026: $1,000.00');
+        });
+    }
+
+    public function test_correct_code_from_an_unregistered_number_shows_nothing(): void
+    {
+        $this->deliver($this->inboundMessage(from: '15550001111', text: $this->tenant->portal_code))->assertOk();
+
+        Http::assertSent(fn (Request $request): bool => $request['to'] === '15550001111'
+            && ! str_contains($request['text']['body'], 'Elena')
+            && ! str_contains($request['text']['body'], 'Torre Diamante 4B'));
+    }
+
+    public function test_another_tenants_code_from_a_registered_number_is_not_accepted(): void
+    {
+        $other = Tenant::factory()->create(['first_name' => 'Otro', 'phone' => '+1 555 777 8888']);
+        $otherLease = Lease::factory()->create(['tenant_id' => $other->id, 'property_id' => Property::factory()->create(['name' => 'Casa Ajena'])->id, 'status' => 'active']);
+
+        $this->deliver($this->inboundMessage(text: $other->portal_code))->assertOk();
+
+        Http::assertSent(fn (Request $request): bool => str_contains($request['text']['body'], 'No pudimos verificar')
+            && ! str_contains($request['text']['body'], 'Casa Ajena'));
+    }
+
+    public function test_after_verifying_the_code_the_next_message_is_answered_directly(): void
+    {
+        $this->deliver($this->inboundMessage(text: $this->tenant->portal_code), ['X-Idempotency-Key' => 'd-1'])->assertOk();
+        $this->deliver($this->inboundMessage(text: 'gracias'), ['X-Idempotency-Key' => 'd-2'])->assertOk();
+
+        Http::assertSentCount(2);
+        Http::assertSent(fn (Request $request): bool => str_contains($request['text']['body'], 'gracias') === false
+            && str_contains($request['text']['body'], 'Torre Diamante 4B'));
+        $this->assertSame(2, collect(Http::recorded())->filter(fn ($pair) => str_contains($pair[0]['text']['body'], 'Torre Diamante 4B'))->count());
+    }
+
+    public function test_verification_expires_and_the_code_is_asked_again(): void
+    {
+        $this->deliver($this->inboundMessage(text: $this->tenant->portal_code), ['X-Idempotency-Key' => 'e-1'])->assertOk();
+
+        $this->travel(31)->minutes();
+
+        $this->deliver($this->inboundMessage(text: 'hola'), ['X-Idempotency-Key' => 'e-2'])->assertOk();
+
+        $last = collect(Http::recorded())->last()[0];
+        $this->assertStringContainsString('código de acceso al portal', $last['text']['body']);
+    }
+
+    public function test_too_many_wrong_codes_block_further_attempts_for_a_while(): void
+    {
+        foreach (range(1, 5) as $attempt) {
+            $this->deliver($this->inboundMessage(text: 'WRONG'.$attempt), ['X-Idempotency-Key' => 'w-'.$attempt])->assertOk();
+            $this->travel(11)->minutes();
+        }
+
+        $this->deliver($this->inboundMessage(text: $this->tenant->portal_code), ['X-Idempotency-Key' => 'w-6'])->assertOk();
+
+        $last = collect(Http::recorded())->last()[0];
+        $this->assertStringContainsString('Demasiados intentos', $last['text']['body']);
+        $this->assertStringNotContainsString('Torre Diamante 4B', $last['text']['body']);
     }
 
     public function test_batched_deliveries_answer_each_sender_once(): void

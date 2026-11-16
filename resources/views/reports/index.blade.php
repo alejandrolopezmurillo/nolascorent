@@ -121,14 +121,12 @@
 
                     <!-- Export Buttons (PDF and Excel) -->
                     <div class="col-md-5 d-flex gap-2">
-                        <button type="button" @click="submitExport('pdf')" class="btn text-white rounded-3 px-3 py-2 flex-grow-1 shadow-sm d-flex align-items-center justify-content-center gap-2"
-                                style="background: linear-gradient(135deg, #e11d48 0%, #be123c 100%); border: none;">
+                        <button type="button" @click="submitExport('pdf')" class="btn btn-primary px-3 py-2 flex-grow-1 d-flex align-items-center justify-content-center gap-2">
                             <i class="fa-solid fa-file-pdf"></i>
                             <span class="fw-semibold small" x-text="t('reports_btn_pdf')">Descargar PDF</span>
                         </button>
 
-                        <button type="button" @click="submitExport('excel')" class="btn text-white rounded-3 px-3 py-2 flex-grow-1 shadow-sm d-flex align-items-center justify-content-center gap-2"
-                                style="background: linear-gradient(135deg, #059669 0%, #047857 100%); border: none;">
+                        <button type="button" @click="submitExport('excel')" class="btn btn-light border px-3 py-2 flex-grow-1 d-flex align-items-center justify-content-center gap-2">
                             <i class="fa-solid fa-file-excel"></i>
                             <span class="fw-semibold small" x-text="t('reports_btn_excel')">Descargar Excel (.xls)</span>
                         </button>
@@ -145,40 +143,31 @@
         <!-- Live Preview Cards (Current Month) -->
         <div class="mb-5">
             <h5 class="heading-font fw-bold text-dark mb-3 d-flex align-items-center gap-2">
-                <i class="fa-solid fa-chart-line text-emerald-600"></i>
+                <i class="fa-solid fa-chart-line text-indigo-600"></i>
                 <span x-text="t('reports_preview_title')">Resumen Consolidado del Mes Actual (Vista Previa)</span>
             </h5>
 
-            <div class="row g-3">
-                <div class="col-md-3">
-                    <div class="bg-white rounded-4 border p-3.5 shadow-2xs">
-                        <div class="text-muted small" style="font-size: 0.72rem;">TOTAL RECAUDADO</div>
-                        <div class="heading-font fw-bold fs-4 text-emerald-600">${{ number_format($previewData['finances']['totalCollected'], 2) }}</div>
-                        <div class="text-muted small" style="font-size: 0.7rem;">Cuotas cobradas</div>
+            <div class="nr-card">
+                <div class="nr-summary is-4">
+                    <div>
+                        <span class="nr-label" x-text="currentLang === 'es' ? 'Cobrado' : 'Collected'">Cobrado</span>
+                        <div class="nr-num" style="color: var(--nr-ok);">${{ number_format($previewData['finances']['totalCollected'], 2) }}</div>
+                        <small x-text="currentLang === 'es' ? 'Cuotas pagadas este mes' : 'Rent paid this month'">Cuotas pagadas este mes</small>
                     </div>
-                </div>
-
-                <div class="col-md-3">
-                    <div class="bg-white rounded-4 border p-3.5 shadow-2xs">
-                        <div class="text-muted small" style="font-size: 0.72rem;">SALDO PENDIENTE</div>
-                        <div class="heading-font fw-bold fs-4 text-amber-600">${{ number_format($previewData['finances']['totalPending'], 2) }}</div>
-                        <div class="text-muted small" style="font-size: 0.7rem;">Por recaudar</div>
+                    <div>
+                        <span class="nr-label" x-text="currentLang === 'es' ? 'Pendiente' : 'Pending'">Pendiente</span>
+                        <div class="nr-num" style="color: var(--nr-warn);">${{ number_format($previewData['finances']['totalPending'], 2) }}</div>
+                        <small x-text="currentLang === 'es' ? 'Por cobrar' : 'Still to collect'">Por cobrar</small>
                     </div>
-                </div>
-
-                <div class="col-md-3">
-                    <div class="bg-white rounded-4 border p-3.5 shadow-2xs">
-                        <div class="text-muted small" style="font-size: 0.72rem;">TASA DE OCUPACIÓN</div>
-                        <div class="heading-font fw-bold fs-4 text-indigo-600">{{ $previewData['properties']['occupancyRate'] }}%</div>
-                        <div class="text-muted small" style="font-size: 0.7rem;">{{ $previewData['properties']['occupied'] }} de {{ $previewData['properties']['total'] }} unidades</div>
+                    <div>
+                        <span class="nr-label" x-text="currentLang === 'es' ? 'Ocupación' : 'Occupancy'">Ocupación</span>
+                        <div class="nr-num">{{ $previewData['properties']['occupancyRate'] }}%</div>
+                        <small>{{ $previewData['properties']['occupied'] }} / {{ $previewData['properties']['total'] }}</small>
                     </div>
-                </div>
-
-                <div class="col-md-3">
-                    <div class="bg-white rounded-4 border p-3.5 shadow-2xs">
-                        <div class="text-muted small" style="font-size: 0.72rem;">CONTRATOS ACTIVOS</div>
-                        <div class="heading-font fw-bold fs-4 text-dark">{{ $previewData['leases']['activeCount'] }}</div>
-                        <div class="text-muted small" style="font-size: 0.7rem;">Arrendamientos vigentes</div>
+                    <div>
+                        <span class="nr-label" x-text="currentLang === 'es' ? 'Contratos activos' : 'Active leases'">Contratos activos</span>
+                        <div class="nr-num">{{ $previewData['leases']['activeCount'] }}</div>
+                        <small x-text="currentLang === 'es' ? 'Vigentes en el período' : 'Running this period'">Vigentes en el período</small>
                     </div>
                 </div>
             </div>
@@ -252,7 +241,7 @@
                                 </td>
 
                                 <td>
-                                    <div class="small text-muted">{{ $rpt->created_at->format('d/m/Y H:i') }}</div>
+                                    <div class="small text-muted">{{ $rpt->created_at->format('m/d/Y H:i') }}</div>
                                 </td>
 
                                 <td class="text-end pe-4" onclick="event.stopPropagation()">

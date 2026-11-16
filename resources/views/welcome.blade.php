@@ -715,25 +715,7 @@
                                     <span><i class="fa-solid fa-bath" aria-hidden="true"></i> {{ $property->bathrooms }} <span x-text="t('baths_short')">Baños</span></span>
                                 </div>
 
-                                <!-- Occupancy and contact availability -->
-                                <div class="lp-card-state">
-                                    @if ($isOccupiedOrRented)
-                                        <span>
-                                            @if($activeLease && $activeLease->tenant)
-                                                <span x-text="t('tenant_label')">Inquilino:</span>
-                                                <strong style="color: var(--nr-text);">{{ $activeLease->tenant->first_name }} {{ substr($activeLease->tenant->last_name, 0, 1) }}.</strong>
-                                            @else
-                                                <span x-text="t('status_occupied_or_rented')">Ocupada / Rentada</span>
-                                            @endif
-                                        </span>
-                                        <span class="nr-chip is-plain" x-text="t('badge_contact_disabled')">Sin Formulario</span>
-                                    @else
-                                        <span style="color: #0b7a53; font-weight: 600;" x-text="t('ready_to_lease')">Listo para arrendar</span>
-                                        <span class="nr-chip is-ok is-plain" x-text="t('badge_contact_active')">Contacto Habilitado</span>
-                                    @endif
-                                </div>
-
-                                <button class="nr-btn w-100 mt-auto" @click="showPropertyModal({{ json_encode($property) }})">
+                                <button class="nr-btn w-100 mt-auto" style="margin-top: 16px !important;" @click="showPropertyModal({{ json_encode($property) }})">
                                     <span x-text="t('view_property_details')">Ver Información Completa</span>
                                 </button>
                             </div>

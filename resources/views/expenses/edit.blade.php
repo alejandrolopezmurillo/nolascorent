@@ -32,7 +32,7 @@
                     </div>
                     <div>
                         <h4 class="heading-font fw-bold text-white mb-0">Gasto #{{ $expense->id }}</h4>
-                        <p class="small text-white-50 mb-0">Propiedad: {{ $expense->property->name ?? '—' }} · {{ $expense->expense_date ? $expense->expense_date->format('d/m/Y') : '' }}</p>
+                        <p class="small text-white-50 mb-0">Propiedad: {{ $expense->property->name ?? '—' }} · {{ $expense->expense_date ? $expense->expense_date->format('m/d/Y') : '' }}</p>
                     </div>
                 </div>
             </div>

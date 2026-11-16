@@ -13,7 +13,10 @@ class PropertyController extends Controller
 {
     public function index(Request $request): View
     {
-        $properties = Property::where('user_id', $request->user()->id)->latest()->paginate(15);
+        $properties = Property::where('user_id', $request->user()->id)
+            ->with(['leases' => fn ($query) => $query->whereIn('status', ['active', 'draft'])->with('tenant')->orderBy('unit_number')])
+            ->latest()
+            ->paginate(15);
 
         return view('properties.index', compact('properties'));
     }

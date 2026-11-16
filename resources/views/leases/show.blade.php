@@ -67,7 +67,7 @@
                         </span>
                         <span>•</span>
                         <span>
-                            <strong class="text-dark">Canon:</strong>
+                            <strong class="text-dark">Renta:</strong>
                             <span class="text-dark fw-bold">${{ number_format($lease->monthly_rent, 2) }}</span> / mes
                         </span>
                         <span>•</span>
@@ -78,7 +78,7 @@
                         <span>•</span>
                         <span>
                             <strong class="text-dark">Vigencia:</strong>
-                            {{ $lease->start_date->format('d/m/Y') }} → {{ $lease->end_date->format('d/m/Y') }}
+                            {{ $lease->start_date->format('m/d/Y') }} → {{ $lease->end_date->format('m/d/Y') }}
                         </span>
                     </div>
 
@@ -106,7 +106,7 @@
                                         @elseif($r['type'] === 'fixed')
                                             Fijo ${{ number_format($r['amount'] ?? 0, 2) }}
                                         @elseif($r['type'] === 'percentage')
-                                            {{ $r['amount'] }}% del canon
+                                            {{ $r['amount'] }}% de la renta
                                         @endif
                                         <span class="text-muted ms-1">(tras {{ $r['grace_period_days'] ?? 0 }} días gracia)</span>
                                     </span>
@@ -143,7 +143,7 @@
                                     <x-status-chip kind="payment" :value="$p->status" />
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center text-muted small" style="font-size: 0.75rem;">
-                                    <span>Vence: {{ $p->due_date->format('d/m/Y') }}</span>
+                                    <span>Vence: {{ $p->due_date->format('m/d/Y') }}</span>
                                     <a href="{{ route('payments.show', $p) }}" class="text-indigo-600 fw-semibold text-decoration-none">
                                         Ver recibo →
                                     </a>
@@ -177,7 +177,7 @@
                             <div class="p-3 rounded-3 border bg-light bg-opacity-50 d-flex justify-content-between align-items-center">
                                 <div>
                                     <div class="fw-bold text-dark small">{{ ucfirst($d->type) }}</div>
-                                    <div class="text-muted small" style="font-size: 0.72rem;">{{ $d->created_at->format('d/m/Y') }}</div>
+                                    <div class="text-muted small" style="font-size: 0.72rem;">{{ $d->created_at->format('m/d/Y') }}</div>
                                 </div>
                                 <a href="{{ route('documents.download', $d) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 shadow-2xs" style="font-size: 0.75rem;">
                                     <i class="fa-solid fa-download me-1 text-rose-600"></i> PDF

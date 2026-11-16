@@ -137,4 +137,32 @@ class MultifamilyPropertyLeasesTest extends TestCase
             'monthly_rent' => 2600,
         ]);
     }
+
+    public function test_property_list_shows_each_propertys_current_tenants_under_it(): void
+    {
+        $landlord = User::factory()->create();
+        $building = Property::factory()->create(['user_id' => $landlord->id, 'name' => 'Edificio 101']);
+        $house = Property::factory()->create(['user_id' => $landlord->id, 'name' => 'Casa B']);
+
+        foreach (['Ana' => 'Apto 1', 'Luis' => 'Apto 2'] as $firstName => $unit) {
+            Lease::factory()->create([
+                'property_id' => $building->id,
+                'tenant_id' => Tenant::factory()->create(['user_id' => $landlord->id, 'first_name' => $firstName, 'last_name' => 'Perez'])->id,
+                'unit_number' => $unit,
+            ]);
+        }
+        Lease::factory()->create([
+            'property_id' => $house->id,
+            'tenant_id' => Tenant::factory()->create(['user_id' => $landlord->id, 'first_name' => 'Exinquilino', 'last_name' => 'Viejo'])->id,
+            'status' => 'terminated',
+        ]);
+
+        $response = $this->actingAs($landlord)->get(route('properties.index'));
+
+        $response->assertOk()
+            ->assertSeeInOrder(['Edificio 101', 'Apto 1', 'Ana Perez', 'Apto 2', 'Luis Perez'])
+            ->assertSee('Sin inquilinos asignados')
+            ->assertDontSee('Exinquilino Viejo')
+            ->assertSee(route('leases.create', ['property_id' => $building->id]), false);
+    }
 }

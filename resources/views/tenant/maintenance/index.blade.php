@@ -38,34 +38,28 @@
 
         <!-- Stats Summary -->
         @php
-            $totalReqs = $requests->total();
-            $pendingReqs = $requests->getCollection()->where('status', 'pending')->count();
-            $inProgressReqs = $requests->getCollection()->where('status', 'in_progress')->count();
-            $resolvedReqs = $requests->getCollection()->whereIn('status', ['completed', 'resolved'])->count();
+            $statusCounts = $tenant->maintenanceRequests()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+            $openReqs = (int) ($statusCounts['open'] ?? 0);
+            $inProgressReqs = (int) ($statusCounts['in_progress'] ?? 0);
+            $resolvedReqs = (int) ($statusCounts['completed'] ?? 0) + (int) ($statusCounts['closed'] ?? 0);
         @endphp
-        <div class="row g-3 mb-4">
-            <div class="col-6 col-md-3">
-                <div class="rounded-3 p-3 text-center" style="background: #fff; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(15,23,42,0.04);">
-                    <div class="fw-bold fs-4" style="color: #0f172a;">{{ $requests->total() }}</div>
-                    <div style="font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">Total</div>
+        <div class="nr-card mb-4">
+            <div class="nr-summary is-4">
+                <div>
+                    <span class="nr-label" x-text="lang === 'es' ? 'Total' : 'Total'">Total</span>
+                    <div class="nr-num">{{ $requests->total() }}</div>
                 </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="rounded-3 p-3 text-center" style="background: #fffbeb; border: 1px solid #fde68a; box-shadow: 0 2px 8px rgba(245,158,11,0.06);">
-                    <div class="fw-bold fs-4" style="color: #92400e;">{{ $pendingReqs }}</div>
-                    <div style="font-size: 0.72rem; color: #d97706; text-transform: uppercase; letter-spacing: 0.05em;">Pendientes</div>
+                <div>
+                    <span class="nr-label" x-text="lang === 'es' ? 'Abiertas' : 'Open'">Abiertas</span>
+                    <div class="nr-num" style="color: var(--nr-warn);">{{ $openReqs }}</div>
                 </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="rounded-3 p-3 text-center" style="background: #eff6ff; border: 1px solid #bfdbfe; box-shadow: 0 2px 8px rgba(59,130,246,0.06);">
-                    <div class="fw-bold fs-4" style="color: #1e40af;">{{ $inProgressReqs }}</div>
-                    <div style="font-size: 0.72rem; color: #3b82f6; text-transform: uppercase; letter-spacing: 0.05em;">En Proceso</div>
+                <div>
+                    <span class="nr-label" x-text="lang === 'es' ? 'En proceso' : 'In progress'">En proceso</span>
+                    <div class="nr-num" style="color: var(--nr-brand);">{{ $inProgressReqs }}</div>
                 </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="rounded-3 p-3 text-center" style="background: #f0fdf4; border: 1px solid #a7f3d0; box-shadow: 0 2px 8px rgba(16,185,129,0.06);">
-                    <div class="fw-bold fs-4" style="color: #065f46;">{{ $resolvedReqs }}</div>
-                    <div style="font-size: 0.72rem; color: #10b981; text-transform: uppercase; letter-spacing: 0.05em;">Resueltos</div>
+                <div>
+                    <span class="nr-label" x-text="lang === 'es' ? 'Resueltas' : 'Resolved'">Resueltas</span>
+                    <div class="nr-num" style="color: var(--nr-ok);">{{ $resolvedReqs }}</div>
                 </div>
             </div>
         </div>
@@ -73,7 +67,7 @@
         <!-- Table Card -->
         <div class="rounded-4 overflow-hidden" style="background: #fff; border: 1px solid #e2e8f0; box-shadow: 0 4px 20px rgba(15,23,42,0.06);">
             <div class="table-responsive">
-                <table class="table align-middle mb-0" style="font-size: 0.85rem;">
+                <table class="table align-middle mb-0 nr-stack" style="font-size: 0.85rem;">
                     <thead style="background: #f8fafc; border-bottom: 2px solid #f1f5f9;">
                         <tr style="color: #94a3b8; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em;">
                             <th class="ps-4 py-3 fw-semibold">Incidencia</th>
@@ -90,7 +84,7 @@
                                 onmouseout="this.style.background=''">
                                 <td class="ps-4 py-3">
                                     <div class="fw-bold heading-font" style="color: #0f172a; font-size: 0.9rem;">{{ $req->title }}</div>
-                                    <div style="font-size: 0.72rem; color: #94a3b8;">Radicado {{ $req->created_at->format('d/m/Y H:i') }}</div>
+                                    <div style="font-size: 0.72rem; color: #94a3b8;">Radicado {{ $req->created_at->format('m/d/Y H:i') }}</div>
                                 </td>
                                 <td class="py-3">
                                     <span class="small fw-medium" style="color: #475569;">

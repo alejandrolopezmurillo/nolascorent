@@ -38,7 +38,7 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label class="form-label fw-bold small text-dark">Monto / Canon de Renta ($ USD) <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small text-dark">Monto / Renta ($ USD) <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text">$</span>
                             <input type="number" step="0.01" name="amount" value="{{ old('amount', $payment->amount) }}" class="form-control rounded-end-3 @error('amount') is-invalid @enderror" required>
