@@ -51,6 +51,7 @@ class OwnerController extends Controller
 
         if ($passwordChanged) {
             $owner->password = $validated['password'];
+            $owner->password_changed_at = null;
             $owner->setRememberToken(Str::random(60));
         }
 

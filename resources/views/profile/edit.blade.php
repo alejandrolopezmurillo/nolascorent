@@ -48,7 +48,7 @@
         </section>
 
         <!-- Password -->
-        <section class="nr-card">
+        <section class="nr-card" id="password">
             <div class="nr-card-head">
                 <div>
                     <h3 class="nr-title" x-text="currentLang === 'es' ? 'Cambiar contraseña' : 'Change password'">Cambiar contraseña</h3>

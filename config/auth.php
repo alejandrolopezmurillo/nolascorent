@@ -114,4 +114,16 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Password Age
+    |--------------------------------------------------------------------------
+    |
+    | Users see a reminder to change their password when they never changed it
+    | in the app, or when it is older than this many days.
+    |
+    */
+
+    'password_max_age_days' => (int) env('PASSWORD_MAX_AGE_DAYS', 90),
+
 ];

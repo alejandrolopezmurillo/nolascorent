@@ -498,6 +498,16 @@
     .nr-app main h5.heading-font > div > i { color: var(--nr-brand) !important; }
     .nr-app main h5.heading-font > div[style*="background"] { background: var(--nr-brand-tint) !important; }
 
+    /* Reminder to change the password, shown above every page until it is changed. */
+    .nr-password-notice { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 16px 16px 0; padding: 12px 16px; border: 1px solid #fcd34d; border-radius: 12px; background: #fffbeb; color: #78350f; font-size: 0.88rem; }
+    .nr-password-notice > i { font-size: 1.1rem; color: #d97706; }
+    .nr-password-notice > div { flex: 1 1 240px; }
+    .nr-password-notice strong { display: block; color: #78350f; }
+    .nr-password-notice-btn { margin-left: auto; padding: 7px 14px; border-radius: 999px; background: #d97706; color: #fff !important; font-weight: 600; font-size: 0.82rem; text-decoration: none; white-space: nowrap; }
+    .nr-password-notice-btn:hover { background: #b45309; }
+    @media (min-width: 640px) { .nr-password-notice { margin: 16px 24px 0; } }
+    @media (min-width: 1024px) { .nr-password-notice { margin: 16px 32px 0; } }
+
     /* A property's tenants, listed under its row. */
     .nr-app tr.nr-has-subrow > td { border-bottom: 0 !important; }
     .nr-app tr.nr-subrow:hover > td { background: transparent !important; }
