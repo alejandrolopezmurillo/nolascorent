@@ -509,7 +509,7 @@
                             <div class="col-md-4">
                                 <label class="form-label small text-muted mb-1">Renta Mensual ($) *</label>
                                 <input type="number" step="0.01" min="0" name="monthly_rent" required class="form-control rounded-3 fw-bold"
-                                       value="{{ $isMultifamily ? '125.00' : $property->monthly_rent }}" placeholder="125.00">
+                                       value="{{ old('monthly_rent') }}" placeholder="0.00">
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label small text-muted mb-1">Día de Cobro Mensual (1-31) *</label>
