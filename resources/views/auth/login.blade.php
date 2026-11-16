@@ -13,7 +13,7 @@
         <div class="mb-3 input-group-corporate">
             <label for="email" class="form-label small fw-semibold mb-1" style="color: var(--nr-text);" x-text="t('login_email_label')">Correo Electrónico</label>
             <input id="email" class="form-control @error('email') is-invalid @enderror"
-                   type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
+                   type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"
                    placeholder="admin@nolascorent.com">
             @error('email')
                 <div class="invalid-feedback d-block small mt-1">{{ $message }}</div>

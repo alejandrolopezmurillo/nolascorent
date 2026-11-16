@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -42,7 +43,7 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        if (! Auth::attempt($this->credentials(), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -85,10 +86,25 @@ class LoginRequest extends FormRequest
     }
 
     /**
+     * The credentials to try. The email is matched ignoring upper/lower case and surrounding spaces
+     * (SQLite compares text case-sensitively and phone keyboards often capitalize the first letter),
+     * then looked up with the case it was stored in.
+     *
+     * @return array{email: string, password: string}
+     */
+    private function credentials(): array
+    {
+        $typed = trim((string) $this->input('email'));
+        $user = User::whereRaw('LOWER(email) = ?', [Str::lower($typed)])->first();
+
+        return ['email' => $user?->email ?? $typed, 'password' => (string) $this->input('password')];
+    }
+
+    /**
      * Get the rate limiting throttle key for the request.
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        return Str::transliterate(Str::lower(trim($this->string('email'))).'|'.$this->ip());
     }
 }
