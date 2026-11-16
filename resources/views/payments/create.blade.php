@@ -290,7 +290,7 @@
 
                     <!-- Amount -->
                     <div class="col-md-6">
-                        <label class="form-label fw-bold small text-dark">Monto / Canon de Renta ($ USD) <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small text-dark">Monto / Renta ($ USD) <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text">$</span>
                             <input type="number" step="0.01" name="amount" x-model="amount" @input="calculateLateFee()"
@@ -339,7 +339,7 @@
 
                             <div class="row g-2 small">
                                 <div class="col-sm-3">
-                                    <div class="text-muted">Canon Base:</div>
+                                    <div class="text-muted">Renta Base:</div>
                                     <div class="fw-bold fs-6 text-dark">$<span x-text="parseFloat(amount || 0).toFixed(2)"></span></div>
                                 </div>
                                 <div class="col-sm-3">

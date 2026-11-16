@@ -213,7 +213,7 @@
                     @endif
                 </div>
                 <div style="font-size: 9px; color: #64748b;">
-                    <strong>Emisión / Issued:</strong> {{ $generated_at->format('d/m/Y H:i') }}
+                    <strong>Emisión / Issued:</strong> {{ $generated_at->format('m/d/Y H:i') }}
                 </div>
                 <div style="font-size: 9px; color: #64748b;">
                     <strong>ID Pago / Payment ID:</strong> #{{ $payment->id }}
@@ -258,7 +258,7 @@
                 </div>
                 <div style="font-size: 9px; color: #64748b;">
                     <strong>Contrato / Lease Ref:</strong> #{{ $payment->lease_id }}
-                    (Vigencia: {{ $payment->lease->start_date ? $payment->lease->start_date->format('d/m/Y') : '' }} → {{ $payment->lease->end_date ? $payment->lease->end_date->format('d/m/Y') : '' }})
+                    (Vigencia: {{ $payment->lease->start_date ? $payment->lease->start_date->format('m/d/Y') : '' }} → {{ $payment->lease->end_date ? $payment->lease->end_date->format('m/d/Y') : '' }})
                 </div>
             </td>
         </tr>
@@ -277,14 +277,14 @@
         <tbody>
             <tr>
                 <td>
-                    <div style="font-weight: bold; color: #0f172a;">Canon de Arrendamiento Mensual</div>
+                    <div style="font-weight: bold; color: #0f172a;">Renta Mensual</div>
                     <div class="item-sub">Monthly Rental Charge · Período {{ $payment->due_date->format('F Y') }}</div>
                     <div style="font-size: 8.5px; color: #64748b; margin-top: 3px;">
                         Método / Payment Method: <strong>{{ $payment->method ?: 'Transferencia / Electronic Transfer' }}</strong>
                     </div>
                 </td>
-                <td>{{ $payment->due_date->format('d/m/Y') }}</td>
-                <td>{{ $payment->payment_date ? $payment->payment_date->format('d/m/Y') : 'Pendiente / Pending' }}</td>
+                <td>{{ $payment->due_date->format('m/d/Y') }}</td>
+                <td>{{ $payment->payment_date ? $payment->payment_date->format('m/d/Y') : 'Pendiente / Pending' }}</td>
                 <td class="text-right" style="font-weight: bold;">
                     ${{ number_format($payment->amount, 2) }}
                 </td>
@@ -303,7 +303,7 @@
                         </div>
                     </td>
                     <td>—</td>
-                    <td>{{ $payment->payment_date ? $payment->payment_date->format('d/m/Y') : 'Pendiente / Pending' }}</td>
+                    <td>{{ $payment->payment_date ? $payment->payment_date->format('m/d/Y') : 'Pendiente / Pending' }}</td>
                     <td class="text-right" style="font-weight: bold; color: #b91c1c;">
                         +${{ number_format($payment->late_fee_applied, 2) }}
                     </td>

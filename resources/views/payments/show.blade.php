@@ -89,11 +89,11 @@
                     <tbody>
                         <tr>
                             <td>
-                                <strong class="text-dark">Canon de Renta Mensual</strong>
+                                <strong class="text-dark">Renta Mensual</strong>
                                 <div class="text-muted small" style="font-size: 0.72rem;">Período correspondiente al contrato #{{ $payment->lease_id }}</div>
                             </td>
-                            <td>{{ $payment->due_date->format('d/m/Y') }}</td>
-                            <td>{{ $payment->payment_date ? $payment->payment_date->format('d/m/Y') : 'Pendiente' }}</td>
+                            <td>{{ $payment->due_date->format('m/d/Y') }}</td>
+                            <td>{{ $payment->payment_date ? $payment->payment_date->format('m/d/Y') : 'Pendiente' }}</td>
                             <td>{{ $payment->method ?? 'Transferencia' }}</td>
                             <td class="text-end fw-bold text-dark">${{ number_format($payment->amount, 2) }}</td>
                         </tr>
@@ -179,7 +179,7 @@
             </div>
 
             <div class="d-flex justify-content-between align-items-center pt-3 border-top text-muted small">
-                <span>Registrado en sistema el {{ $payment->created_at->format('d/m/Y H:i') }}</span>
+                <span>Registrado en sistema el {{ $payment->created_at->format('m/d/Y H:i') }}</span>
                 <a href="{{ route('leases.show', $payment->lease_id) }}" class="text-indigo-600 fw-semibold text-decoration-none">
                     Ver contrato completo →
                 </a>

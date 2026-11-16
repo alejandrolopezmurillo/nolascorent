@@ -55,7 +55,7 @@
                         <h4 class="heading-font fw-bold text-white mb-0">
                             {{ $document->data['original_name'] ?? ($document->type === 'receipt' ? 'Recibo con QR' : ucfirst($document->type)) }}
                         </h4>
-                        <p class="small text-white-50 mb-0">Registrado el {{ $document->created_at->format('d/m/Y H:i') }} · Archivo: {{ basename($document->file_path) }}</p>
+                        <p class="small text-white-50 mb-0">Registrado el {{ $document->created_at->format('m/d/Y H:i') }} · Archivo: {{ basename($document->file_path) }}</p>
                     </div>
                 </div>
             </div>

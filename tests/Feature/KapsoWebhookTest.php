@@ -100,7 +100,7 @@ class KapsoWebhookTest extends TestCase
                 && $request['type'] === 'text'
                 && str_contains($body, 'Elena')
                 && str_contains($body, 'Torre Diamante 4B')
-                && str_contains($body, 'Venció el 05/11/2026')
+                && str_contains($body, 'Venció el 11/05/2026')
                 && str_contains($body, 'Saldo pendiente: $1,055.00')
                 && str_contains($body, 'Due 11/05/2026')
                 && str_contains($body, 'Balance due: $1,055.00')
@@ -115,7 +115,7 @@ class KapsoWebhookTest extends TestCase
         $this->deliver($this->inboundMessage(text: $this->tenant->portal_code))->assertOk();
 
         Http::assertSent(fn (Request $request): bool => str_contains($request['text']['body'], 'Usted se encuentra al día')
-            && str_contains($request['text']['body'], 'el 05/12/2026')
+            && str_contains($request['text']['body'], 'el 12/05/2026')
             && str_contains($request['text']['body'], 'is up to date')
             && str_contains($request['text']['body'], 'on 12/05/2026'));
     }
@@ -255,10 +255,10 @@ class KapsoWebhookTest extends TestCase
             $body = $request['text']['body'];
 
             return str_contains($body, 'Torre Diamante 4B')
-                && str_contains($body, 'Contrato: 01/01/2026 – 31/12/2026')
+                && str_contains($body, 'Contrato: 01/01/2026 – 12/31/2026')
                 && str_contains($body, 'Renta: $1,000.00')
-                && str_contains($body, 'Venció el 05/11/2026')
-                && str_contains($body, 'Vence el 05/12/2026: $1,000.00')
+                && str_contains($body, 'Venció el 11/05/2026')
+                && str_contains($body, 'Vence el 12/05/2026: $1,000.00')
                 && str_contains($body, 'Lease: 01/01/2026 – 12/31/2026')
                 && str_contains($body, 'Upcoming 12/05/2026: $1,000.00');
         });

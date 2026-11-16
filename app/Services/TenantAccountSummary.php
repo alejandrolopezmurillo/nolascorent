@@ -128,7 +128,7 @@ class TenantAccountSummary
     private function leaseSection(Lease $lease, string $language): string
     {
         $isSpanish = $language === 'es';
-        $date = fn (Carbon $value): string => $value->format($isSpanish ? 'd/m/Y' : 'm/d/Y');
+        $date = fn (Carbon $value): string => $value->format('m/d/Y');
         $money = fn (float $value): string => '$'.number_format($value, 2);
 
         $title = $lease->property->name.($lease->unit_number ? " ({$lease->unit_number})" : '');

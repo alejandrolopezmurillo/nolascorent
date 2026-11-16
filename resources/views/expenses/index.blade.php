@@ -158,7 +158,7 @@
 
                                 <td>
                                     <div class="small text-dark fw-medium">
-                                        {{ $exp->expense_date ? $exp->expense_date->format('d/m/Y') : '—' }}
+                                        {{ $exp->expense_date ? $exp->expense_date->format('m/d/Y') : '—' }}
                                     </div>
                                 </td>
 

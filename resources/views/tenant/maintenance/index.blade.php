@@ -84,7 +84,7 @@
                                 onmouseout="this.style.background=''">
                                 <td class="ps-4 py-3">
                                     <div class="fw-bold heading-font" style="color: #0f172a; font-size: 0.9rem;">{{ $req->title }}</div>
-                                    <div style="font-size: 0.72rem; color: #94a3b8;">Radicado {{ $req->created_at->format('d/m/Y H:i') }}</div>
+                                    <div style="font-size: 0.72rem; color: #94a3b8;">Radicado {{ $req->created_at->format('m/d/Y H:i') }}</div>
                                 </td>
                                 <td class="py-3">
                                     <span class="small fw-medium" style="color: #475569;">

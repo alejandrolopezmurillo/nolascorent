@@ -48,7 +48,7 @@
                 <div>
                     <span class="nr-label" x-text="t('payments_stat_pending')">Saldo Exigible</span>
                     <div class="nr-num" style="color: var(--nr-warn);">${{ number_format($totalPending ?? 0, 2) }}</div>
-                    <small>Canon pendiente + moras acumuladas</small>
+                    <small>Renta pendiente + moras acumuladas</small>
                 </div>
                 <div>
                     <span class="nr-label" x-text="t('payments_stat_overdue')">Moras Aplicadas</span>
@@ -103,10 +103,10 @@
                                 </td>
 
                                 <td>
-                                    <div class="small text-dark fw-medium">{{ $p->due_date->format('d/m/Y') }}</div>
+                                    <div class="small text-dark fw-medium">{{ $p->due_date->format('m/d/Y') }}</div>
                                     @if($p->payment_date)
                                         <div class="text-muted" style="font-size: 0.72rem;">
-                                            <span x-text="currentLang === 'es' ? 'Pagado el' : 'Paid on'">Pagado el</span> {{ $p->payment_date->format('d/m/Y') }}
+                                            <span x-text="currentLang === 'es' ? 'Pagado el' : 'Paid on'">Pagado el</span> {{ $p->payment_date->format('m/d/Y') }}
                                         </div>
                                     @endif
                                 </td>

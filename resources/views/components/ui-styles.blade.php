@@ -498,6 +498,22 @@
     .nr-app main h5.heading-font > div > i { color: var(--nr-brand) !important; }
     .nr-app main h5.heading-font > div[style*="background"] { background: var(--nr-brand-tint) !important; }
 
+    /* A property's tenants, listed under its row. */
+    .nr-app tr.nr-has-subrow > td { border-bottom: 0 !important; }
+    .nr-app tr.nr-subrow:hover > td { background: transparent !important; }
+    .nr-subrow-box { border: 1px solid var(--nr-line); border-radius: 12px; padding: 8px 10px; background: #f8fafc; display: flex; flex-direction: column; gap: 4px; }
+    .nr-subrow-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--nr-muted); padding: 0 4px 2px; }
+    .nr-subrow-add { text-transform: none; letter-spacing: 0; color: #4f46e5; text-decoration: none; font-weight: 600; }
+    .nr-subrow-item { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; border-radius: 8px; text-decoration: none; font-size: 0.86rem; }
+    .nr-subrow-item:hover { background: #eef2ff; }
+    .nr-subrow-meta { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
+    @media (max-width: 767.98px) {
+        .nr-app table.nr-stack tbody tr.nr-has-subrow { border-bottom: 0; padding-bottom: 4px; }
+        .nr-app table.nr-stack tbody tr.nr-subrow { padding-top: 0; }
+        .nr-app table.nr-stack tbody tr.nr-subrow td { padding: 0 !important; }
+        .nr-subrow-box { width: 100%; }
+    }
+
     /*
      * Lists on phones: tables marked .nr-stack become stacked cards. Each cell shows its column
      * name, copied from the header by a small script in the layout.

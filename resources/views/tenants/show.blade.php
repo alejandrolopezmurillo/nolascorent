@@ -49,7 +49,7 @@
                             @endif
                         @endif
                         <span>•</span>
-                        <span class="text-slate-500">Registrado el {{ $tenant->created_at->format('d/m/Y') }}</span>
+                        <span class="text-slate-500">Registrado el {{ $tenant->created_at->format('m/d/Y') }}</span>
                     </div>
 
                     <!-- Credentials Box -->
@@ -133,7 +133,7 @@
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center text-muted small pt-1">
                                     <span class="fw-semibold text-dark">${{ number_format($lease->monthly_rent, 2) }}/mes</span>
-                                    <span>{{ $lease->start_date->format('d/m/Y') }} → {{ $lease->end_date->format('d/m/Y') }}</span>
+                                    <span>{{ $lease->start_date->format('m/d/Y') }} → {{ $lease->end_date->format('m/d/Y') }}</span>
                                     <a href="{{ route('leases.show', $lease) }}" class="text-indigo-600 fw-semibold text-decoration-none" style="font-size: 0.75rem;">
                                         Ver expediente →
                                     </a>

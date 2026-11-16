@@ -15,7 +15,7 @@ class SyncPreregisteredData extends Command
 {
     protected $signature = 'rent:sync-data';
 
-    protected $description = 'Sincronizar datos pre-registrados con la regla de cobro día 5, mora diaria de $5 tras 10 días de gracia y canon de $125';
+    protected $description = 'Sincronizar datos pre-registrados con la regla de cobro día 5, mora diaria de $5 tras 10 días de gracia y renta de $125';
 
     public function handle(LateFeeService $lateFeeService): int
     {

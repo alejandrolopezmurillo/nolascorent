@@ -37,7 +37,7 @@
                     </div>
                     <div>
                         <h4 class="heading-font fw-bold text-white mb-0">{{ $maintenanceRequest->title }}</h4>
-                        <p class="small text-white-50 mb-0">Reportado el {{ $maintenanceRequest->created_at->format('d/m/Y H:i') }}</p>
+                        <p class="small text-white-50 mb-0">Reportado el {{ $maintenanceRequest->created_at->format('m/d/Y H:i') }}</p>
                     </div>
                 </div>
             </div>

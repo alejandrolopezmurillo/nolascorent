@@ -241,7 +241,7 @@
                                 </td>
 
                                 <td>
-                                    <div class="small text-muted">{{ $rpt->created_at->format('d/m/Y H:i') }}</div>
+                                    <div class="small text-muted">{{ $rpt->created_at->format('m/d/Y H:i') }}</div>
                                 </td>
 
                                 <td class="text-end pe-4" onclick="event.stopPropagation()">

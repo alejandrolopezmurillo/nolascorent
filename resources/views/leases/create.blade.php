@@ -25,7 +25,7 @@
                         <select name="property_id" class="form-select rounded-3 @error('property_id') is-invalid @enderror" required>
                             <option value="">Selecciona un inmueble...</option>
                             @foreach($properties as $p)
-                                <option value="{{ $p->id }}" @selected(old('property_id') == $p->id)>
+                                <option value="{{ $p->id }}" @selected(old('property_id', request('property_id')) == $p->id)>
                                     {{ $p->name }} — ${{ number_format($p->monthly_rent, 2) }}/mes ({{ ucfirst($p->property_type) }})
                                 </option>
                             @endforeach
@@ -66,7 +66,7 @@
 
                     <!-- Financial Terms -->
                     <div class="col-md-3">
-                        <label class="form-label fw-bold small text-dark">Canon Mensual ($ USD) <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small text-dark">Renta Mensual ($ USD) <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text">$</span>
                             <input type="number" step="0.01" name="monthly_rent" value="{{ old('monthly_rent', 125) }}" class="form-control rounded-end-3" placeholder="125.00" required>

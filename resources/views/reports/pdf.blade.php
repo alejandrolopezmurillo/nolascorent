@@ -192,7 +192,7 @@
             </td>
             <td class="report-meta">
                 <strong>{{ $isEs ? 'Emisor:' : 'Issuer:' }}</strong> {{ $user->name }}<br>
-                <strong>{{ $isEs ? 'Emisión:' : 'Issued At:' }}</strong> {{ $generatedAt->format('d/m/Y H:i') }}<br>
+                <strong>{{ $isEs ? 'Emisión:' : 'Issued At:' }}</strong> {{ $generatedAt->format('m/d/Y H:i') }}<br>
                 <strong>{{ $isEs ? 'ID Auditoría:' : 'Audit ID:' }}</strong> RPT-{{ strtoupper(substr(md5($generatedAt->toIsoString()), 0, 8)) }}
             </td>
         </tr>
@@ -202,7 +202,7 @@
     <div class="report-title-banner">
         <h2 class="report-title-text">{{ $title }}</h2>
         <div class="report-period-text">
-            {{ $isEs ? 'Período evaluado:' : 'Evaluated term:' }} <strong>{{ $periodLabel }}</strong> ({{ $startDate->format('d/m/Y') }} → {{ $endDate->format('d/m/Y') }})
+            {{ $isEs ? 'Período evaluado:' : 'Evaluated term:' }} <strong>{{ $periodLabel }}</strong> ({{ $startDate->format('m/d/Y') }} → {{ $endDate->format('m/d/Y') }})
         </div>
     </div>
 
@@ -242,7 +242,7 @@
                 <th style="width: 23%;">{{ $isEs ? 'Arrendatario' : 'Tenant' }}</th>
                 <th style="width: 12%;">{{ $isEs ? 'Vencimiento' : 'Due Date' }}</th>
                 <th style="width: 12%;">{{ $isEs ? 'Fecha Pago' : 'Paid Date' }}</th>
-                <th class="text-right" style="width: 12%;">{{ $isEs ? 'Canon Renta' : 'Rent' }}</th>
+                <th class="text-right" style="width: 12%;">{{ $isEs ? 'Renta' : 'Rent' }}</th>
                 <th class="text-center" style="width: 12%;">{{ $isEs ? 'Estado' : 'Status' }}</th>
             </tr>
         </thead>
@@ -252,8 +252,8 @@
                     <td>#{{ $pay->id }}</td>
                     <td><strong>{{ $pay->lease->property->name ?? '—' }}</strong></td>
                     <td>{{ $pay->lease->tenant->full_name ?? '—' }}</td>
-                    <td>{{ $pay->due_date ? $pay->due_date->format('d/m/Y') : '-' }}</td>
-                    <td>{{ $pay->payment_date ? $pay->payment_date->format('d/m/Y') : '—' }}</td>
+                    <td>{{ $pay->due_date ? $pay->due_date->format('m/d/Y') : '-' }}</td>
+                    <td>{{ $pay->payment_date ? $pay->payment_date->format('m/d/Y') : '—' }}</td>
                     <td class="text-right">${{ number_format($pay->amount, 2) }}</td>
                     <td class="text-center">
                         @if($pay->status === 'paid')

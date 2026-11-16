@@ -100,7 +100,7 @@
                                 </td>
 
                                 <td>
-                                    <div class="small text-muted">{{ $req->created_at->format('d/m/Y') }}</div>
+                                    <div class="small text-muted">{{ $req->created_at->format('m/d/Y') }}</div>
                                 </td>
 
                                 <td class="text-end pe-4" onclick="event.stopPropagation()">

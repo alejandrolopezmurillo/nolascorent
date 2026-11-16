@@ -136,8 +136,8 @@
                 <div class="col-md-6">
                     <div class="info-pill h-100">
                         <span class="text-muted small d-block" style="font-size: 0.75rem;">Fecha de Pago / Payment Date:</span>
-                        <strong class="text-dark">{{ $payment->payment_date ? $payment->payment_date->format('d/m/Y') : 'Pendiente' }}</strong>
-                        <div class="text-muted small" style="font-size: 0.72rem;">Vencimiento: {{ $payment->due_date->format('d/m/Y') }}</div>
+                        <strong class="text-dark">{{ $payment->payment_date ? $payment->payment_date->format('m/d/Y') : 'Pendiente' }}</strong>
+                        <div class="text-muted small" style="font-size: 0.72rem;">Vencimiento: {{ $payment->due_date->format('m/d/Y') }}</div>
                     </div>
                 </div>
 

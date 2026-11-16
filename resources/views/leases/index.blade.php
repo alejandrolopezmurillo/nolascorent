@@ -53,7 +53,7 @@
                         <tr class="text-muted text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.05em;">
                             <th class="ps-4" x-text="t('leases_tbl_property')">Inmueble</th>
                             <th x-text="t('leases_tbl_tenant')">Arrendatario</th>
-                            <th x-text="t('leases_tbl_rent')">Canon Mensual</th>
+                            <th x-text="t('leases_tbl_rent')">Renta Mensual</th>
                             <th x-text="t('leases_tbl_period')">Vigencia</th>
                             <th x-text="t('leases_tbl_late')">Cláusula de Mora</th>
                             <th x-text="t('leases_tbl_status')">Estado</th>
@@ -108,7 +108,7 @@
 
                                 <td>
                                     <div class="small text-dark fw-medium">
-                                        {{ $l->start_date->format('d/m/Y') }} → {{ $l->end_date->format('d/m/Y') }}
+                                        {{ $l->start_date->format('m/d/Y') }} → {{ $l->end_date->format('m/d/Y') }}
                                     </div>
                                     <div class="small text-muted" style="font-size: 0.72rem;">
                                         {{ (int) now()->diffInDays($l->end_date, false) > 0 ? (int) now()->diffInDays($l->end_date) . ' días restantes' : 'Contrato cumplido' }}

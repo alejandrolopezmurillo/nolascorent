@@ -70,7 +70,7 @@
 
                     <!-- Financial Terms -->
                     <div class="col-md-3">
-                        <label class="form-label fw-bold small text-dark">Canon Mensual ($ USD) <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small text-dark">Renta Mensual ($ USD) <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text">$</span>
                             <input type="number" step="0.01" name="monthly_rent" value="{{ old('monthly_rent', $lease->monthly_rent) }}" class="form-control rounded-end-3" required>

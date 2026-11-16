@@ -84,7 +84,7 @@ class WhatsAppRemindersTest extends TestCase
                 && str_contains($request['text']['body'], 'Elena')
                 && str_contains($request['text']['body'], 'Torre Diamante 4B')
                 && str_contains($request['text']['body'], '1,000.00')
-                && str_contains($request['text']['body'], 'venció el 05/11/2026')
+                && str_contains($request['text']['body'], 'venció el 11/05/2026')
                 && str_contains($request['text']['body'], 'was due on 11/05/2026');
         });
         Http::assertSentCount(1);
@@ -106,7 +106,7 @@ class WhatsAppRemindersTest extends TestCase
         Http::assertSent(fn (Request $request): bool => $request['type'] === 'template'
             && $request['template']['name'] === 'renta_vencida_es'
             && $request['template']['language']['code'] === 'es'
-            && array_column($request['template']['components'][0]['parameters'], 'text') === ['Elena', 'Torre Diamante 4B', '1,000.00', '05/11/2026', '1,000.00']);
+            && array_column($request['template']['components'][0]['parameters'], 'text') === ['Elena', 'Torre Diamante 4B', '1,000.00', '11/05/2026', '1,000.00']);
         Http::assertSent(fn (Request $request): bool => $request['type'] === 'template'
             && $request['template']['name'] === 'renta_vencida_en'
             && $request['template']['language']['code'] === 'en_US'
@@ -122,7 +122,7 @@ class WhatsAppRemindersTest extends TestCase
         $this->artisan('rent:send-reminders')->assertExitCode(0);
 
         Http::assertSent(fn (Request $request): bool => $request['to'] === '15045559876'
-            && str_contains($request['text']['body'], 'vence el 15/11/2026')
+            && str_contains($request['text']['body'], 'vence el 11/15/2026')
             && str_contains($request['text']['body'], 'is due on 11/15/2026')
             && str_contains($request['text']['body'], '1,000.00'));
     }

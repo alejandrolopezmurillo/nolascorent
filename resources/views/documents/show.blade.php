@@ -55,7 +55,7 @@
                         @endif
                     </h4>
                     <span class="badge bg-light text-dark border small">Archivo: {{ $document->data['original_name'] ?? basename($document->file_path) }}</span>
-                    <span class="text-muted small ms-2">Almacenado el {{ $document->created_at->format('d/m/Y H:i') }}</span>
+                    <span class="text-muted small ms-2">Almacenado el {{ $document->created_at->format('m/d/Y H:i') }}</span>
                     @if(!empty($document->data['file_size']))
                         <span class="badge bg-slate-100 text-slate-600 ms-1">{{ number_format($document->data['file_size'] / 1024, 1) }} KB</span>
                     @endif

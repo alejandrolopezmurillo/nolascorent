@@ -52,7 +52,7 @@
                                 </td>
                                 <td class="text-end">{{ $owner->properties_count }}</td>
                                 <td class="text-end">{{ $owner->tenants_count }}</td>
-                                <td>{{ $owner->created_at?->format('d/m/Y') }}</td>
+                                <td>{{ $owner->created_at?->format('m/d/Y') }}</td>
                                 <td>
                                     <span class="nr-chip {{ $owner->is_active ? 'is-ok' : 'is-bad' }}">
                                         <span x-text="currentLang === 'es' ? '{{ $owner->is_active ? 'Activa' : 'Suspendida' }}' : '{{ $owner->is_active ? 'Active' : 'Suspended' }}'">{{ $owner->is_active ? 'Activa' : 'Suspendida' }}</span>
