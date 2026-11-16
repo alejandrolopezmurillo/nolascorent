@@ -61,18 +61,18 @@
 
             <!-- Maintenance notice -->
             @if(isset($openMaintenance) && $openMaintenance > 0)
-                <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 mb-4 px-3 py-3 px-md-4"
-                     style="background: var(--nr-warn-tint); border: 1px solid #f3dcae; border-radius: var(--nr-radius);">
+                <div class="nr-card d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 mb-4 px-3 py-3 px-md-4"
+                     style="border-left: 3px solid var(--nr-warn);">
                     <div class="d-flex align-items-start gap-3">
                         <i class="fa-solid fa-screwdriver-wrench mt-1" style="color: var(--nr-warn);"></i>
-                        <div style="font-size: 0.9rem; color: #5b3a06;">
+                        <div style="font-size: 0.9rem; color: var(--nr-text);">
                             <strong>
                                 <span x-text="t('dash_maint_alert_title')">Atención Requerida</span>: {{ $openMaintenance }} <span x-text="t('dash_maint_alert_text')">solicitudes de mantenimiento abiertas o en proceso</span>.
                             </strong>
-                            <span class="d-block" style="font-size: 0.82rem; color: #7a5a1c;">Asigna un técnico para que no se retrasen las reparaciones.</span>
+                            <span class="d-block" style="font-size: 0.82rem; color: var(--nr-muted);">Asigna un técnico para que no se retrasen las reparaciones.</span>
                         </div>
                     </div>
-                    <a href="{{ route('maintenance.index') }}" class="nr-btn is-dark flex-shrink-0">
+                    <a href="{{ route('maintenance.index') }}" class="nr-btn flex-shrink-0">
                         <span x-text="t('act_view_maintenance')">Mantenimiento</span> <i class="fa-solid fa-arrow-right" style="font-size: 0.72rem;"></i>
                     </a>
                 </div>
