@@ -17,11 +17,6 @@ class SendRentReminders extends Command
                             {--days=7 : Number of days in advance to send upcoming rent reminders (defaults to 7)}
                             {--user= : Only process leases for properties owned by this user ID}';
 
-    /**
-     * Minimum number of days between two past due reminders for the same payment.
-     */
-    private const PAST_DUE_REMINDER_INTERVAL_DAYS = 3;
-
     protected $description = 'Send rent due (se aproxima el pago) and past due (no ha pagado) reminders for leases and payments in Nolasco Rent';
 
     public function handle(): int
@@ -106,7 +101,7 @@ class SendRentReminders extends Command
         // 2. Past due reminders: payments pending/overdue where due_date < today
         $overduePayments = Payment::with(['lease.property.landlord', 'lease.tenant'])
             ->when($userId, fn ($q) => $q->whereHas('lease.property', $ownedBy))
-            ->whereIn('status', ['pending', 'overdue'])
+            ->whereIn('status', ['pending', 'partial', 'overdue'])
             ->where('due_date', '<', $today)
             ->get();
 
@@ -116,6 +111,8 @@ class SendRentReminders extends Command
                 continue;
             }
 
+            $isFirstReminder = ! $this->pastDueReminderWasSentBefore($payment);
+
             if ($payment->lease?->tenant) {
                 try {
                     $payment->lease->tenant->notify(new PastDueNotification($payment->lease, $payment));
@@ -124,6 +121,10 @@ class SendRentReminders extends Command
                 } catch (\Throwable $e) {
                     $this->warn("Failed past due tenant for payment #{$payment->id}: ".$e->getMessage());
                 }
+            }
+
+            if (! $isFirstReminder) {
+                continue;
             }
 
             $adminEmail = config('mail.admin_address', 'Adelanolasco30@gmail.com');
@@ -188,7 +189,7 @@ class SendRentReminders extends Command
     }
 
     /**
-     * Send a "past due" reminder at most once every few days for the same payment.
+     * Send the tenant one "past due" reminder a day for each unpaid charge, until it is paid.
      */
     private function shouldSendPastDueReminder(Payment $payment, Carbon $today): bool
     {
@@ -200,7 +201,18 @@ class SendRentReminders extends Command
         return ! $tenant->notifications()
             ->where('type', PastDueNotification::class)
             ->where('data->payment_id', $payment->id)
-            ->where('created_at', '>', $today->copy()->subDays(self::PAST_DUE_REMINDER_INTERVAL_DAYS - 1)->startOfDay())
+            ->where('created_at', '>=', $today->copy()->startOfDay())
+            ->exists();
+    }
+
+    /**
+     * Whether the tenant already had a "past due" reminder for this charge. The landlord and admin copies go out only with the first one.
+     */
+    private function pastDueReminderWasSentBefore(Payment $payment): bool
+    {
+        return $payment->lease->tenant->notifications()
+            ->where('type', PastDueNotification::class)
+            ->where('data->payment_id', $payment->id)
             ->exists();
     }
 }
