@@ -50,6 +50,19 @@
                 <input type="hidden" name="language" id="report_lang" :value="exportLang">
                 <input type="hidden" name="period_type" :value="periodType">
 
+                <!-- Whole portfolio or a single tenant -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6 col-lg-5">
+                        <label for="report_tenant" class="form-label fw-bold small text-dark" x-text="currentLang === 'es' ? 'Inquilino' : 'Tenant'">Inquilino</label>
+                        <select id="report_tenant" name="tenant_id" class="form-select rounded-3">
+                            <option value="" x-text="currentLang === 'es' ? 'Todos los inquilinos (reporte general)' : 'All tenants (portfolio report)'">Todos los inquilinos (reporte general)</option>
+                            @foreach($tenants as $reportTenant)
+                                <option value="{{ $reportTenant->id }}" @selected($selectedTenantId === $reportTenant->id)>{{ $reportTenant->full_name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
                 <!-- Period Type Pill Selector -->
                 <div class="d-flex flex-wrap gap-2 mb-4 p-1.5 bg-light rounded-3 border d-inline-flex">
                     <button type="button" @click="periodType = 'monthly'" class="btn btn-sm rounded-pill px-3 py-1.5 transition"

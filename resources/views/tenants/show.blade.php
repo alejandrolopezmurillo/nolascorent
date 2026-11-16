@@ -7,7 +7,10 @@
                 </h2>
                 <p class="text-muted small mb-0">{{ $tenant->email }} · {{ $tenant->phone ?? 'Sin teléfono registrado' }}</p>
             </div>
-            <div class="d-flex gap-2">
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{{ route('reports.index', ['tenant_id' => $tenant->id]) }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                    <i class="fa-solid fa-file-pdf me-1"></i> <span x-text="currentLang === 'es' ? 'Generar reporte' : 'Generate report'">Generar reporte</span>
+                </a>
                 <a href="{{ route('tenants.edit', $tenant) }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #4f46e5; border-color: #4f46e5;">
                     <i class="fa-solid fa-pen-to-square me-1"></i> <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
                 </a>

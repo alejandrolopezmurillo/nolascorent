@@ -6,6 +6,7 @@ use App\Models\Lease;
 use App\Models\MaintenanceRequest;
 use App\Models\Payment;
 use App\Models\Property;
+use App\Models\Tenant;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as DomPdfInstance;
@@ -14,7 +15,8 @@ use Carbon\Carbon;
 class ReportService
 {
     /**
-     * Gather consolidated report metrics and itemized data for a user in a given period.
+     * Gather consolidated report metrics and itemized data for a user in a given period,
+     * optionally limited to one tenant's leases, payments and maintenance requests.
      *
      * @return array<string, mixed>
      */
@@ -25,7 +27,8 @@ class ReportService
         ?int $year = null,
         ?string $from = null,
         ?string $to = null,
-        string $lang = 'es'
+        string $lang = 'es',
+        ?Tenant $tenant = null
     ): array {
         $year = $year ?: (int) now()->format('Y');
 
@@ -46,7 +49,9 @@ class ReportService
         }
 
         // Properties & Occupancy
-        $properties = Property::where('user_id', $user->id)->get();
+        $properties = Property::where('user_id', $user->id)
+            ->when($tenant, fn ($q) => $q->whereHas('leases', fn ($leases) => $leases->where('tenant_id', $tenant->id)))
+            ->get();
         $totalProperties = $properties->count();
         $occupiedProperties = $properties->where('status', 'occupied')->count();
         $availableProperties = $properties->where('status', 'available')->count();
@@ -56,6 +61,7 @@ class ReportService
         $activeLeases = Lease::whereHas('property', fn ($q) => $q->where('user_id', $user->id))
             ->where('start_date', '<=', $endDate)
             ->where('end_date', '>=', $startDate)
+            ->when($tenant, fn ($q) => $q->where('tenant_id', $tenant->id))
             ->with(['property', 'tenant'])
             ->get();
 
@@ -65,6 +71,7 @@ class ReportService
         $payments = Payment::whereHas('lease.property', fn ($q) => $q->where('user_id', $user->id))
             ->whereDate('due_date', '>=', $startDate)
             ->whereDate('due_date', '<=', $endDate)
+            ->when($tenant, fn ($q) => $q->whereHas('lease', fn ($lease) => $lease->where('tenant_id', $tenant->id)))
             ->with(['lease.property', 'lease.tenant'])
             ->orderBy('due_date', 'asc')
             ->get();
@@ -80,6 +87,7 @@ class ReportService
         // Maintenance requests in period
         $maintenanceRequests = MaintenanceRequest::whereHas('property', fn ($q) => $q->where('user_id', $user->id))
             ->whereBetween('created_at', [$startDate, $endDate])
+            ->when($tenant, fn ($q) => $q->where('tenant_id', $tenant->id))
             ->with(['property', 'tenant'])
             ->latest()
             ->get();
@@ -88,10 +96,13 @@ class ReportService
         $resolvedMaintenance = $maintenanceRequests->whereIn('status', ['completed', 'closed'])->count();
         $pendingMaintenance = $totalMaintenance - $resolvedMaintenance;
 
-        $title = ($lang === 'es' ? 'Informe Financiero y Operativo — ' : 'Financial & Operational Report — ').$periodLabel;
+        $title = $tenant
+            ? ($lang === 'es' ? 'Estado de Cuenta del Inquilino — ' : 'Tenant Statement — ').$tenant->full_name.' — '.$periodLabel
+            : ($lang === 'es' ? 'Informe Financiero y Operativo — ' : 'Financial & Operational Report — ').$periodLabel;
 
         return [
             'user' => $user,
+            'tenant' => $tenant,
             'title' => $title,
             'periodType' => $periodType,
             'periodLabel' => $periodLabel,
@@ -186,6 +197,10 @@ class ReportService
         $xml .= '   <Row ss:Height="28"><Cell ss:StyleID="Title"><Data ss:Type="String">NOLASCORENT ENTERPRISE</Data></Cell></Row>'."\n";
         $xml .= '   <Row><Cell><Data ss:Type="String">'.$sheetTitle.'</Data></Cell></Row>'."\n";
         $xml .= '   <Row><Cell><Data ss:Type="String">'.($isEs ? 'Arrendador / Titular: ' : 'Landlord: ').$landlordName.'</Data></Cell></Row>'."\n";
+        if (! empty($data['tenant'])) {
+            $tenantLine = htmlspecialchars(collect([$data['tenant']->full_name, $data['tenant']->email, $data['tenant']->phone])->filter()->implode(' · '), ENT_XML1, 'UTF-8');
+            $xml .= '   <Row><Cell><Data ss:Type="String">'.($isEs ? 'Inquilino: ' : 'Tenant: ').$tenantLine.'</Data></Cell></Row>'."\n";
+        }
         $xml .= '   <Row><Cell><Data ss:Type="String">'.($isEs ? 'Fecha de Emisión: ' : 'Generated At: ').$generatedAt.'</Data></Cell></Row>'."\n";
         $xml .= '   <Row><Cell><Data ss:Type="String">'.($isEs ? 'Período Evaluado: ' : 'Evaluated Period: ').$periodLabel.'</Data></Cell></Row>'."\n";
         $xml .= '   <Row></Row>'."\n";
