@@ -82,6 +82,7 @@
                         <label class="form-label fw-bold small text-dark"><span x-text="currentLang === 'es' ? 'Teléfono / WhatsApp' : 'Phone / WhatsApp'">Teléfono / WhatsApp</span></label>
                         <input name="phone" value="{{ old('phone', $tenant->phone) }}" class="form-control rounded-3 @error('phone') is-invalid @enderror">
                         @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <div class="form-text" x-text="currentLang === 'es' ? 'Con código de país. A este número llegan los recordatorios por WhatsApp.' : 'Include the country code. WhatsApp reminders are sent to this number.'">Con código de país. A este número llegan los recordatorios por WhatsApp.</div>
                     </div>
 
                     <!-- Portal Code -->

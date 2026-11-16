@@ -1,0 +1,254 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Lease;
+use App\Models\Payment;
+use App\Models\Property;
+use App\Models\Tenant;
+use App\Models\User;
+use App\Notifications\PaymentReceivedNotification;
+use App\Services\WhatsAppService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class WhatsAppRemindersTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const MESSAGES_URL = 'https://api.kapso.ai/meta/whatsapp/v24.0/123456789/messages';
+
+    protected User $landlord;
+
+    protected Tenant $tenant;
+
+    protected Lease $lease;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('local');
+
+        $this->travelTo('2026-11-10 12:00:00');
+
+        $this->landlord = User::factory()->create();
+        $property = Property::factory()->create(['user_id' => $this->landlord->id, 'name' => 'Torre Diamante 4B']);
+        $this->tenant = Tenant::factory()->create(['first_name' => 'Elena', 'last_name' => 'Rios', 'phone' => '(504) 555-9876']);
+        $this->lease = Lease::factory()->withoutLateFee()->create([
+            'property_id' => $property->id,
+            'tenant_id' => $this->tenant->id,
+            'monthly_rent' => 1000,
+            'status' => 'active',
+            'start_date' => '2026-01-01',
+            'end_date' => '2026-12-31',
+            'due_day' => 5,
+            'next_due_date' => '2026-12-05',
+        ]);
+    }
+
+    private function enableKapso(array $overrides = []): void
+    {
+        config(['services.kapso' => array_merge([
+            'api_key' => 'test-key',
+            'phone_number_id' => '123456789',
+            'base_url' => 'https://api.kapso.ai/meta/whatsapp/v24.0',
+            'webhook_secret' => 'hook-secret',
+            'default_country_code' => '1',
+            'template_language' => 'es',
+            'templates' => ['rent_due' => null, 'past_due' => null, 'payment_received' => null],
+        ], $overrides)]);
+    }
+
+    public function test_past_due_reminder_is_sent_by_whatsapp_to_the_tenant(): void
+    {
+        $this->enableKapso();
+        Http::fake(['api.kapso.ai/*' => Http::response(['messages' => [['id' => 'wamid.1']]])]);
+        Payment::factory()->pending()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'due_date' => '2026-11-05']);
+
+        $this->artisan('rent:send-reminders')->assertExitCode(0);
+
+        Http::assertSent(function (Request $request): bool {
+            return $request->url() === self::MESSAGES_URL
+                && $request->hasHeader('X-API-Key', 'test-key')
+                && $request['messaging_product'] === 'whatsapp'
+                && $request['to'] === '15045559876'
+                && $request['type'] === 'text'
+                && str_contains($request['text']['body'], 'Elena')
+                && str_contains($request['text']['body'], 'Torre Diamante 4B')
+                && str_contains($request['text']['body'], '1,000.00')
+                && str_contains($request['text']['body'], 'venció el 05/11/2026')
+                && str_contains($request['text']['body'], 'was due on 11/05/2026');
+        });
+        Http::assertSentCount(1);
+    }
+
+    public function test_reminder_uses_the_approved_template_when_one_is_configured(): void
+    {
+        $this->enableKapso(['templates' => ['rent_due' => null, 'past_due' => 'rent_past_due', 'payment_received' => null]]);
+        Http::fake(['api.kapso.ai/*' => Http::response(['messages' => [['id' => 'wamid.1']]])]);
+        Payment::factory()->pending()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'due_date' => '2026-11-05']);
+
+        $this->artisan('rent:send-reminders')->assertExitCode(0);
+
+        Http::assertSent(function (Request $request): bool {
+            $parameters = array_column($request['template']['components'][0]['parameters'] ?? [], 'text');
+
+            return $request['type'] === 'template'
+                && $request['template']['name'] === 'rent_past_due'
+                && $request['template']['language']['code'] === 'es'
+                && $request['template']['components'][0]['type'] === 'body'
+                && $parameters === ['Elena', 'Torre Diamante 4B', '1,000.00', '05/11/2026', '1,000.00', '11/05/2026'];
+        });
+    }
+
+    public function test_upcoming_rent_reminder_is_sent_by_whatsapp(): void
+    {
+        $this->enableKapso();
+        Http::fake(['api.kapso.ai/*' => Http::response(['messages' => [['id' => 'wamid.1']]])]);
+        $this->lease->update(['next_due_date' => '2026-11-15']);
+
+        $this->artisan('rent:send-reminders')->assertExitCode(0);
+
+        Http::assertSent(fn (Request $request): bool => $request['to'] === '15045559876'
+            && str_contains($request['text']['body'], 'vence el 15/11/2026')
+            && str_contains($request['text']['body'], 'is due on 11/15/2026')
+            && str_contains($request['text']['body'], '1,000.00'));
+    }
+
+    public function test_nothing_is_sent_to_kapso_when_it_is_not_configured(): void
+    {
+        Http::fake();
+        Payment::factory()->pending()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'due_date' => '2026-11-05']);
+
+        $this->artisan('rent:send-reminders')->assertExitCode(0);
+
+        Http::assertNothingSent();
+        $this->assertSame(1, $this->tenant->notifications()->count());
+    }
+
+    public function test_tenant_without_phone_still_gets_the_email_reminder(): void
+    {
+        $this->enableKapso();
+        Http::fake();
+        $this->tenant->update(['phone' => null]);
+        Payment::factory()->pending()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'due_date' => '2026-11-05']);
+
+        $this->artisan('rent:send-reminders')->assertExitCode(0);
+
+        Http::assertNothingSent();
+        $this->assertSame(1, $this->tenant->notifications()->count());
+    }
+
+    public function test_a_kapso_failure_does_not_break_the_reminder_run(): void
+    {
+        $this->enableKapso();
+        Http::fake(['api.kapso.ai/*' => Http::response(['error' => 'unavailable'], 500)]);
+        Payment::factory()->pending()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'due_date' => '2026-11-05']);
+
+        $this->artisan('rent:send-reminders')->assertExitCode(0);
+
+        $this->assertSame(1, $this->tenant->notifications()->count());
+    }
+
+    public function test_recording_a_paid_payment_tells_the_tenant_they_are_up_to_date(): void
+    {
+        $this->enableKapso();
+        Http::fake(['api.kapso.ai/*' => Http::response(['messages' => [['id' => 'wamid.1']]])]);
+
+        $this->actingAs($this->landlord)
+            ->post(route('payments.store'), [
+                'lease_id' => $this->lease->id,
+                'amount' => 1000,
+                'due_date' => '2026-11-20',
+                'payment_date' => '2026-11-10',
+                'status' => 'paid',
+            ])
+            ->assertRedirect(route('payments.index'));
+
+        Http::assertSent(fn (Request $request): bool => $request['to'] === '15045559876'
+            && str_contains($request['text']['body'], '1,000.00')
+            && str_contains($request['text']['body'], 'Usted se encuentra al día')
+            && str_contains($request['text']['body'], 'Your account is up to date'));
+        $this->assertSame(1, $this->tenant->notifications()->where('type', PaymentReceivedNotification::class)->count());
+    }
+
+    public function test_paid_payment_mentions_the_remaining_balance_when_other_rent_is_overdue(): void
+    {
+        $this->enableKapso();
+        Http::fake(['api.kapso.ai/*' => Http::response(['messages' => [['id' => 'wamid.1']]])]);
+        Payment::factory()->pending()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'due_date' => '2026-10-05']);
+        $payment = Payment::factory()->pending()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'due_date' => '2026-11-05']);
+
+        $this->actingAs($this->landlord)
+            ->put(route('payments.update', $payment), [
+                'lease_id' => $this->lease->id,
+                'amount' => 1000,
+                'due_date' => '2026-11-05',
+                'payment_date' => '2026-11-05',
+                'status' => 'paid',
+            ])
+            ->assertRedirect(route('payments.index'));
+
+        Http::assertSent(fn (Request $request): bool => str_contains($request['text']['body'], 'Su saldo pendiente es $1,000.00')
+            && str_contains($request['text']['body'], 'Your balance due is $1,000.00')
+            && ! str_contains($request['text']['body'], 'Usted se encuentra al día'));
+    }
+
+    public function test_editing_an_already_paid_payment_does_not_notify_again(): void
+    {
+        $this->enableKapso();
+        Http::fake(['api.kapso.ai/*' => Http::response(['messages' => [['id' => 'wamid.1']]])]);
+        $payment = Payment::factory()->paid()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'due_date' => '2026-11-05', 'payment_date' => '2026-11-05']);
+
+        $this->actingAs($this->landlord)
+            ->put(route('payments.update', $payment), [
+                'lease_id' => $this->lease->id,
+                'amount' => 1000,
+                'due_date' => '2026-11-05',
+                'payment_date' => '2026-11-05',
+                'status' => 'paid',
+                'notes' => 'Referencia corregida',
+            ])
+            ->assertRedirect(route('payments.index'));
+
+        Http::assertNothingSent();
+    }
+
+    public function test_test_command_sends_a_template_with_its_parameters(): void
+    {
+        $this->enableKapso();
+        Http::fake(['api.kapso.ai/*' => Http::response(['messages' => [['id' => 'wamid.1']]])]);
+
+        $this->artisan('whatsapp:test', ['phone' => '+1 504 555 9876', '--template' => 'rent_due_reminder', '--param' => ['Elena', 'Torre Diamante 4B']])
+            ->assertExitCode(0);
+
+        Http::assertSent(fn (Request $request): bool => $request['to'] === '15045559876'
+            && $request['template']['name'] === 'rent_due_reminder'
+            && array_column($request['template']['components'][0]['parameters'], 'text') === ['Elena', 'Torre Diamante 4B']);
+    }
+
+    public function test_test_command_fails_when_kapso_is_not_configured(): void
+    {
+        Http::fake();
+
+        $this->artisan('whatsapp:test', ['phone' => '+15045559876'])->assertExitCode(1);
+
+        Http::assertNothingSent();
+    }
+
+    public function test_phone_numbers_are_normalised_to_international_digits(): void
+    {
+        $this->enableKapso();
+        $whatsApp = app(WhatsAppService::class);
+
+        $this->assertSame('15045559876', $whatsApp->normalizePhone('(504) 555-9876'));
+        $this->assertSame('15045559876', $whatsApp->normalizePhone('+1 504 555 9876'));
+        $this->assertSame('573001234567', $whatsApp->normalizePhone('+57 300 123 4567'));
+        $this->assertSame('573001234567', $whatsApp->normalizePhone('0057 300 123 4567'));
+        $this->assertNull($whatsApp->normalizePhone('555-12'));
+        $this->assertNull($whatsApp->normalizePhone(null));
+    }
+}

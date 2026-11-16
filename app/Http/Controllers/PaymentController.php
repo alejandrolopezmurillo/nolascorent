@@ -6,10 +6,12 @@ use App\Models\Lease;
 use App\Models\Payment;
 use App\Models\User;
 use App\Notifications\PastDueNotification;
+use App\Notifications\PaymentReceivedNotification;
 use App\Notifications\RentDueNotification;
 use App\Services\LateFeeService;
 use App\Services\QrCodeService;
 use App\Services\ReceiptService;
+use App\Services\TenantAccountSummary;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -117,6 +119,10 @@ class PaymentController extends Controller
         // Generate bilingual receipt PDF with QR code
         app(ReceiptService::class)->generate($payment, true);
 
+        if ($payment->status === 'paid') {
+            $this->notifyPaymentReceived($payment);
+        }
+
         return redirect()->route('payments.index')->with('success', 'Payment recorded.');
     }
 
@@ -166,6 +172,8 @@ class PaymentController extends Controller
             abort(403);
         }
 
+        $wasAlreadyPaid = $payment->status === 'paid';
+
         if ($validated['status'] === 'paid' && empty($validated['payment_date'])) {
             $validated['payment_date'] = Carbon::today()->format('Y-m-d');
         }
@@ -186,7 +194,29 @@ class PaymentController extends Controller
         // Regenerate bilingual receipt with QR
         app(ReceiptService::class)->generate($payment, true);
 
+        if (! $wasAlreadyPaid && $payment->status === 'paid') {
+            $this->notifyPaymentReceived($payment);
+        }
+
         return redirect()->route('payments.index')->with('success', 'Payment updated.');
+    }
+
+    /**
+     * Tell the tenant their payment was recorded and whether anything is still owed.
+     */
+    private function notifyPaymentReceived(Payment $payment): void
+    {
+        $lease = Lease::with(['property', 'tenant', 'payments'])->find($payment->lease_id);
+
+        if (! $lease?->tenant) {
+            return;
+        }
+
+        $lease->tenant->notify(new PaymentReceivedNotification(
+            $lease,
+            $payment,
+            app(TenantAccountSummary::class)->outstandingBalance($lease),
+        ));
     }
 
     public function destroy(Request $request, Payment $payment): RedirectResponse
