@@ -833,6 +833,19 @@
                     </div>
                 @endisset
 
+                @auth
+                    @if(auth()->user()->shouldChangePassword() && ! request()->routeIs('profile.edit'))
+                        <div class="nr-password-notice" role="status">
+                            <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                            <div class="flex-1 min-w-0">
+                                <strong x-text="currentLang === 'es' ? 'Por su seguridad, cambie su contraseña.' : 'For your security, please change your password.'">Por su seguridad, cambie su contraseña.</strong>
+                                <span x-text="currentLang === 'es' ? '{{ auth()->user()->password_changed_at ? 'Su contraseña tiene más de '.config('auth.password_max_age_days').' días.' : 'Le pedimos a todos los usuarios actualizarla.' }}' : '{{ auth()->user()->password_changed_at ? 'Your password is more than '.config('auth.password_max_age_days').' days old.' : 'We are asking every user to update it.' }}'">{{ auth()->user()->password_changed_at ? 'Su contraseña tiene más de '.config('auth.password_max_age_days').' días.' : 'Le pedimos a todos los usuarios actualizarla.' }}</span>
+                            </div>
+                            <a href="{{ route('profile.edit') }}#password" class="nr-password-notice-btn" x-text="currentLang === 'es' ? 'Cambiar contraseña' : 'Change password'">Cambiar contraseña</a>
+                        </div>
+                    @endif
+                @endauth
+
                 <!-- Main Content Slot -->
                 <main class="flex-1 pb-20 lg:pb-0">
                     {{ $slot }}

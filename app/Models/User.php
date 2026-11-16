@@ -64,6 +64,30 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'password_changed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Stamp the date whenever the password changes, unless the caller sets it explicitly.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (User $user): void {
+            if ($user->isDirty('password') && ! $user->isDirty('password_changed_at')) {
+                $user->password_changed_at = now();
+            }
+        });
+    }
+
+    /**
+     * Whether the user should be reminded to change their password: never changed it here, or it is older than the allowed age.
+     */
+    public function shouldChangePassword(): bool
+    {
+        $maxAgeDays = (int) config('auth.password_max_age_days', 90);
+
+        return $this->password_changed_at === null
+            || $this->password_changed_at->lte(now()->subDays($maxAgeDays));
     }
 }
