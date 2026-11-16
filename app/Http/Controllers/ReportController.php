@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Report;
+use App\Models\Tenant;
 use App\Services\ReportService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -28,7 +30,10 @@ class ReportController extends Controller
             ->latest()
             ->paginate(10);
 
-        return view('reports.index', compact('previewData', 'reports', 'currentMonth', 'currentYear'));
+        $tenants = Tenant::ownedBy($user)->orderBy('first_name')->orderBy('last_name')->get(['id', 'first_name', 'last_name']);
+        $selectedTenantId = $tenants->firstWhere('id', (int) $request->query('tenant_id'))?->id;
+
+        return view('reports.index', compact('previewData', 'reports', 'currentMonth', 'currentYear', 'tenants', 'selectedTenantId'));
     }
 
     public function generate(Request $request, ReportService $reportService): Response|StreamedResponse
@@ -41,9 +46,11 @@ class ReportController extends Controller
             'end_date' => ['nullable', 'date'],
             'format' => ['required', 'in:pdf,excel'],
             'language' => ['nullable', 'in:es,en'],
+            'tenant_id' => ['nullable', 'integer', Rule::exists('tenants', 'id')->where('user_id', $request->user()->id)],
         ]);
 
         $user = $request->user();
+        $tenant = isset($validated['tenant_id']) ? Tenant::ownedBy($user)->findOrFail($validated['tenant_id']) : null;
         $lang = $validated['language'] ?? 'es';
         $format = $validated['format'];
         $periodType = $validated['period_type'];
@@ -55,12 +62,13 @@ class ReportController extends Controller
             isset($validated['year']) ? (int) $validated['year'] : null,
             $validated['start_date'] ?? null,
             $validated['end_date'] ?? null,
-            $lang
+            $lang,
+            $tenant
         );
 
         $timestamp = now()->format('Ymd_His');
         $extension = $format === 'pdf' ? 'pdf' : 'xls';
-        $fileName = 'reporte_'.$periodType.'_'.$timestamp.'.'.$extension;
+        $fileName = 'reporte_'.($tenant ? 'inquilino_'.$tenant->id.'_' : '').$periodType.'_'.$timestamp.'.'.$extension;
         $storageDir = 'reports';
 
         Storage::disk('local')->makeDirectory($storageDir);

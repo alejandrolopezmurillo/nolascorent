@@ -204,6 +204,13 @@
         <div class="report-period-text">
             {{ $isEs ? 'Período evaluado:' : 'Evaluated term:' }} <strong>{{ $periodLabel }}</strong> ({{ $startDate->format('m/d/Y') }} → {{ $endDate->format('m/d/Y') }})
         </div>
+        @if(! empty($tenant))
+            <div class="report-period-text">
+                {{ $isEs ? 'Inquilino:' : 'Tenant:' }} <strong>{{ $tenant->full_name }}</strong>
+                @if($tenant->email) · {{ $tenant->email }} @endif
+                @if($tenant->phone) · {{ $tenant->phone }} @endif
+            </div>
+        @endif
     </div>
 
     <!-- Executive Financial KPIs -->
