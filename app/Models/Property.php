@@ -55,6 +55,24 @@ class Property extends Model
     }
 
     /**
+     * Whether the property is occupied or has an active lease with a tenant.
+     * Reads the loaded `leases` relation, so load it (active leases with their tenant) before calling this in a loop.
+     */
+    public function isOccupiedOrRented(): bool
+    {
+        return $this->status === 'occupied'
+            || $this->leases->contains(fn (Lease $lease): bool => $lease->status === 'active' && $lease->tenant !== null);
+    }
+
+    /**
+     * Whether the public landing page may offer this property: it must be available and not rented.
+     */
+    public function isListedPublicly(): bool
+    {
+        return $this->status === 'available' && ! $this->isOccupiedOrRented();
+    }
+
+    /**
      * @return BelongsTo<User, Property>
      */
     public function landlord(): BelongsTo

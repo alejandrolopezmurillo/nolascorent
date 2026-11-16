@@ -21,22 +21,25 @@ class HomeController extends Controller
         $hasPayments = Schema::hasTable('payments');
         $hasMaintenance = Schema::hasTable('maintenance_requests');
 
-        $properties = $hasProperties
+        $allProperties = $hasProperties
             ? Property::with([
                 'leases' => fn ($query) => $query->where('status', 'active')->with('tenant'),
                 'landlord',
             ])->get()
             : collect();
 
-        $totalProperties = $properties->count();
-        $occupiedProperties = $properties->where('status', 'occupied')->count();
-        $availableProperties = $properties->where('status', 'available')->count();
+        // The catalog only offers what can be rented; occupied or rented properties are never shown publicly.
+        $properties = $allProperties->filter(fn (Property $property): bool => $property->isListedPublicly())->values();
+
+        $totalProperties = $allProperties->count();
+        $occupiedProperties = $allProperties->where('status', 'occupied')->count();
+        $availableProperties = $properties->count();
         $occupancyRate = $totalProperties > 0 ? (int) round(($occupiedProperties / $totalProperties) * 100) : 0;
 
         $activeLeases = $hasLeases ? Lease::where('status', 'active')->count() : 0;
         $totalTenants = $hasTenants ? Tenant::count() : 0;
         $totalRevenue = $hasPayments ? (float) Payment::where('status', 'paid')->sum('amount') : 0.0;
-        $avgRent = $totalProperties > 0 ? (float) ($properties->avg('monthly_rent') ?? 0) : 0.0;
+        $avgRent = $totalProperties > 0 ? (float) ($allProperties->avg('monthly_rent') ?? 0) : 0.0;
         $totalMaintenance = $hasMaintenance ? MaintenanceRequest::count() : 0;
 
         $cities = $properties->pluck('city')->filter()->unique()->values()->sort()->values();

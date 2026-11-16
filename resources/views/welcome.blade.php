@@ -619,7 +619,7 @@
                         Explora apartamentos, casas y oficinas disponibles para arrendar con contratos transparentes.
                     </p>
                     <p class="mb-0 mt-2" style="font-size: 0.86rem; color: var(--nr-faint);">
-                        {{ $properties->count() }} <span x-text="t('units_registered')">unidades registradas</span>
+                        {{ $properties->count() }} <span x-text="t('units_registered')">unidades disponibles</span>
                     </p>
                 </div>
             </div>
@@ -628,7 +628,7 @@
             <div class="nr-card p-3 p-md-4 mb-4">
                 <div class="row g-3 align-items-end">
                     <!-- City Filter (from real DB) -->
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <label class="form-label nr-label mb-1" x-text="t('filter_city')">Ciudad</label>
                         <select class="form-select select2-city" x-model="filters.city" @change="applyFilters()">
                             <option value="" x-text="t('filter_all_cities')">Todas las ciudades</option>
@@ -639,7 +639,7 @@
                     </div>
 
                     <!-- Property Type Filter (from real DB) -->
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <label class="form-label nr-label mb-1" x-text="t('filter_type')">Tipo de Inmueble</label>
                         <select class="form-select select2-type" x-model="filters.type" @change="applyFilters()">
                             <option value="" x-text="t('filter_all_types')">Todos los tipos</option>
@@ -649,18 +649,8 @@
                         </select>
                     </div>
 
-                    <!-- Status Filter -->
-                    <div class="col-md-3">
-                        <label class="form-label nr-label mb-1" x-text="t('filter_status')">Estado</label>
-                        <select class="form-select" x-model="filters.status" @change="applyFilters()" style="border-radius: 10px;">
-                            <option value="" x-text="t('filter_all_statuses')">Cualquiera</option>
-                            <option value="available" x-text="t('status_available')">Disponible</option>
-                            <option value="occupied" x-text="t('status_occupied')">Ocupado</option>
-                        </select>
-                    </div>
-
                     <!-- Reset / Search Action -->
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <button class="nr-btn w-100" style="padding: 9px 16px;" @click="resetFilters()">
                             <i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i>
                             <span x-text="t('filter_reset')">Limpiar Filtros</span>
@@ -1200,7 +1190,7 @@
                 portfolio_badge: 'CATÁLOGO REAL DISPONIBLE',
                 portfolio_title: 'Encuentra tu Próximo Hogar',
                 portfolio_desc: 'Explora apartamentos, casas y oficinas disponibles para arrendar con contratos transparentes.',
-                units_registered: 'unidades registradas',
+                units_registered: 'unidades disponibles',
                 filter_city: 'Ciudad',
                 filter_all_cities: 'Todas las ciudades',
                 filter_type: 'Tipo de Inmueble',
@@ -1215,7 +1205,7 @@
                 tenant_label: 'Inquilino:',
                 ready_to_lease: 'Listo para arrendar',
                 view_property_details: 'Ver Información Completa',
-                no_properties_found: 'No se encontraron propiedades en la base de datos.',
+                no_properties_found: 'Por ahora no hay propiedades disponibles. Vuelve pronto.',
                 portal_badge: 'EXPERIENCIA PARA INQUILINOS',
                 portal_title_1: 'Portal de Autoservicio del Inquilino',
                 portal_desc: 'Todo lo que necesitas para tu arrendamiento en un solo lugar: consulta tu contrato oficial, revisa tus fechas de pago sin sorpresas de mora y solicita soporte de mantenimiento en segundos sin necesidad de recordar contraseñas.',
@@ -1317,7 +1307,7 @@
                 portfolio_badge: 'LIVE HOMES AVAILABLE',
                 portfolio_title: 'Find Your Next Home',
                 portfolio_desc: 'Browse apartments, houses, and commercial spaces ready for lease with clear terms.',
-                units_registered: 'registered units',
+                units_registered: 'available units',
                 filter_city: 'City',
                 filter_all_cities: 'All cities',
                 filter_type: 'Property Type',
@@ -1344,7 +1334,7 @@
                 tenant_label: 'Tenant:',
                 ready_to_lease: 'Ready for lease',
                 view_property_details: 'View Full Specs',
-                no_properties_found: 'No properties found matching your criteria in the database.',
+                no_properties_found: 'There are no available properties right now. Please check back soon.',
                 portal_badge: 'TENANT EXPERIENCE',
                 portal_title_1: 'Self-Service Tenant Portal',
                 portal_desc: 'Everything you need for your tenancy in one place: check your official contract, review payment dates without surprise fees, and request maintenance in seconds with your Tenant ID.',

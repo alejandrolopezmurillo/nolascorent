@@ -70,10 +70,45 @@ class LandingPageTest extends TestCase
         $response = $this->get('/');
 
         $response->assertStatus(200);
-        $response->assertSee('Condominio Bella Vista');
-        $response->assertSee('Carlos');
-        $response->assertSee('Medellin');
-        $response->assertSee('$2,500.00');
+        $response->assertViewHas('featuredLease', fn ($featured) => $featured?->id === $lease->id);
+        $response->assertViewHas('stats', fn (array $stats) => $stats['total_properties'] === 1 && $stats['occupied_properties'] === 1 && $stats['active_leases'] === 1);
+    }
+
+    public function test_landing_page_does_not_list_occupied_or_rented_properties(): void
+    {
+        $user = User::factory()->create();
+        $available = Property::factory()->create(['user_id' => $user->id, 'name' => 'Casa Libre Norte', 'status' => 'available']);
+        $occupied = Property::factory()->occupied()->create(['user_id' => $user->id, 'name' => 'Condominio Bella Vista', 'city' => 'Medellin']);
+        $rentedButMarkedAvailable = Property::factory()->create(['user_id' => $user->id, 'name' => 'Apartamento Rentado Centro', 'status' => 'available']);
+        $inMaintenance = Property::factory()->create(['user_id' => $user->id, 'name' => 'Local En Reparacion', 'status' => 'maintenance']);
+
+        $tenant = Tenant::factory()->create(['first_name' => 'Carlos', 'last_name' => 'Gomez']);
+        Lease::factory()->create(['property_id' => $occupied->id, 'tenant_id' => $tenant->id, 'status' => 'active']);
+        Lease::factory()->create(['property_id' => $rentedButMarkedAvailable->id, 'tenant_id' => Tenant::factory()->create()->id, 'status' => 'active']);
+
+        $response = $this->get('/');
+
+        $response->assertStatus(200);
+        $response->assertSee('Casa Libre Norte');
+        $response->assertDontSee('Condominio Bella Vista');
+        $response->assertDontSee('Apartamento Rentado Centro');
+        $response->assertDontSee('Local En Reparacion');
+        $response->assertDontSee('Carlos');
+        $response->assertDontSee('Medellin');
+        $response->assertViewHas('properties', fn ($properties) => $properties->pluck('id')->all() === [$available->id]);
+    }
+
+    public function test_landing_page_with_only_occupied_properties_shows_an_empty_catalog(): void
+    {
+        $user = User::factory()->create();
+        Property::factory()->occupied()->create(['user_id' => $user->id, 'name' => 'Torre Ocupada']);
+
+        $response = $this->get('/');
+
+        $response->assertStatus(200);
+        $response->assertDontSee('Torre Ocupada');
+        $response->assertViewHas('properties', fn ($properties) => $properties->isEmpty());
+        $response->assertSee('no_properties_found', false);
     }
 
     public function test_landing_page_does_not_display_removed_demo_or_tech_blocks(): void
@@ -172,10 +207,9 @@ class LandingPageTest extends TestCase
         $response->assertSee('id="contact-occupied-notice"', false);
         $response->assertSee('id="contact-form-fields"', false);
 
-        // Verification of properties in catalog cards
+        // Only the available property is offered; the occupied one is not listed
         $response->assertSee('Casa Disponible Norte');
-        $response->assertSee('Apartamento Rentado Centro');
+        $response->assertDontSee('Apartamento Rentado Centro');
         $response->assertSee('Contacto Habilitado');
-        $response->assertSee('Sin Formulario');
     }
 }
