@@ -35,6 +35,6 @@
         </div>
         <p>Please contact management with any questions.</p>
     </div>
-    <div class="footer">Generated on {{ $generated_at->format('m/d/Y H:i') }} | Nolascorent</div>
+    <div class="footer">Generated on {{ $generated_at->format('m/d/Y H:i') }} | {{ $lease->property?->landlord?->brandName('Nolascorent') ?? 'Nolascorent' }}</div>
 </body>
 </html>

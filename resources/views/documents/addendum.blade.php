@@ -28,6 +28,6 @@
             <p><strong>New Monthly Rent:</strong> ${{ number_format($data['new_rent'],2) }}</p>
         @endif
     </div>
-    <div class="footer">Generated on {{ $generated_at->format('m/d/Y H:i') }} | Nolascorent</div>
+    <div class="footer">Generated on {{ $generated_at->format('m/d/Y H:i') }} | {{ $lease->property?->landlord?->brandName('Nolascorent') ?? 'Nolascorent' }}</div>
 </body>
 </html>

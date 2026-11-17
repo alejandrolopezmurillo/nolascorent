@@ -32,6 +32,14 @@
                 @method('PUT')
 
                 <div class="mb-4">
+                    <label for="company_name" class="form-label" x-text="currentLang === 'es' ? 'Nombre de la empresa' : 'Company name'">Nombre de la empresa</label>
+                    <input id="company_name" name="company_name" type="text" maxlength="150" value="{{ old('company_name', $owner->company_name) }}"
+                           class="form-control @error('company_name') is-invalid @enderror" placeholder="Nolasco Rentals LLC">
+                    @error('company_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <div class="form-text" x-text="currentLang === 'es' ? 'Aparece en las facturas, correos, WhatsApp y reportes de este propietario.' : 'Shown on this owner\'s receipts, emails, WhatsApp messages and reports.'">Aparece en las facturas, correos, WhatsApp y reportes de este propietario.</div>
+                </div>
+
+                <div class="mb-4">
                     <label for="email" class="form-label" x-text="currentLang === 'es' ? 'Correo electrónico' : 'Email address'">Correo electrónico</label>
                     <input id="email" name="email" type="email" value="{{ old('email', $owner->email) }}" required
                            class="form-control @error('email') is-invalid @enderror" autocapitalize="off" autocorrect="off" spellcheck="false">

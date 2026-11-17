@@ -31,6 +31,9 @@
                             {{ $tenant->full_name }}
                         </h1>
                         <div class="d-flex flex-wrap gap-3" style="font-size: 0.84rem; color: #aab4c8;">
+                            @if(filled($tenant->owner?->company_name))
+                                <span><i class="fa-solid fa-building me-1"></i>{{ $tenant->owner->company_name }}</span>
+                            @endif
                             <span><i class="fa-regular fa-envelope me-1"></i>{{ $tenant->email }}</span>
                             @if($tenant->phone)
                                 <span><i class="fa-solid fa-phone me-1"></i>{{ $tenant->phone }}</span>

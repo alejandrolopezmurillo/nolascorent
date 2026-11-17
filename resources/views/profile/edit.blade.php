@@ -34,6 +34,13 @@
                                autocapitalize="off" autocorrect="off" spellcheck="false" class="form-control @error('email') is-invalid @enderror">
                         @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
+                    <div class="col-12">
+                        <label for="company_name" class="form-label" x-text="currentLang === 'es' ? 'Nombre de la empresa' : 'Company name'">Nombre de la empresa</label>
+                        <input id="company_name" name="company_name" type="text" maxlength="150" value="{{ old('company_name', $user->company_name) }}" autocomplete="organization"
+                               class="form-control @error('company_name') is-invalid @enderror" placeholder="Nolasco Rentals LLC">
+                        @error('company_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <div class="form-text" x-text="currentLang === 'es' ? 'Aparece en sus facturas, correos, mensajes de WhatsApp y reportes. Si lo deja vacío se usa Nolasco Rent.' : 'Shown on your receipts, emails, WhatsApp messages and reports. Leave empty to use Nolasco Rent.'">Aparece en sus facturas, correos, mensajes de WhatsApp y reportes. Si lo deja vacío se usa Nolasco Rent.</div>
+                    </div>
                 </div>
 
                 <div class="d-flex align-items-center justify-content-end gap-3 mt-4">

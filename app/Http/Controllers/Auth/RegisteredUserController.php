@@ -35,12 +35,14 @@ class RegisteredUserController extends Controller
 
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'company_name' => ['nullable', 'string', 'max:150'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
         $user = new User([
             'name' => $request->name,
+            'company_name' => filled($request->company_name) ? trim($request->company_name) : null,
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);

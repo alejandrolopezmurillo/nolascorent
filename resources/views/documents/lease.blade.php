@@ -58,7 +58,7 @@
     </div>
 
     <div class="footer">
-        Generated on {{ $generated_at->format('m/d/Y H:i') }} | Document ID: Lease #{{ $lease->id }} | Nolascorent
+        Generated on {{ $generated_at->format('m/d/Y H:i') }} | Document ID: Lease #{{ $lease->id }} | {{ $lease->property?->landlord?->brandName('Nolascorent') ?? 'Nolascorent' }}
     </div>
 </body>
 </html>

@@ -1,3 +1,6 @@
+@php
+    $ownerCompany = trim((string) ($payment->lease->property->user->company_name ?? ''));
+@endphp
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -192,7 +195,11 @@
     <table class="header-table">
         <tr>
             <td style="width: 60%; vertical-align: top;">
-                <div class="brand-title">Nolasco<span style="color: #4f46e5;">rent</span> Enterprise</div>
+                @if($ownerCompany !== '')
+                    <div class="brand-title">{{ $ownerCompany }}</div>
+                @else
+                    <div class="brand-title">Nolasco<span style="color: #4f46e5;">rent</span> Enterprise</div>
+                @endif
                 <div class="brand-subtitle">Plataforma de Gestión Inmobiliaria / Real Estate PropTech</div>
                 <div style="margin-top: 10px;">
                     <div class="doc-title-es">RECIBO OFICIAL DE RECAUDACIÓN</div>
@@ -241,7 +248,7 @@
                     {{ $payment->lease->property->address }}, {{ $payment->lease->property->city }}, {{ $payment->lease->property->state }} {{ $payment->lease->property->zip }}
                 </div>
                 <div style="font-size: 9px; color: #64748b;">
-                    <strong>Propietario / Landlord:</strong> {{ $payment->lease->property->user->name ?? 'Administración NolascoRent' }}
+                    <strong>Propietario / Landlord:</strong> {{ $ownerCompany !== '' ? $ownerCompany.' — ' : '' }}{{ $payment->lease->property->user->name ?? 'Administración NolascoRent' }}
                 </div>
             </td>
             <td style="width: 2%;"></td>
@@ -409,7 +416,7 @@
 
     <!-- Legal Disclaimer -->
     <div class="legal-notice">
-        Comprobante fiscal y contable expedido de conformidad con las leyes de arrendamiento aplicables. Generado automáticamente por la plataforma NolascoRent Enterprise.<br>
+        Comprobante fiscal y contable expedido de conformidad con las leyes de arrendamiento aplicables. Emitido por {{ $ownerCompany !== '' ? $ownerCompany : 'NolascoRent Enterprise' }}.<br>
         <em>Legally binding collection voucher issued electronically pursuant to applicable tenancy legislation. System verified at {{ $verificationUrl }}.</em>
     </div>
 

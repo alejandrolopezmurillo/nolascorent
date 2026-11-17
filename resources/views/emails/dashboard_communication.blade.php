@@ -19,7 +19,11 @@
                                 <tr>
                                     <td>
                                         <div style="font-size: 22px; font-weight: 800; color: #ffffff; letter-spacing: -0.5px;">
-                                            Nolasco<span style="color: #818cf8;">rent</span>
+                                            @if(filled($companyName ?? null) && $companyName !== 'Nolascorent')
+                                                {{ $companyName }}
+                                            @else
+                                                Nolasco<span style="color: #818cf8;">rent</span>
+                                            @endif
                                         </div>
                                         <div style="font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-top: 4px;">
                                             Enterprise Real Estate Platform
@@ -64,7 +68,7 @@
                                     {{ $senderName }}
                                 </div>
                                 <div style="font-size: 12px; color: #64748b; margin-top: 2px;">
-                                    Gestor Inmobiliario / Property Management · Nolascorent
+                                    Gestor Inmobiliario / Property Management · {{ $companyName ?? 'Nolascorent' }}
                                 </div>
                                 @if($senderEmail)
                                     <div style="font-size: 12px; color: #4f46e5; margin-top: 2px;">

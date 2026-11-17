@@ -52,6 +52,7 @@ class DashboardEmailNotification extends Mailable
                 'senderName' => $this->emailData['sender_name'] ?? 'Administración Nolascorent',
                 'senderEmail' => $this->emailData['sender_email'] ?? '',
                 'templateType' => $this->emailData['template_type'] ?? 'general',
+                'companyName' => $this->emailData['company_name'] ?? 'Nolascorent',
             ],
         );
     }

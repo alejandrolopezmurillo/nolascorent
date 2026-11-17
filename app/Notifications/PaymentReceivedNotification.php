@@ -5,6 +5,7 @@ namespace App\Notifications;
 use App\Models\Lease;
 use App\Models\Payment;
 use App\Notifications\Channels\WhatsAppChannel;
+use App\Notifications\Concerns\SignsWithOwnerCompany;
 use App\Notifications\Messages\WhatsAppMessage;
 use App\Services\ReceiptService;
 use Illuminate\Bus\Queueable;
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class PaymentReceivedNotification extends Notification
 {
-    use Queueable;
+    use Queueable, SignsWithOwnerCompany;
 
     /**
      * @param  float|null  $amountReceived  the amount just received (one installment); the charge total when not given
@@ -58,6 +59,8 @@ class PaymentReceivedNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
+        $brand = $this->brandName();
+
         $name = $notifiable->first_name ?? 'inquilino';
         $amount = $this->receivedAmount();
         $property = $this->lease->property->name ?? 'su vivienda';
@@ -71,13 +74,14 @@ class PaymentReceivedNotification extends Notification
         $receiptPath = app(ReceiptService::class)->generate($this->payment, true);
 
         return (new MailMessage)
+            ->from(...$this->mailSender())
             ->subject("Recibo de pago / Payment receipt {$reference} — {$property}")
             ->greeting("Hola {$name} / Hello {$name},")
             ->line("Recibimos su pago de \${$amount} correspondiente a {$property}. {$status} Adjuntamos su recibo {$reference} en PDF.")
             ->line("We received your payment of \${$amount} for {$property}. {$statusEnglish} Your receipt {$reference} is attached as a PDF.")
             ->action('Ver recibo / View receipt', $this->receiptUrl())
             ->line('Gracias por su pago. / Thank you for your payment.')
-            ->salutation('Nolasco Rent')
+            ->salutation($brand)
             ->attach(Storage::disk('local')->path($receiptPath), [
                 'as' => 'recibo_'.$reference.'.pdf',
                 'mime' => 'application/pdf',
@@ -86,6 +90,8 @@ class PaymentReceivedNotification extends Notification
 
     public function toWhatsApp(object $notifiable): WhatsAppMessage
     {
+        $brand = $this->brandName();
+
         $name = $notifiable->first_name ?? 'inquilino';
         $amount = $this->receivedAmount();
         $property = $this->lease->property->name ?? 'su vivienda';
@@ -98,7 +104,7 @@ class PaymentReceivedNotification extends Notification
         return new WhatsAppMessage(
             text: "Hola {$name}, recibimos su pago de \${$amount} correspondiente a {$property}. {$status} Gracias por su pago.\n\n"
                 ."Hello {$name}, we received your payment of \${$amount} for {$property}. {$statusEnglish} Thank you for your payment.\n\n"
-                .'Recibo / Receipt: '.$this->receiptUrl(),
+                .'Recibo / Receipt: '.$this->receiptUrl()."\n\n— {$brand}",
             template: 'payment_received',
             parameters: [
                 'es' => [$name, $amount, $property, $status],
@@ -114,6 +120,8 @@ class PaymentReceivedNotification extends Notification
      */
     public function toArray(object $notifiable): array
     {
+        $brand = $this->brandName();
+
         return [
             'type' => 'payment_received',
             'lease_id' => $this->lease->id,

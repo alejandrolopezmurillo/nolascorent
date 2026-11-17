@@ -19,6 +19,17 @@
             @enderror
         </div>
 
+        <!-- Company Name (optional) -->
+        <div class="mb-3 input-group-corporate">
+            <label for="company_name" class="form-label small fw-semibold mb-1" style="color: var(--nr-text);"><x-tr es="Nombre de la empresa (opcional)" en="Company name (optional)" /></label>
+            <input id="company_name" class="form-control @error('company_name') is-invalid @enderror"
+                   type="text" name="company_name" value="{{ old('company_name') }}" maxlength="150" autocomplete="organization"
+                   placeholder="Nolasco Rentals LLC">
+            @error('company_name')
+                <div class="invalid-feedback d-block small mt-1">{{ $message }}</div>
+            @enderror
+        </div>
+
         <!-- Email Address -->
         <div class="mb-3 input-group-corporate">
             <label for="email" class="form-label small fw-semibold mb-1" style="color: var(--nr-text);"><span x-text="t('register_email_label')">Correo Electrónico</span>
