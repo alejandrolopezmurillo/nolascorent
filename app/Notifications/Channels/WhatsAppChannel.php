@@ -80,6 +80,10 @@ class WhatsAppChannel
 
             $hasDocumentHeader = (bool) config("services.kapso.template_documents.{$message->template}.{$language}", false);
 
+            if (config('services.kapso.template_company') && filled($message->company)) {
+                $parameters[] = (string) $message->company;
+            }
+
             $templates[] = [
                 'name' => (string) $name,
                 'language' => (string) config("services.kapso.template_languages.{$language}"),

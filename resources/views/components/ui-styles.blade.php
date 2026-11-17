@@ -504,6 +504,12 @@
     .nr-app main h5.heading-font > div > i { color: var(--nr-brand) !important; }
     .nr-app main h5.heading-font > div[style*="background"] { background: var(--nr-brand-tint) !important; }
 
+    /* Choosing which month a payment is for. */
+    .nr-step { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 999px; background: #4f46e5; color: #fff; font-size: 0.74rem; margin-right: 6px; }
+    .nr-charge-option { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--nr-line); border-radius: 12px; cursor: pointer; background: #fff; margin: 0; }
+    .nr-charge-paid { display: block; }
+    .nr-charge-option.is-selected { border-color: #6366f1; background: #eef2ff; box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15); }
+
     /* Payments received toward one monthly charge. */
     .nr-installments { border: 1px solid var(--nr-line); border-radius: 12px; padding: 14px; background: #f8fafc; }
     .nr-installment-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; padding: 10px; margin-bottom: 8px; border: 1px solid var(--nr-line); border-radius: 10px; background: #fff; }

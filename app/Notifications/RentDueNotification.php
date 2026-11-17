@@ -81,6 +81,7 @@ class RentDueNotification extends Notification
                 'es' => [$name, $property, $amount, $dueDate],
                 'en' => [$name, $property, $amount, $dueDateUs],
             ],
+            company: $brand,
         );
     }
 
