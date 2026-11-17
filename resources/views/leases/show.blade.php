@@ -176,7 +176,10 @@
                         @forelse($lease->documents as $d)
                             <div class="p-3 rounded-3 border bg-light bg-opacity-50 d-flex justify-content-between align-items-center">
                                 <div>
-                                    <div class="fw-bold text-dark small">{{ ucfirst($d->type) }}</div>
+                                    @php
+                                        [$docEs, $docEn] = ['lease' => ['Contrato de arrendamiento', 'Lease agreement'], 'addendum' => ['Adenda', 'Addendum'], 'notice' => ['Notificación', 'Notice'], 'receipt' => ['Recibo de pago', 'Payment receipt']][$d->type] ?? [ucfirst($d->type), ucfirst($d->type)];
+                                    @endphp
+                                    <div class="fw-bold text-dark small"><x-tr :es="$docEs" :en="$docEn" /></div>
                                     <div class="text-muted small" style="font-size: 0.72rem;">{{ $d->created_at->format('m/d/Y') }}</div>
                                 </div>
                                 <a href="{{ route('documents.download', $d) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 shadow-2xs" style="font-size: 0.75rem;">

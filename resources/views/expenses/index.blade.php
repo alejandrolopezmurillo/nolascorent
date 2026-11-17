@@ -75,9 +75,7 @@
                     <select name="category" class="form-select form-select-sm rounded-3">
                         <option value="" x-text="t('expenses_filter_all_categories')">Todas las categorías</option>
                         @foreach($categories as $catKey => $catData)
-                            <option value="{{ $catKey }}" {{ request('category') == $catKey ? 'selected' : '' }}>
-                                {{ $catData['label'] }} / {{ $catData['label_en'] }}
-                            </option>
+                            <option value="{{ $catKey }}" {{ request('category') == $catKey ? 'selected' : '' }} x-text="(((typeof currentLang !== 'undefined' &amp;&amp; currentLang) || (typeof lang !== 'undefined' &amp;&amp; lang) || 'es') === 'en') ? '{{ $catData['label_en'] }}' : '{{ $catData['label'] }}'">{{ $catData['label'] }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -272,9 +270,7 @@
                             </label>
                             <select name="category" required class="form-select rounded-3">
                                 @foreach($categories as $catKey => $catData)
-                                    <option value="{{ $catKey }}" {{ request('category') == $catKey ? 'selected' : '' }}>
-                                        {{ $catData['label'] }} / {{ $catData['label_en'] }}
-                                    </option>
+                                    <option value="{{ $catKey }}" {{ request('category') == $catKey ? 'selected' : '' }} x-text="(((typeof currentLang !== 'undefined' &amp;&amp; currentLang) || (typeof lang !== 'undefined' &amp;&amp; lang) || 'es') === 'en') ? '{{ $catData['label_en'] }}' : '{{ $catData['label'] }}'">{{ $catData['label'] }}</option>
                                 @endforeach
                             </select>
                         </div>

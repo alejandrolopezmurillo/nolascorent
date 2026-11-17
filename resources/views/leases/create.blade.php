@@ -92,10 +92,10 @@
                     <div class="col-md-3">
                         <label class="form-label fw-bold small text-dark"><x-tr es="Estado del Contrato" en="Lease status" /> <span class="text-danger">*</span></label>
                         <select name="status" class="form-select rounded-3">
-                            <option value="active" @selected(old('status', 'active') === 'active') x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Active' : 'Vigente (Active)'">Vigente (Active)</option>
-                            <option value="draft" @selected(old('status') === 'draft') x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Draft' : 'Borrador (Draft)'">Borrador (Draft)</option>
-                            <option value="expired" @selected(old('status') === 'expired') x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Expired' : 'Vencido (Expired)'">Vencido (Expired)</option>
-                            <option value="terminated" @selected(old('status') === 'terminated') x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Terminated' : 'Finalizado (Terminated)'">Finalizado (Terminated)</option>
+                            <option value="active" @selected(old('status', 'active') === 'active') x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Active' : 'Vigente'">Vigente</option>
+                            <option value="draft" @selected(old('status') === 'draft') x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Draft' : 'Borrador'">Borrador</option>
+                            <option value="expired" @selected(old('status') === 'expired') x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Expired' : 'Vencido'">Vencido</option>
+                            <option value="terminated" @selected(old('status') === 'terminated') x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Terminated' : 'Finalizado'">Finalizado</option>
                         </select>
                     </div>
 

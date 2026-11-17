@@ -631,9 +631,7 @@
                             </label>
                             <select name="category" required class="form-select rounded-3">
                                 @foreach($expenseCategories as $catKey => $catData)
-                                    <option value="{{ $catKey }}">
-                                        {{ $catData['label'] }} / {{ $catData['label_en'] }}
-                                    </option>
+                                    <option value="{{ $catKey }}" x-text="(((typeof currentLang !== 'undefined' &amp;&amp; currentLang) || (typeof lang !== 'undefined' &amp;&amp; lang) || 'es') === 'en') ? '{{ $catData['label_en'] }}' : '{{ $catData['label'] }}'">{{ $catData['label'] }}</option>
                                 @endforeach
                             </select>
                         </div>
