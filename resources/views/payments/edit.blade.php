@@ -26,7 +26,7 @@
 
                 <div class="row g-4">
                     <div class="col-12">
-                        <label class="form-label fw-bold small text-dark">Contrato de Arrendamiento Asignado <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small text-dark"><span x-text="currentLang === 'es' ? 'Contrato' : 'Lease'">Contrato</span> <span class="text-danger">*</span></label>
                         <select name="lease_id" class="form-select rounded-3 @error('lease_id') is-invalid @enderror" required>
                             @foreach($leases as $l)
                                 <option value="{{ $l->id }}" @selected(old('lease_id', $payment->lease_id) == $l->id)>
@@ -38,7 +38,7 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label class="form-label fw-bold small text-dark">Monto / Renta ($ USD) <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small text-dark"><span x-text="currentLang === 'es' ? 'Renta del mes ($ USD)' : 'Monthly rent ($ USD)'">Renta del mes ($ USD)</span> <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text">$</span>
                             <input type="number" step="0.01" name="amount" value="{{ old('amount', $payment->amount) }}" class="form-control rounded-end-3 @error('amount') is-invalid @enderror" required>
@@ -47,34 +47,40 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label class="form-label fw-bold small text-dark">Estado del Pago <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small text-dark"><span x-text="currentLang === 'es' ? 'Estado' : 'Status'">Estado</span> <span class="text-danger">*</span></label>
+                        @if($payment->installments->isNotEmpty())
+                            <div class="small text-muted mb-1">
+                                <span x-text="currentLang === 'es' ? 'Este cobro tiene pagos registrados; el estado se calcula con ellos.' : 'This charge has recorded payments; the status follows them.'">Este cobro tiene pagos registrados; el estado se calcula con ellos.</span>
+                                <a href="{{ route('payments.show', $payment) }}#abonos" x-text="currentLang === 'es' ? 'Ver pagos' : 'View payments'">Ver pagos</a>
+                            </div>
+                        @endif
                         <select name="status" class="form-select rounded-3">
-                            <option value="pending" @selected(old('status', $payment->status) === 'pending')>Pendiente (Pending)</option>
-                            <option value="paid" @selected(old('status', $payment->status) === 'paid')>Pagado / Acreditado (Paid)</option>
-                            <option value="partial" @selected(old('status', $payment->status) === 'partial')>Abono Parcial (Partial)</option>
-                            <option value="overdue" @selected(old('status', $payment->status) === 'overdue')>Vencido en Mora (Overdue)</option>
+                            <option value="pending" @selected(old('status', $payment->status) === 'pending')>Pendiente / Pending</option>
+                            <option value="paid" @selected(old('status', $payment->status) === 'paid')>Pagado / Paid</option>
+                            <option value="partial" @selected(old('status', $payment->status) === 'partial')>Abono parcial / Partial</option>
+                            <option value="overdue" @selected(old('status', $payment->status) === 'overdue')>Vencido / Overdue</option>
                         </select>
                     </div>
 
                     <div class="col-md-6">
-                        <label class="form-label fw-bold small text-dark">Fecha de Vencimiento <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small text-dark"><span x-text="currentLang === 'es' ? 'Vencimiento' : 'Due date'">Vencimiento</span> <span class="text-danger">*</span></label>
                         <input type="date" name="due_date" value="{{ old('due_date', $payment->due_date->format('Y-m-d')) }}" class="form-control rounded-3 @error('due_date') is-invalid @enderror" required>
                         @error('due_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
                     <div class="col-md-6">
-                        <label class="form-label fw-bold small text-dark">Fecha Efectiva de Pago</label>
+                        <label class="form-label fw-bold small text-dark" x-text="currentLang === 'es' ? 'Fecha de pago' : 'Payment date'">Fecha de pago</label>
                         <input type="date" name="payment_date" value="{{ old('payment_date', $payment->payment_date?->format('Y-m-d')) }}" class="form-control rounded-3 @error('payment_date') is-invalid @enderror">
                         @error('payment_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
                     <div class="col-md-6">
-                        <label class="form-label fw-bold small text-dark">Método de Pago</label>
+                        <label class="form-label fw-bold small text-dark" x-text="currentLang === 'es' ? 'Método de pago' : 'Payment method'">Método de pago</label>
                         <input name="method" value="{{ old('method', $payment->method) }}" placeholder="Transferencia ACH, Efectivo, Tarjeta..." class="form-control rounded-3">
                     </div>
 
                     <div class="col-12">
-                        <label class="form-label fw-bold small text-dark">Notas / Referencia Bancaria</label>
+                        <label class="form-label fw-bold small text-dark" x-text="currentLang === 'es' ? 'Notas' : 'Notes'">Notas</label>
                         <textarea name="notes" rows="3" class="form-control rounded-3">{{ old('notes', $payment->notes) }}</textarea>
                     </div>
 
@@ -104,9 +110,9 @@
                 </div>
 
                 <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-                    <a href="{{ route('payments.index') }}" class="btn btn-light border px-4 rounded-3">Cancelar</a>
+                    <a href="{{ route('payments.index') }}" class="btn btn-light border px-4 rounded-3" x-text="currentLang === 'es' ? 'Cancelar' : 'Cancel'">Cancelar</a>
                     <button type="submit" class="btn btn-primary px-4 rounded-3" style="background: #4f46e5; border-color: #4f46e5;">
-                        <i class="fa-solid fa-check me-1"></i> Guardar Cambios
+                        <i class="fa-solid fa-check me-1"></i> <span x-text="currentLang === 'es' ? 'Guardar cambios' : 'Save changes'">Guardar cambios</span>
                     </button>
                 </div>
             </form>

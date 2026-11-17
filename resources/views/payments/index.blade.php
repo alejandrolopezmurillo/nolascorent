@@ -152,7 +152,12 @@
                                     </div>
                                     @if($p->late_fee_applied > 0)
                                         <div class="text-muted" style="font-size: 0.68rem;">
-                                            ${{ number_format($p->amount, 0) }} + ${{ number_format($p->late_fee_applied, 0) }} mora
+                                            ${{ number_format($p->amount, 0) }} + ${{ number_format($p->late_fee_applied, 0) }} <span x-text="currentLang === 'es' ? 'mora' : 'late fee'">mora</span>
+                                        </div>
+                                    @endif
+                                    @if($p->installments->isNotEmpty() && $p->balanceDue() > 0)
+                                        <div class="text-emerald-700 fw-semibold" style="font-size: 0.72rem;">
+                                            <span x-text="currentLang === 'es' ? 'Recibido' : 'Received'">Recibido</span> ${{ number_format($p->amountPaid(), 2) }} · <span x-text="currentLang === 'es' ? 'Falta' : 'Owed'">Falta</span> ${{ number_format($p->balanceDue(), 2) }}
                                         </div>
                                     @endif
                                 </td>
@@ -163,12 +168,16 @@
 
                                 <td class="text-end pe-4" onclick="event.stopPropagation()">
                                     <div class="d-inline-flex gap-1.5 flex-nowrap">
+                                        @if($p->balanceDue() > 0)
+                                            <a href="{{ route('payments.show', $p) }}#abonos" class="nr-icon-btn is-success" :title="currentLang === 'es' ? 'Agregar pago' : 'Add payment'" aria-label="Agregar pago"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+                                        @endif
                                         @if($p->status !== 'paid')
                                             <form method="POST" action="{{ route('payments.sendReminder', $p) }}" class="d-inline">
                                                 @csrf
                                                 <button type="submit" class="nr-icon-btn" title="Enviar recordatorio bilingüe Nolasco Rent al inquilino" aria-label="Recordar"><i class="fa-regular fa-bell" aria-hidden="true"></i></button>
                                             </form>
-                                        @else
+                                        @endif
+                                        @if(in_array($p->status, ['paid', 'partial'], true))
                                             <form method="POST" action="{{ route('payments.sendReceipt', $p) }}" class="d-inline" onsubmit="return confirm('¿Enviar la factura al inquilino por correo y WhatsApp? / Send the receipt to the tenant by email and WhatsApp?')">
                                                 @csrf
                                                 <button type="submit" class="nr-icon-btn is-success" :title="currentLang === 'es' ? 'Enviar factura' : 'Send receipt'" aria-label="Enviar factura"><i class="fa-regular fa-paper-plane" aria-hidden="true"></i></button>

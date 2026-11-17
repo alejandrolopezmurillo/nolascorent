@@ -46,7 +46,7 @@ class BalanceCalculator
     {
         $lease->loadMissing('payments');
 
-        return round($lease->payments->where('status', 'paid')->sum(fn ($p) => (float) $p->amount + (float) $p->late_fee_applied), 2);
+        return round($lease->payments->sum(fn ($p) => $p->amountPaid()), 2);
     }
 
     public function balance(Lease $lease): float

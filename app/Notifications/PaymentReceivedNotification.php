@@ -20,7 +20,15 @@ class PaymentReceivedNotification extends Notification
 {
     use Queueable;
 
-    public function __construct(public Lease $lease, public Payment $payment, public float $outstandingBalance) {}
+    /**
+     * @param  float|null  $amountReceived  the amount just received (one installment); the charge total when not given
+     */
+    public function __construct(public Lease $lease, public Payment $payment, public float $outstandingBalance, public ?float $amountReceived = null) {}
+
+    private function receivedAmount(): string
+    {
+        return number_format($this->amountReceived ?? $this->payment->totalAmount(), 2);
+    }
 
     /**
      * @return list<string>
@@ -51,7 +59,7 @@ class PaymentReceivedNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $name = $notifiable->first_name ?? 'inquilino';
-        $amount = number_format($this->payment->totalAmount(), 2);
+        $amount = $this->receivedAmount();
         $property = $this->lease->property->name ?? 'su vivienda';
         $reference = $this->payment->receiptReference();
         $balance = number_format($this->outstandingBalance, 2);
@@ -79,7 +87,7 @@ class PaymentReceivedNotification extends Notification
     public function toWhatsApp(object $notifiable): WhatsAppMessage
     {
         $name = $notifiable->first_name ?? 'inquilino';
-        $amount = number_format($this->payment->totalAmount(), 2);
+        $amount = $this->receivedAmount();
         $property = $this->lease->property->name ?? 'su vivienda';
         $balance = number_format($this->outstandingBalance, 2);
 
@@ -108,7 +116,7 @@ class PaymentReceivedNotification extends Notification
             'type' => 'payment_received',
             'lease_id' => $this->lease->id,
             'payment_id' => $this->payment->id,
-            'amount' => $this->payment->totalAmount(),
+            'amount' => $this->amountReceived ?? $this->payment->totalAmount(),
             'outstanding_balance' => $this->outstandingBalance,
         ];
     }

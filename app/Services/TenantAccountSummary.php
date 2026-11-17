@@ -32,7 +32,7 @@ class TenantAccountSummary
     }
 
     /**
-     * Amount owed for a charge today, including the late fee the lease sets.
+     * Amount owed for a charge today, including the late fee the lease sets, minus what was already received.
      */
     public function amountOwed(Lease $lease, Payment $payment): float
     {
@@ -41,7 +41,9 @@ class TenantAccountSummary
             $this->lateFees->calculate($lease, Carbon::parse($payment->due_date), Carbon::now()),
         );
 
-        return round((float) $payment->amount + $lateFee, 2);
+        $received = $payment->installments->isNotEmpty() ? $payment->amountPaid() : 0.0;
+
+        return max(0.0, round((float) $payment->amount + $lateFee - $received, 2));
     }
 
     /**
@@ -142,10 +144,13 @@ class TenantAccountSummary
 
         foreach ($overdue as $payment) {
             $total = $this->amountOwed($lease, $payment);
-            $lateFee = round($total - (float) $payment->amount, 2);
+            $received = $payment->installments->isNotEmpty() ? $payment->amountPaid() : 0.0;
+            $lateFee = round($total + $received - (float) $payment->amount, 2);
             $line = ($isSpanish ? '- Venció el ' : '- Due ').$date($payment->due_date).': '.$money($total);
 
-            if ($lateFee > 0) {
+            if ($received > 0) {
+                $line .= $isSpanish ? ' (ya abonó '.$money($received).')' : ' (already paid '.$money($received).')';
+            } elseif ($lateFee > 0) {
                 $line .= $isSpanish ? ' (incluye '.$money($lateFee).' de mora)' : ' (includes a '.$money($lateFee).' late fee)';
             }
 
@@ -153,7 +158,7 @@ class TenantAccountSummary
         }
 
         foreach ($upcoming as $payment) {
-            $lines[] = ($isSpanish ? '- Vence el ' : '- Upcoming ').$date($payment->due_date).': '.$money((float) $payment->amount);
+            $lines[] = ($isSpanish ? '- Vence el ' : '- Upcoming ').$date($payment->due_date).': '.$money($payment->balanceDue());
         }
 
         $owed = $this->outstandingBalance($lease);

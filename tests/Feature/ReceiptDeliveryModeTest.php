@@ -75,7 +75,7 @@ class ReceiptDeliveryModeTest extends TestCase
         Notification::assertSentTo($this->tenant, PaymentReceivedNotification::class,
             fn (PaymentReceivedNotification $notification, array $channels): bool => in_array('mail', $channels, true)
                 && in_array(WhatsAppChannel::class, $channels, true));
-        $this->assertStringContainsString('Factura enviada automáticamente por correo (elena@example.com) y WhatsApp', session('success'));
+        $this->assertStringContainsString('Factura enviada por / Receipt sent by correo/email (elena@example.com) + WhatsApp', session('success'));
     }
 
     public function test_manual_mode_does_not_send_anything_when_a_payment_is_recorded(): void
@@ -98,7 +98,7 @@ class ReceiptDeliveryModeTest extends TestCase
         $this->actingAs($this->landlord)->from(route('payments.show', $payment))
             ->post(route('payments.sendReceipt', $payment))
             ->assertRedirect(route('payments.show', $payment))
-            ->assertSessionHas('success', 'Factura enviada por correo (elena@example.com) y WhatsApp.');
+            ->assertSessionHas('success', 'Factura enviada por / Receipt sent by correo/email (elena@example.com) + WhatsApp.');
 
         Notification::assertSentToTimes($this->tenant, PaymentReceivedNotification::class, 1);
     }
