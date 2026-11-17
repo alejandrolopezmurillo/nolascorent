@@ -18,6 +18,10 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:300,400,500,600,700,800&family=outfit:400,500,600,700,800&display=swap" rel="stylesheet" />
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
@@ -474,192 +478,338 @@
             .lp-cta { padding: 64px 0; }
         }
     </style>
+
+    <style>
+        /* Landing: a doorway and a key. Archivo, condensed for signage, regular for reading. */
+        :root {
+            --lpx-ink: #12343b;
+            --lpx-ink-2: #0c262c;
+            --lpx-stone: #eef2ef;
+            --lpx-paper: #ffffff;
+            --lpx-brass: #c2902f;
+            --lpx-brass-dark: #9c7224;
+            --lpx-text: #22313a;
+            --lpx-muted: #5d6c70;
+            --lpx-line: #d5dcd8;
+            --lpx-ok: #2f7d57;
+        }
+        body { background: var(--lpx-stone); color: var(--lpx-text); font-family: 'Archivo', 'Plus Jakarta Sans', system-ui, sans-serif; font-variation-settings: 'wdth' 100; }
+        .lpx-display, .lpx-h2, .lpx-logo, .lpx-home-price, .lpx-steps h3, .lpx-plate strong {
+            font-family: 'Archivo', system-ui, sans-serif; font-stretch: 72%; font-variation-settings: 'wdth' 72;
+        }
+
+        /* Buttons */
+        .lpx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid transparent; border-radius: 10px; padding: 12px 20px; font-weight: 650; font-size: 0.96rem; line-height: 1.2; text-decoration: none; cursor: pointer; transition: background-color .15s ease, color .15s ease, border-color .15s ease; white-space: nowrap; }
+        .lpx-btn.is-sm { padding: 8px 14px; font-size: 0.86rem; }
+        .lpx-btn.is-ink { background: var(--lpx-ink); color: #fff; }
+        .lpx-btn.is-ink:hover { background: var(--lpx-ink-2); color: #fff; }
+        .lpx-btn.is-brass { background: var(--lpx-brass); color: #1d1405; }
+        .lpx-btn.is-brass:hover { background: #d3a043; color: #1d1405; }
+        .lpx-btn.is-ghost { border-color: rgba(255,255,255,.45); color: #fff; background: transparent; }
+        .lpx-btn.is-ghost:hover { border-color: #fff; color: #fff; }
+        .lpx-btn.is-line { border-color: var(--lpx-line); color: var(--lpx-ink); background: transparent; }
+        .lpx-btn.is-line:hover { border-color: var(--lpx-ink); }
+        .lpx-btn.is-quiet { padding: 10px 12px; color: var(--lpx-muted); background: transparent; }
+        .lpx-btn.is-quiet:hover { color: var(--lpx-ink); }
+        .lpx-btn:focus-visible, .lpx-nav a:focus-visible, .lpx-key input:focus-visible, .lpx-footer a:focus-visible { outline: 3px solid var(--lpx-brass); outline-offset: 2px; }
+
+        /* Navigation */
+        .lpx-nav { background: rgba(238, 242, 239, .92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--lpx-line); }
+        .lpx-nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; }
+        .lpx-logo { font-weight: 800; font-size: 1.55rem; letter-spacing: -0.01em; color: var(--lpx-ink); text-decoration: none; line-height: 1; }
+        .lpx-logo span { color: var(--lpx-brass-dark); }
+        .lpx-logo.is-light { color: #fff; }
+        .lpx-logo.is-light span { color: var(--lpx-brass); }
+        .lpx-nav-links { gap: 28px; }
+        .lpx-nav-links a { color: var(--lpx-text); text-decoration: none; font-weight: 550; font-size: 0.95rem; }
+        .lpx-nav-links a:hover { color: var(--lpx-ink); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; text-decoration-color: var(--lpx-brass); }
+        .lpx-nav-actions { display: flex; align-items: center; gap: 14px; }
+        .lpx-owner-link { color: var(--lpx-muted); text-decoration: none; font-weight: 550; font-size: 0.9rem; }
+        .lpx-owner-link:hover { color: var(--lpx-ink); }
+        .lang-toggle-btn { border-color: var(--lpx-line) !important; }
+        .lang-option.active { background: var(--lpx-ink) !important; color: #fff !important; }
+
+        /* Hero */
+        .lpx-hero { padding: clamp(40px, 7vw, 96px) 0 clamp(56px, 8vw, 112px); }
+        .lpx-display { font-weight: 800; font-size: clamp(2.7rem, 6.2vw, 5.4rem); line-height: 0.98; letter-spacing: -0.02em; color: var(--lpx-ink); margin: 0 0 22px; max-width: 15ch; }
+        .lpx-hero-sub { font-size: clamp(1.05rem, 1.5vw, 1.25rem); line-height: 1.55; color: var(--lpx-muted); max-width: 46ch; margin: 0 0 34px; }
+
+        /* The key: a brass tag with a ring hole, holding the tenant ID field */
+        .lpx-key { position: relative; display: flex; align-items: stretch; max-width: 580px; background: var(--lpx-paper); border: 1.5px solid var(--lpx-ink); border-radius: 18px 14px 14px 18px; box-shadow: 6px 6px 0 var(--lpx-brass); }
+        .lpx-key-ring { flex: 0 0 64px; display: flex; align-items: center; justify-content: center; border-right: 1.5px dashed var(--lpx-line); }
+        .lpx-key-ring i { font-size: 1.35rem; color: var(--lpx-brass); transform: rotate(-35deg); }
+        .lpx-key-body { flex: 1; padding: 14px 14px 14px 18px; min-width: 0; }
+        .lpx-key-label { display: block; font-size: 0.82rem; font-weight: 650; color: var(--lpx-muted); margin-bottom: 4px; }
+        .lpx-key-row { display: flex; gap: 10px; align-items: center; }
+        .lpx-key-row input { flex: 1; min-width: 0; border: 0; background: transparent; font-size: 1.35rem; font-weight: 650; letter-spacing: 0.04em; color: var(--lpx-ink); padding: 6px 0; }
+        .lpx-key-row input::placeholder { color: #9aa6a9; font-weight: 500; letter-spacing: 0; font-size: 1.05rem; }
+        .lpx-key-row input:focus { outline: none; }
+        .lpx-key:focus-within { box-shadow: 6px 6px 0 var(--lpx-brass), 0 0 0 4px rgba(194, 144, 47, .25); }
+        .lpx-key-help { margin: 18px 0 0; font-size: 0.92rem; color: var(--lpx-muted); }
+
+        /* The doorway: the photo cut as an arch, with an address plate */
+        .lpx-door { position: relative; margin: 0 auto; max-width: 440px; aspect-ratio: 4 / 5; border-radius: 999px 999px 18px 18px; overflow: hidden; border: 10px solid var(--lpx-paper); outline: 1.5px solid var(--lpx-line); background: var(--lpx-ink); }
+        .lpx-door img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .lpx-plate { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--lpx-brass); color: #1d1405; border-radius: 8px; padding: 8px 16px; text-align: center; white-space: nowrap; box-shadow: inset 0 0 0 2px rgba(29, 20, 5, .25); }
+        .lpx-plate strong { display: block; font-size: 1.6rem; line-height: 1; font-weight: 800; }
+        .lpx-plate span { font-size: 0.78rem; font-weight: 650; }
+
+        /* One orchestrated load reveal for the hero only */
+        @media (prefers-reduced-motion: no-preference) {
+            .lpx-reveal { animation: lpx-rise .7s cubic-bezier(.2, .7, .2, 1) both; }
+            .lpx-hero .lpx-reveal:nth-child(2) { animation-delay: .08s; }
+            .lpx-hero .lpx-reveal:nth-child(3) { animation-delay: .16s; }
+            .lpx-hero .lpx-reveal:nth-child(4) { animation-delay: .22s; }
+            .lpx-door.lpx-reveal { animation-delay: .12s; }
+        }
+        @keyframes lpx-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+        /* Sections */
+        .lpx-section { padding: clamp(56px, 8vw, 104px) 0; }
+        .lpx-section.is-paper { background: var(--lpx-paper); }
+        .lpx-h2 { font-weight: 800; font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.02; letter-spacing: -0.015em; color: var(--lpx-ink); margin: 0 0 14px; max-width: 16ch; }
+        .lpx-lead { font-size: 1.06rem; line-height: 1.6; color: var(--lpx-muted); max-width: 44ch; }
+
+        /* Steps: a true sequence, so numbered */
+        .lpx-steps { list-style: none; counter-reset: lpx-step; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1.5px solid var(--lpx-ink); }
+        .lpx-steps li { counter-increment: lpx-step; padding: 22px 22px 6px 0; }
+        .lpx-steps li + li { padding-left: 22px; border-left: 1px solid var(--lpx-line); }
+        .lpx-steps li::before { content: counter(lpx-step); display: block; font-family: 'Archivo', sans-serif; font-stretch: 72%; font-variation-settings: 'wdth' 72; font-weight: 800; font-size: 3.2rem; line-height: 1; color: var(--lpx-brass); margin-bottom: 14px; }
+        .lpx-steps h3 { font-size: 1.45rem; font-weight: 800; color: var(--lpx-ink); margin: 0 0 6px; }
+        .lpx-steps p { color: var(--lpx-muted); margin: 0; line-height: 1.55; }
+
+        /* What you can do: a plain list, not cards */
+        .lpx-rows { list-style: none; margin: 0; padding: 0; }
+        .lpx-rows li { display: flex; gap: 18px; align-items: flex-start; padding: 22px 0; border-bottom: 1px solid var(--lpx-line); }
+        .lpx-rows li:first-child { border-top: 1.5px solid var(--lpx-ink); }
+        .lpx-row-icon { flex: 0 0 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--lpx-paper); border: 1px solid var(--lpx-line); color: var(--lpx-ink); font-size: 1.1rem; }
+        .lpx-rows h3 { font-size: 1.12rem; font-weight: 700; color: var(--lpx-ink); margin: 0 0 4px; }
+        .lpx-rows p { margin: 0; color: var(--lpx-muted); line-height: 1.55; max-width: 60ch; }
+
+        /* Homes */
+        .lpx-homes-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 32px; }
+        .lpx-filters { display: flex; gap: 10px; flex-wrap: nowrap; align-items: center; }
+        .lpx-filters .form-select { min-width: 210px; flex-shrink: 0; border-radius: 10px; border-color: var(--lpx-line); font-weight: 550; }
+        .lpx-home { height: 100%; display: flex; flex-direction: column; background: var(--lpx-paper); border: 1px solid var(--lpx-line); border-radius: 16px; overflow: hidden; }
+        .lpx-home-photo { position: relative; aspect-ratio: 4 / 3; background: var(--lpx-stone); }
+        .lpx-home-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .lpx-home-photo .nr-photo-fallback { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #9aa6a9; font-size: 2rem; }
+        .lpx-home-status { position: absolute; left: 12px; top: 12px; background: rgba(18, 52, 59, .88); color: #fff; font-size: 0.78rem; font-weight: 650; border-radius: 999px; padding: 5px 11px; }
+        .lpx-home-status.is-available { background: var(--lpx-ok); }
+        .lpx-home-body { padding: 18px 18px 18px; display: flex; flex-direction: column; flex: 1; }
+        .lpx-home-price { font-size: 2rem; font-weight: 800; line-height: 1; color: var(--lpx-ink); }
+        .lpx-home-price span { font-size: 0.95rem; font-weight: 600; color: var(--lpx-muted); margin-left: 3px; }
+        .lpx-home-name { font-size: 1.08rem; font-weight: 700; color: var(--lpx-text); margin: 10px 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lpx-home-place { margin: 0; color: var(--lpx-muted); font-size: 0.94rem; }
+        .lpx-home-meta { display: flex; gap: 14px; flex-wrap: wrap; margin: 12px 0 16px; padding-top: 12px; border-top: 1px solid var(--lpx-line); font-size: 0.9rem; color: var(--lpx-text); }
+        .lpx-home-meta i { color: var(--lpx-muted); margin-right: 3px; }
+        .lpx-home .lpx-btn { margin-top: auto; }
+        .lpx-empty { text-align: center; padding: 56px 16px; color: var(--lpx-muted); border: 1.5px dashed var(--lpx-line); border-radius: 16px; }
+        .lpx-empty i { font-size: 2rem; margin-bottom: 10px; color: #9aa6a9; }
+
+        /* Owners */
+        .lpx-owners { background: var(--lpx-ink); color: #d7e2e0; padding: clamp(48px, 6vw, 80px) 0; }
+        .lpx-owners-inner { display: flex; justify-content: space-between; align-items: center; gap: 28px; flex-wrap: wrap; }
+        .lpx-owners p { margin: 0; font-size: 1.06rem; max-width: 52ch; }
+        .lpx-owners-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+        /* Footer */
+        .lpx-footer { background: var(--lpx-ink-2); color: #c4d2cf; padding: 48px 0 28px; }
+        .lpx-footer-top { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 32px; align-items: start; padding-bottom: 28px; border-bottom: 1px solid rgba(255,255,255,.12); }
+        .lpx-footer-desc { margin: 12px 0 0; font-size: 0.92rem; line-height: 1.6; max-width: 46ch; }
+        .lpx-footer-links { display: grid; grid-template-columns: repeat(2, max-content); gap: 10px 32px; }
+        .lpx-footer a { color: #fff; text-decoration: none; }
+        .lpx-footer a:hover { color: var(--lpx-brass); }
+        .lpx-footer-bottom { display: flex; gap: 20px; flex-wrap: wrap; padding-top: 20px; font-size: 0.84rem; }
+        .lpx-footer-bottom a { color: var(--lpx-brass); font-weight: 650; }
+
+        /* The WhatsApp assistant in the landing palette */
+        .nr-assistant-launcher, .nr-assistant-avatar.is-small { background: var(--lpx-ink) !important; box-shadow: 0 10px 24px rgba(18, 52, 59, .35) !important; }
+        .nr-assistant-head { background: var(--lpx-ink) !important; }
+        .nr-assistant svg circle[fill^="url"] { fill: var(--lpx-ink); }
+        .nr-assistant svg path[stroke="#4f46e5"] { stroke: var(--lpx-ink); }
+        .nr-assistant svg circle[fill="#facc15"] { fill: var(--lpx-brass); }
+
+        @media (max-width: 991.98px) {
+            .lpx-display { max-width: none; }
+            .lpx-filters { flex-wrap: wrap; }
+            .lpx-door { max-width: 360px; }
+            .lpx-steps { grid-template-columns: 1fr; }
+            .lpx-steps li, .lpx-steps li + li { padding: 20px 0; border-left: 0; border-bottom: 1px solid var(--lpx-line); }
+            .lpx-footer-top { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 575.98px) {
+            .lpx-key { box-shadow: 4px 4px 0 var(--lpx-brass); }
+            .lpx-key-ring { flex-basis: 44px; }
+            .lpx-key-row { flex-direction: column; align-items: stretch; }
+            .lpx-key-row .lpx-btn { width: 100%; }
+            .lpx-filters, .lpx-filters .form-select { width: 100%; }
+            .lpx-owner-link { display: none; }
+            .lpx-door { aspect-ratio: 1 / 1; border-radius: 999px 999px 16px 16px; max-width: 300px; }
+        }
+    </style>
 </head>
 <body x-data="landingApp()">
 
-    <!-- Enterprise Glass Navigation -->
-    <nav class="glass-navbar sticky-top">
-        <div class="container py-3">
-            <div class="d-flex justify-content-between align-items-center">
-                <!-- Brand Logo -->
-                <a href="/" class="d-flex align-items-center text-decoration-none">
-                    <div class="heading-font fw-bold" style="font-size: 1.35rem; color: #0f172a; letter-spacing: -0.03em; line-height: 1.1;">
-                        Nolasco<span style="color: #4f46e5;">rent</span>
-                    </div>
-                </a>
+    <!-- Navigation -->
+    <nav class="lpx-nav sticky-top" aria-label="Principal">
+        <div class="container lpx-nav-inner">
+            <a href="/" class="lpx-logo" aria-label="Nolascorent">Nolasco<span>rent</span></a>
 
-                <!-- Desktop Navigation Links -->
-                <div class="d-none d-lg-flex align-items-center gap-4">
-                    <a href="#portal" class="text-decoration-none fw-semibold small" style="color: #475569;" x-text="t('nav_portal')">Portal Inquilino</a>
-                    <a href="#portfolio" class="text-decoration-none fw-semibold small" style="color: #475569;" x-text="t('nav_properties')">Inmuebles</a>
-                    <a href="#platform" class="text-decoration-none fw-semibold small" style="color: #475569;" x-text="t('nav_benefits')">Beneficios</a>
-                    <a href="#" data-bs-toggle="modal" data-bs-target="#contactModal" class="text-decoration-none fw-semibold small" style="color: #475569;" x-text="t('nav_contact')">Contacto</a>
+            <div class="lpx-nav-links d-none d-lg-flex">
+                <a href="#portal" x-text="t('nav_portal')">Portal Inquilino</a>
+                <a href="#portfolio" x-text="t('nav_properties')">Inmuebles</a>
+                <a href="#platform" x-text="t('nav_benefits')">Beneficios</a>
+                <a href="#" data-bs-toggle="modal" data-bs-target="#contactModal" x-text="t('nav_contact')">Contacto</a>
+            </div>
+
+            <div class="lpx-nav-actions">
+                <div class="lang-toggle-btn" @click="toggleLanguage()" role="button" :title="lang === 'es' ? 'Switch to English' : 'Cambiar a Español'">
+                    <span class="lang-option" :class="{ 'active': lang === 'es' }">ES</span>
+                    <span class="lang-option" :class="{ 'active': lang === 'en' }">EN</span>
                 </div>
-
-                <!-- Right Action Controls -->
-                <div class="d-flex align-items-center gap-3">
-                    <!-- Quick Tenant Token Access in Navbar -->
-                    <button type="button" class="btn btn-sm btn-outline-dark fw-bold rounded-pill px-3 py-1.5 d-none d-md-inline-flex align-items-center gap-1.5" data-bs-toggle="modal" data-bs-target="#tenantAccessModal">
-                        <i class="fa-solid fa-key text-indigo-600"></i>
-                        <span x-text="t('nav_tenant_token_btn_short')">Mi Portal</span>
-                    </button>
-
-                    <!-- Bilingual Language Switcher -->
-                    <div class="lang-toggle-btn" @click="toggleLanguage()" role="button" :title="lang === 'es' ? 'Switch to English' : 'Cambiar a Español'">
-                        <span class="lang-option" :class="{ 'active': lang === 'es' }">ES</span>
-                        <span class="lang-option" :class="{ 'active': lang === 'en' }">EN</span>
-                    </div>
-
-                    <!-- Auth Controls (Discreet for Property Owners / Staff) -->
-                    @if (Route::has('login'))
-                        @auth
-                            <a href="{{ url('/dashboard') }}" class="btn-corp-primary text-sm py-2 px-3">
-                                <i class="fa-solid fa-gauge-high"></i>
-                                <span x-text="t('btn_dashboard')">Dashboard</span>
-                            </a>
-                        @else
-                            <a href="{{ route('login') }}" class="btn btn-link text-decoration-none text-muted text-xs p-1" title="Acceso para propietarios y administradores" :title="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Sign in for owners and administrators' : 'Acceso para propietarios y administradores'">
-                                <i class="fa-solid fa-user-tie me-1"></i><span x-text="t('btn_landlord_login')">Propietarios</span>
-                            </a>
-                        @endauth
-                    @endif
-                </div>
+                @if (Route::has('login'))
+                    @auth
+                        <a href="{{ url('/dashboard') }}" class="lpx-btn is-ink is-sm">
+                            <i class="fa-solid fa-gauge-high" aria-hidden="true"></i>
+                            <span x-text="t('btn_dashboard')">Dashboard</span>
+                        </a>
+                    @else
+                        <a href="{{ route('login') }}" class="lpx-owner-link" title="Acceso para propietarios y administradores" :title="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Sign in for owners and administrators' : 'Acceso para propietarios y administradores'">
+                            <span x-text="t('btn_landlord_login')">Propietarios</span>
+                        </a>
+                    @endauth
+                @endif
             </div>
         </div>
     </nav>
 
-    <!-- Hero: the photograph carries the mood, the access field is the one action -->
-    <header id="hero" class="hero-mesh position-relative">
-        <div class="container position-relative" style="z-index: 2;">
-            <div class="lp-hero-inner text-center mx-auto">
-                <h1 class="heading-font text-white lp-hero-title">
-                    <span x-text="t('hero_title_1')">Tu hogar en línea,</span><br>
-                    <span x-text="t('hero_title_2')">sin contraseñas ni complicaciones.</span>
-                </h1>
+    <!-- Hero: a doorway and a key -->
+    <header id="hero" class="lpx-hero">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-7">
+                    <h1 class="lpx-display lpx-reveal" x-text="t('lp_hero_title')">Tu casa, tus pagos y tus recibos en un solo lugar.</h1>
+                    <p class="lpx-hero-sub lpx-reveal" x-text="t('lp_hero_sub')">Entra con el ID que te dio tu arrendador. Sin contraseñas.</p>
 
-                <p class="lp-hero-sub mx-auto" x-text="t('hero_subtitle')">
-                    Consulta tu estado de cuenta, descarga tus contratos oficiales, revisa tus recibos y solicita mantenimiento directamente con tu enlace seguro y confidencial.
-                </p>
+                    <form @submit.prevent="accessTenantPortal()" class="lpx-key lpx-reveal" aria-labelledby="lpx-key-label">
+                        <span class="lpx-key-ring" aria-hidden="true"><i class="fa-solid fa-key"></i></span>
+                        <div class="lpx-key-body">
+                            <label id="lpx-key-label" for="hero-tenant-id" class="lpx-key-label" x-text="t('lp_key_label')">ID de inquilino</label>
+                            <div class="lpx-key-row">
+                                <input id="hero-tenant-id" type="text" x-model="tenantTokenInput" required autocomplete="off" inputmode="text" :placeholder="t('modal_token_placeholder')">
+                                <button type="submit" class="lpx-btn is-ink">
+                                    <span x-text="t('lp_key_btn')">Abrir mi portal</span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    <p class="lpx-key-help lpx-reveal" x-text="t('lp_key_help')">¿No tienes tu ID? Pídelo a tu arrendador o escríbenos por WhatsApp.</p>
+                </div>
 
-                <!-- Tenant access (login with tenant ID) -->
-                <form @submit.prevent="accessTenantPortal()" class="lp-access mx-auto">
-                    <label for="hero-tenant-id" class="lp-access-label" x-text="t('hero_token_label')">Entra con tu ID de inquilino</label>
-                    <div class="lp-access-field">
-                        <i class="fa-solid fa-key" aria-hidden="true"></i>
-                        <input id="hero-tenant-id" type="text" x-model="tenantTokenInput" required :placeholder="t('modal_token_placeholder')">
-                        <button type="submit" class="nr-btn is-primary is-lg">
-                            <span x-text="t('modal_token_submit')">Ingresar</span>
-                        </button>
-                    </div>
-                </form>
-
-                <div class="lp-hero-links">
-                    <a href="#portal" x-text="t('hero_cta_benefits')">Beneficios para Inquilinos</a>
-                    <a href="#portfolio" x-text="t('hero_cta_explore')">Explorar Propiedades Disponibles</a>
+                <div class="col-lg-5">
+                    <figure class="lpx-door lpx-reveal" aria-hidden="true">
+                        <img src="/images/apartment_interior_bg.jpg" alt="" loading="eager">
+                        <figcaption class="lpx-plate">
+                            <strong>{{ $properties->count() }}</strong>
+                            <span x-text="t('units_registered')">unidades disponibles</span>
+                        </figcaption>
+                    </figure>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- Tenant portal: what a tenant can do -->
-    <section id="portal" class="lp-section bg-white">
+    <!-- How to get in: a real three-step sequence -->
+    <section id="portal" class="lpx-section is-paper">
         <div class="container">
-            <div class="lp-section-head">
-                <h2 class="heading-font lp-h2" x-text="t('portal_title_1')">Portal de Autoservicio del Inquilino</h2>
-                <p class="lp-lead" x-text="t('portal_desc')">
-                    Todo lo que necesitas para tu arrendamiento en un solo lugar: consulta tu contrato oficial, revisa tus fechas de pago sin sorpresas de mora y solicita soporte de mantenimiento en segundos sin necesidad de recordar contraseñas.
-                </p>
-            </div>
-
-            <div class="row g-0 lp-pillars">
-                <div class="col-md-4">
-                    <div class="lp-pillar">
-                        <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i>
-                        <h3 x-text="t('portal_feat_1_title')">Historial de Pagos y Recibos</h3>
-                        <p x-text="t('portal_feat_1_desc')">Descarga comprobantes de pago emitidos al instante con registro formal y desglose de montos.</p>
-                    </div>
+            <div class="row g-5 align-items-start">
+                <div class="col-lg-4">
+                    <h2 class="lpx-h2" x-text="t('lp_how_title')">Cómo entrar a tu portal</h2>
+                    <button type="button" class="lpx-btn is-ink mt-3" data-bs-toggle="modal" data-bs-target="#tenantAccessModal">
+                        <i class="fa-solid fa-key" aria-hidden="true"></i>
+                        <span x-text="t('nav_tenant_token_btn')">Ingresar al Portal con tu ID</span>
+                    </button>
                 </div>
-                <div class="col-md-4">
-                    <div class="lp-pillar">
-                        <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
-                        <h3 x-text="t('portal_feat_2_title')">Transparencia en Fechas y Fechas Límite</h3>
-                        <p x-text="t('portal_feat_2_desc')">Conoce tus días de gracia exactos y la política de tu contrato sin cobros ocultos ni sorpresas.</p>
-                    </div>
+                <div class="col-lg-8">
+                    <ol class="lpx-steps">
+                        <li>
+                            <h3 x-text="t('lp_step_1_title')">Pide tu ID</h3>
+                            <p x-text="t('lp_step_1_desc')">Tu arrendador te lo entrega al firmar el contrato.</p>
+                        </li>
+                        <li>
+                            <h3 x-text="t('lp_step_2_title')">Escríbelo arriba</h3>
+                            <p x-text="t('lp_step_2_desc')">Sin usuario ni contraseña: el ID es tu llave.</p>
+                        </li>
+                        <li>
+                            <h3 x-text="t('lp_step_3_title')">Listo</h3>
+                            <p x-text="t('lp_step_3_desc')">Ves tu contrato, tus pagos y tus solicitudes.</p>
+                        </li>
+                    </ol>
                 </div>
-                <div class="col-md-4">
-                    <div class="lp-pillar">
-                        <i class="fa-solid fa-wrench" aria-hidden="true"></i>
-                        <h3 x-text="t('portal_feat_3_title')">Mantenimiento y Reparaciones 24/7</h3>
-                        <p x-text="t('portal_feat_3_desc')">Reporta cualquier daño o problema en tu vivienda con seguimiento del estado de reparación en tiempo real.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="lp-access-banner">
-                <div>
-                    <h3 class="heading-font fw-semibold mb-1" style="font-size: 1.15rem; color: var(--nr-text);" x-text="t('tenant_action_title')">¿Ya eres inquilino en alguna de nuestras propiedades?</h3>
-                    <p class="mb-0" style="font-size: 0.92rem; color: var(--nr-muted);" x-text="t('tenant_action_subtitle')">Ingresa con tu ID de inquilino para ver tu vivienda, contrato y balance actual.</p>
-                </div>
-                <button type="button" class="nr-btn is-primary is-lg flex-shrink-0" data-bs-toggle="modal" data-bs-target="#tenantAccessModal">
-                    <i class="fa-solid fa-key" aria-hidden="true"></i>
-                    <span x-text="t('nav_tenant_token_btn')">Ingresar al Portal con tu ID</span>
-                </button>
             </div>
         </div>
     </section>
 
-    <!-- Property Portfolio Section (Real Database Records & Live Filters) -->
-    <section id="portfolio" class="lp-section" style="background: var(--nr-canvas);">
+    <!-- What a tenant can do -->
+    <section id="platform" class="lpx-section">
         <div class="container">
-            <!-- Section Header -->
-            <div class="lp-section-head" style="margin-bottom: 28px;">
-                <h2 class="heading-font lp-h2" x-text="t('portfolio_title')">Encuentra tu Próximo Hogar</h2>
+            <div class="row g-5">
+                <div class="col-lg-4">
+                    <h2 class="lpx-h2" x-text="t('lp_portal_title')">Lo que haces desde tu portal</h2>
+                    <p class="lpx-lead" x-text="t('lp_portal_lead')">Todo lo de tu arriendo, en tu teléfono y en tu idioma.</p>
+                </div>
+                <div class="col-lg-8">
+                    <ul class="lpx-rows">
+                        @foreach([
+                            ['icon' => 'fa-scale-balanced', 'n' => 1],
+                            ['icon' => 'fa-file-invoice-dollar', 'n' => 2],
+                            ['icon' => 'fa-screwdriver-wrench', 'n' => 3],
+                            ['icon' => 'fa-brands fa-whatsapp', 'n' => 4],
+                        ] as $row)
+                            <li>
+                                <span class="lpx-row-icon"><i class="{{ str_starts_with($row['icon'], 'fa-brands') ? $row['icon'] : 'fa-solid '.$row['icon'] }}" aria-hidden="true"></i></span>
+                                <div>
+                                    <h3 x-text="t('lp_row_{{ $row['n'] }}_title')"></h3>
+                                    <p x-text="t('lp_row_{{ $row['n'] }}_desc')"></p>
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Homes available -->
+    <section id="portfolio" class="lpx-section is-paper">
+        <div class="container">
+            <div class="lpx-homes-head">
                 <div>
-                    <p class="lp-lead" x-text="t('portfolio_desc')">
-                        Explora apartamentos, casas y oficinas disponibles para arrendar con contratos transparentes.
-                    </p>
-                    <p class="mb-0 mt-2" style="font-size: 0.86rem; color: var(--nr-faint);">
-                        {{ $properties->count() }} <span x-text="t('units_registered')">unidades disponibles</span>
-                    </p>
+                    <h2 class="lpx-h2" x-text="t('portfolio_title')">Encuentra tu Próximo Hogar</h2>
+                    <p class="lpx-lead mb-0" x-text="t('portfolio_desc')">Explora apartamentos, casas y oficinas disponibles para arrendar con contratos transparentes.</p>
+                </div>
+                <div class="lpx-filters">
+                    <label class="visually-hidden" for="lpx-filter-city" x-text="t('filter_city')">Ciudad</label>
+                    <select id="lpx-filter-city" class="form-select select2-city" x-model="filters.city" @change="applyFilters()">
+                        <option value="" x-text="t('filter_all_cities')">Todas las ciudades</option>
+                        @foreach ($cities as $city)
+                            <option value="{{ $city }}">{{ $city }}</option>
+                        @endforeach
+                    </select>
+                    <label class="visually-hidden" for="lpx-filter-type" x-text="t('filter_type')">Tipo de Inmueble</label>
+                    <select id="lpx-filter-type" class="form-select select2-type" x-model="filters.type" @change="applyFilters()">
+                        <option value="" x-text="t('filter_all_types')">Todos los tipos</option>
+                        @foreach ($propertyTypes as $type)
+                            <option value="{{ $type }}">{{ ucfirst($type) }}</option>
+                        @endforeach
+                    </select>
+                    <button type="button" class="lpx-btn is-quiet" @click="resetFilters()" x-show="filters.city || filters.type">
+                        <span x-text="t('filter_reset')">Limpiar Filtros</span>
+                    </button>
                 </div>
             </div>
 
-            <!-- Dynamic Interactive Filter Bar -->
-            <div class="nr-card p-3 p-md-4 mb-4">
-                <div class="row g-3 align-items-end">
-                    <!-- City Filter (from real DB) -->
-                    <div class="col-md-4">
-                        <label class="form-label nr-label mb-1" x-text="t('filter_city')">Ciudad</label>
-                        <select class="form-select select2-city" x-model="filters.city" @change="applyFilters()">
-                            <option value="" x-text="t('filter_all_cities')">Todas las ciudades</option>
-                            @foreach ($cities as $city)
-                                <option value="{{ $city }}">{{ $city }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <!-- Property Type Filter (from real DB) -->
-                    <div class="col-md-4">
-                        <label class="form-label nr-label mb-1" x-text="t('filter_type')">Tipo de Inmueble</label>
-                        <select class="form-select select2-type" x-model="filters.type" @change="applyFilters()">
-                            <option value="" x-text="t('filter_all_types')">Todos los tipos</option>
-                            @foreach ($propertyTypes as $type)
-                                <option value="{{ $type }}">{{ ucfirst($type) }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <!-- Reset / Search Action -->
-                    <div class="col-md-4">
-                        <button class="nr-btn w-100" style="padding: 9px 16px;" @click="resetFilters()">
-                            <i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i>
-                            <span x-text="t('filter_reset')">Limpiar Filtros</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Properties Cards Grid (Looping REAL Database Collection) -->
             <div class="row g-4" id="properties-grid">
                 @forelse ($properties as $index => $property)
                     @php
@@ -670,13 +820,9 @@
                          data-city="{{ $property->city }}"
                          data-type="{{ $property->property_type }}"
                          data-status="{{ $property->status }}"
-                         x-show="matchesFilter('{{ $property->city }}', '{{ $property->property_type }}', '{{ $property->status }}')"
-                         x-transition:enter="transition ease-out duration-300"
-                         x-transition:enter-start="opacity-0 transform scale-95"
-                         x-transition:enter-end="opacity-100 transform scale-100">
-                        <div class="property-card h-100 d-flex flex-column">
-                            <!-- Photo (real image from storage, with a neutral fallback) -->
-                            <div class="card-img-wrap">
+                         x-show="matchesFilter('{{ $property->city }}', '{{ $property->property_type }}', '{{ $property->status }}')">
+                        <article class="lpx-home">
+                            <div class="lpx-home-photo">
                                 @if($property->image_path)
                                     <img src="{{ $property->image_url }}" alt="{{ $property->name }}" loading="lazy"
                                          onerror="this.hidden = true; this.nextElementSibling.hidden = false;">
@@ -684,8 +830,7 @@
                                 @else
                                     <div class="nr-photo-fallback"><i class="fa-solid fa-building" aria-hidden="true"></i></div>
                                 @endif
-
-                                <span class="lp-status {{ ! $isOccupiedOrRented ? 'is-available' : '' }}">
+                                <span class="lpx-home-status {{ ! $isOccupiedOrRented ? 'is-available' : '' }}">
                                     @if(! $isOccupiedOrRented)
                                         <span x-text="t('status_available')">Disponible</span>
                                     @else
@@ -693,39 +838,26 @@
                                     @endif
                                 </span>
                             </div>
-
-                            <div class="lp-card-body">
-                                <div class="d-flex justify-content-between align-items-start gap-3">
-                                    <div style="min-width: 0;">
-                                        <h3 class="heading-font lp-card-title text-truncate" title="{{ $property->name }}">{{ $property->name }}</h3>
-                                        <div class="lp-card-place text-truncate">{{ $property->city }}, {{ $property->state }} · {{ ucfirst($property->property_type) }}</div>
-                                    </div>
-                                    <div class="text-end flex-shrink-0">
-                                        <div class="nr-num lp-price">${{ number_format($property->monthly_rent, 2) }}</div>
-                                        <div class="lp-per">/mo</div>
-                                    </div>
-                                </div>
-
-                                <p class="lp-card-desc text-truncate-2">
-                                    {{ $property->description ?: 'Unidad residencial de alto estándar con mantenimiento gestionado.' }}
-                                </p>
-
-                                <div class="lp-card-meta">
+                            <div class="lpx-home-body">
+                                <div class="lpx-home-price">${{ number_format($property->monthly_rent, 0) }}<span>/mo</span></div>
+                                <h3 class="lpx-home-name" title="{{ $property->name }}">{{ $property->name }}</h3>
+                                <p class="lpx-home-place">{{ $property->city }}, {{ $property->state }}</p>
+                                <p class="lpx-home-meta">
                                     <span><i class="fa-solid fa-bed" aria-hidden="true"></i> {{ $property->bedrooms }} <span x-text="t('beds_short')">Hab</span></span>
                                     <span><i class="fa-solid fa-bath" aria-hidden="true"></i> {{ $property->bathrooms }} <span x-text="t('baths_short')">Baños</span></span>
-                                </div>
-
-                                <button class="nr-btn w-100 mt-auto" style="margin-top: 16px !important;" @click="showPropertyModal({{ json_encode($property) }})">
+                                    <span class="text-capitalize">{{ $property->property_type }}</span>
+                                </p>
+                                <button type="button" class="lpx-btn is-line w-100" @click="showPropertyModal({{ json_encode($property) }})">
                                     <span x-text="t('view_property_details')">Ver Información Completa</span>
                                 </button>
                             </div>
-                        </div>
+                        </article>
                     </div>
                 @empty
-                    <div class="col-12 text-center py-5">
-                        <div class="p-5 bg-white rounded-4 border text-muted">
-                            <i class="fa-solid fa-folder-open fa-3x mb-3 text-secondary"></i>
-                            <h5 x-text="t('no_properties_found')">No se encontraron propiedades en la base de datos.</h5>
+                    <div class="col-12">
+                        <div class="lpx-empty">
+                            <i class="fa-solid fa-house-circle-xmark" aria-hidden="true"></i>
+                            <p x-text="t('no_properties_found')">No se encontraron propiedades en la base de datos.</p>
                         </div>
                     </div>
                 @endforelse
@@ -733,104 +865,50 @@
         </div>
     </section>
 
-    <!-- Tenant benefits -->
-    <section id="platform" class="lp-section" style="background: var(--nr-canvas);">
-        <div class="container">
-            <div class="lp-section-head">
-                <h2 class="heading-font lp-h2" x-text="t('features_title')">Una Experiencia de Arrendamiento Moderna</h2>
-                <p class="lp-lead" x-text="t('features_subtitle')">
-                    Diseñado para que vivir en tu hogar en arriendo sea simple, transparente y sin estrés.
-                </p>
+    <!-- Owners -->
+    <section class="lpx-owners">
+        <div class="container lpx-owners-inner">
+            <div>
+                <h2 class="lpx-h2 text-white" x-text="t('lp_owner_title')">¿Administras propiedades?</h2>
+                <p x-text="t('lp_owner_desc')">Cobros, recordatorios por WhatsApp, recibos y reportes para cada inquilino.</p>
             </div>
-
-            <div class="row g-4 g-lg-5">
-                @php
-                    $features = [
-                        ['icon' => 'fa-id-badge', 'title' => "t('feat_1_title')", 'desc' => "t('feat_1_desc')"],
-                        ['icon' => 'fa-file-pdf', 'title' => "t('feat_2_title')", 'desc' => "t('feat_2_desc')"],
-                        ['icon' => 'fa-screwdriver-wrench', 'title' => "t('feat_3_title')", 'desc' => "t('feat_3_desc')"],
-                        ['icon' => 'fa-bell', 'title' => "t('feat_4_title')", 'desc' => "t('feat_4_desc')"],
-                        ['icon' => 'fa-chart-line', 'title' => "t('feat_5_title')", 'desc' => "t('feat_5_desc')"],
-                        ['icon' => 'fa-mobile-screen-button', 'title' => "t('feat_6_title')", 'desc' => "t('feat_6_desc')"],
-                    ];
-                @endphp
-
-                @foreach($features as $feat)
-                    <div class="col-lg-4 col-md-6">
-                        <div class="lp-benefit">
-                            <span class="nr-module-icon" style="--m: var(--nr-brand); --mt: #e4e7fb;"><i class="fa-solid {{ $feat['icon'] }}" aria-hidden="true"></i></span>
-                            <div>
-                                <h3 x-text="{{ $feat['title'] }}"></h3>
-                                <p x-text="{{ $feat['desc'] }}"></p>
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
+            <div class="lpx-owners-actions">
+                @auth
+                    <a href="{{ url('/dashboard') }}" class="lpx-btn is-brass"><span x-text="t('btn_dashboard')">Dashboard</span></a>
+                @else
+                    <a href="{{ route('login') }}" class="lpx-btn is-brass"><span x-text="t('lp_owner_login')">Iniciar sesión</span></a>
+                    @if (Route::has('register'))
+                        <a href="{{ route('register') }}" class="lpx-btn is-ghost"><span x-text="t('lp_owner_register')">Crear cuenta</span></a>
+                    @endif
+                @endauth
             </div>
         </div>
     </section>
 
-    <!-- Closing call to action -->
-    <section class="lp-cta">
+    <!-- Footer -->
+    <footer class="lpx-footer mb-5 pb-4 mb-lg-0 pb-lg-0">
         <div class="container">
-            <h2 class="heading-font lp-h2 text-white mx-auto" style="max-width: 720px;" x-text="t('cta_banner_title')">
-                ¿Listo para acceder a tu información de arrendamiento?
-            </h2>
-            <p class="mx-auto" style="color: rgba(255, 255, 255, 0.78); font-size: 1.05rem; max-width: 560px; line-height: 1.6; margin: 18px auto 32px;" x-text="t('cta_banner_desc')">
-                Ingresa con tu ID de inquilino para consultar recibos, contrato y reportar mantenimiento.
-            </p>
-            <div class="d-flex justify-content-center gap-3 flex-wrap">
-                <button type="button" class="nr-btn is-lg" style="background: #ffffff; border-color: #ffffff; color: var(--nr-ink);" data-bs-toggle="modal" data-bs-target="#tenantAccessModal">
-                    <i class="fa-solid fa-key" aria-hidden="true"></i>
-                    <span x-text="t('nav_tenant_token_btn')">Ingresar al Portal</span>
-                </button>
-                <a href="#portfolio" class="nr-btn is-lg" style="background: transparent; border-color: rgba(255, 255, 255, 0.35); color: #ffffff;">
-                    <span x-text="t('hero_cta_explore')">Ver Inmuebles</span>
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <!-- Corporate Footer -->
-    <footer class="mb-5 pb-4 mb-lg-0 pb-lg-0" style="background: #0f172a; color: #ffffff;">
-        <div class="container py-5">
-            <div class="row g-4 justify-content-between mb-4">
-                <div class="col-lg-6">
-                    <div class="d-flex align-items-center mb-3">
-                        <span class="heading-font fw-bold" style="font-size: 1.4rem; color: #ffffff;">Nolasco<span style="color: #818cf8;">rent</span></span>
-                    </div>
-                    <p class="small mb-4" style="color: #ffffff; max-width: 440px; line-height: 1.7;" x-text="t('footer_desc')">
-                        Infraestructura de arrendamiento con portal seguro para inquilinos, contratos digitales verificados y atención directa de incidencias.
-                    </p>
-                    <div class="d-flex align-items-center gap-2">
-                        <div class="lang-toggle-btn footer-lang-toggle" @click="toggleLanguage()" role="button" :title="lang === 'es' ? 'Switch to English' : 'Cambiar a Español'">
-                            <span class="lang-option" :class="{ 'active': lang === 'es' }">Español</span>
-                            <span class="lang-option" :class="{ 'active': lang === 'en' }">English</span>
-                        </div>
-                    </div>
+            <div class="lpx-footer-top">
+                <div>
+                    <div class="lpx-logo is-light">Nolasco<span>rent</span></div>
+                    <p class="lpx-footer-desc" x-text="t('footer_desc')">Infraestructura de arrendamiento con portal seguro para inquilinos, contratos digitales verificados y atención directa de incidencias.</p>
                 </div>
-
-                <div class="col-lg-4 col-md-6">
-                    <h6 class="fw-bold mb-3 text-uppercase small" style="color: #ffffff; letter-spacing: 0.06em;" x-text="t('footer_col_platform')">Portal & Servicios</h6>
-                    <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
-                        <li><a href="#portfolio" class="text-decoration-none" style="color: #ffffff; transition: color 0.2s;" onmouseover="this.style.color='#818cf8'" onmouseout="this.style.color='#ffffff'" x-text="t('nav_properties')">Inmuebles</a></li>
-                        <li><a href="#portal" class="text-decoration-none" style="color: #ffffff; transition: color 0.2s;" onmouseover="this.style.color='#818cf8'" onmouseout="this.style.color='#ffffff'" x-text="t('nav_portal')">Portal Inquilino</a></li>
-                        <li><a href="#platform" class="text-decoration-none" style="color: #ffffff; transition: color 0.2s;" onmouseover="this.style.color='#818cf8'" onmouseout="this.style.color='#ffffff'" x-text="t('nav_benefits')">Beneficios</a></li>
-                        <li><a href="{{ route('login') }}" class="text-decoration-none" style="color: #ffffff; transition: color 0.2s;" onmouseover="this.style.color='#818cf8'" onmouseout="this.style.color='#ffffff'" x-text="t('btn_login')">Iniciar Sesión</a></li>
-                    </ul>
+                <nav class="lpx-footer-links" aria-label="Footer">
+                    <a href="#portal" x-text="t('nav_portal')">Portal Inquilino</a>
+                    <a href="#portfolio" x-text="t('nav_properties')">Inmuebles</a>
+                    <a href="#platform" x-text="t('nav_benefits')">Beneficios</a>
+                    <a href="#" data-bs-toggle="modal" data-bs-target="#contactModal" x-text="t('nav_contact')">Contacto</a>
+                    <a href="{{ route('login') }}" x-text="t('btn_login')">Iniciar Sesión</a>
+                </nav>
+                <div class="lang-toggle-btn footer-lang-toggle" @click="toggleLanguage()" role="button" :title="lang === 'es' ? 'Switch to English' : 'Cambiar a Español'">
+                    <span class="lang-option" :class="{ 'active': lang === 'es' }">Español</span>
+                    <span class="lang-option" :class="{ 'active': lang === 'en' }">English</span>
                 </div>
             </div>
-
-            <div class="pt-4 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2" style="border-top: 1px solid rgba(255,255,255,0.15); font-size: 0.78rem;">
-                <div class="d-flex flex-wrap align-items-center gap-2" style="color: #ffffff;">
-                    <span>&copy; {{ date('Y') }} Nolascorent.</span>
-                    <span style="color: rgba(255,255,255,0.4);">·</span>
-                    <span><i class="fa-solid fa-shield-halved me-1" style="color: #10b981;"></i><x-tr es="Plataforma Segura" en="Secure platform" /></span>
-                    <span style="color: rgba(255,255,255,0.4);">·</span>
-                    <span>Powered by <a href="https://www.hamstersoftware.com/" target="_blank" rel="noopener noreferrer" style="color: #818cf8; text-decoration: none; font-weight: 600;">Hamster Software</a></span>
-                </div>
-                <a href="#" class="text-decoration-none" style="color: #ffffff; transition: color 0.2s;" data-bs-toggle="modal" data-bs-target="#contactModal"
-                   onmouseover="this.style.color='#818cf8'" onmouseout="this.style.color='#ffffff'" x-text="t('nav_contact')">Contacto</a>
+            <div class="lpx-footer-bottom">
+                <span>&copy; {{ date('Y') }} Nolascorent.</span>
+                <span><i class="fa-solid fa-shield-halved me-1" aria-hidden="true"></i><x-tr es="Plataforma Segura" en="Secure platform" /></span>
+                <span>Powered by <a href="https://www.hamstersoftware.com/" target="_blank" rel="noopener noreferrer">Hamster Software</a></span>
             </div>
         </div>
     </footer>
@@ -1161,6 +1239,32 @@
                 btn_landlord_login: 'Propietarios',
                 btn_register: 'Comenzar',
                 hero_title_1: 'Tu hogar en línea,',
+                lp_hero_title: 'Tu casa, tus pagos y tus recibos en un solo lugar.',
+                lp_hero_sub: 'Entra con el ID que te dio tu arrendador. Sin contraseñas.',
+                lp_key_label: 'ID de inquilino',
+                lp_key_btn: 'Abrir mi portal',
+                lp_key_help: '¿No tienes tu ID? Pídelo a tu arrendador o escríbenos por WhatsApp.',
+                lp_how_title: 'Cómo entrar a tu portal',
+                lp_step_1_title: 'Pide tu ID',
+                lp_step_1_desc: 'Tu arrendador te lo entrega al firmar el contrato.',
+                lp_step_2_title: 'Escríbelo arriba',
+                lp_step_2_desc: 'Sin usuario ni contraseña: el ID es tu llave.',
+                lp_step_3_title: 'Listo',
+                lp_step_3_desc: 'Ves tu contrato, tus pagos y tus solicitudes.',
+                lp_portal_title: 'Lo que haces desde tu portal',
+                lp_portal_lead: 'Todo lo de tu arriendo, en tu teléfono y en tu idioma.',
+                lp_row_1_title: 'Ver cuánto debes y cuándo vence',
+                lp_row_1_desc: 'Tu saldo, tus fechas de pago y cualquier recargo, sin sorpresas.',
+                lp_row_2_title: 'Descargar recibos y tu contrato',
+                lp_row_2_desc: 'Cada pago tiene su recibo en PDF con código QR para verificarlo.',
+                lp_row_3_title: 'Reportar una reparación',
+                lp_row_3_desc: 'Cuenta qué pasó y sigue el estado hasta que quede resuelto.',
+                lp_row_4_title: 'Consultar por WhatsApp',
+                lp_row_4_desc: 'Envía tu código de acceso y recibe tu estado de cuenta al instante.',
+                lp_owner_title: '¿Administras propiedades?',
+                lp_owner_desc: 'Cobros, recordatorios por WhatsApp, recibos y reportes para cada inquilino, con el nombre de tu empresa.',
+                lp_owner_login: 'Iniciar sesión',
+                lp_owner_register: 'Crear cuenta',
                 hero_title_2: 'sin contraseñas ni complicaciones.',
                 hero_subtitle: 'Consulta tu estado de cuenta, descarga tus contratos oficiales, revisa tus recibos y solicita mantenimiento directamente con tu enlace seguro y confidencial.',
                 hero_token_label: 'Entra con tu ID de inquilino',
@@ -1278,6 +1382,32 @@
                 btn_landlord_login: 'Property Managers',
                 btn_register: 'Get Started',
                 hero_title_1: 'Your home online,',
+                lp_hero_title: 'Your home, your payments and your receipts in one place.',
+                lp_hero_sub: 'Sign in with the ID your landlord gave you. No password needed.',
+                lp_key_label: 'Tenant ID',
+                lp_key_btn: 'Open my portal',
+                lp_key_help: 'No ID yet? Ask your landlord or message us on WhatsApp.',
+                lp_how_title: 'How to get into your portal',
+                lp_step_1_title: 'Get your ID',
+                lp_step_1_desc: 'Your landlord gives it to you when you sign your lease.',
+                lp_step_2_title: 'Enter it above',
+                lp_step_2_desc: 'No username or password: the ID is your key.',
+                lp_step_3_title: 'You are in',
+                lp_step_3_desc: 'See your lease, your payments and your requests.',
+                lp_portal_title: 'What you can do in your portal',
+                lp_portal_lead: 'Everything about your lease, on your phone, in your language.',
+                lp_row_1_title: 'See what you owe and when it is due',
+                lp_row_1_desc: 'Your balance, due dates and any late fee, with no surprises.',
+                lp_row_2_title: 'Download receipts and your lease',
+                lp_row_2_desc: 'Every payment has a PDF receipt with a QR code to verify it.',
+                lp_row_3_title: 'Report a repair',
+                lp_row_3_desc: 'Describe the problem and follow it until it is fixed.',
+                lp_row_4_title: 'Ask on WhatsApp',
+                lp_row_4_desc: 'Send your access code and get your account statement right away.',
+                lp_owner_title: 'Do you manage rental properties?',
+                lp_owner_desc: 'Charges, WhatsApp reminders, receipts and reports for every tenant, under your company name.',
+                lp_owner_login: 'Sign in',
+                lp_owner_register: 'Create account',
                 hero_title_2: 'no passwords, no hassle.',
                 hero_subtitle: 'Check your balance, download official lease agreements, review receipts, and request maintenance directly with your secure, private access link.',
                 hero_token_label: 'Sign in with your tenant ID',
