@@ -284,6 +284,9 @@ class WhatsAppRemindersTest extends TestCase
         $this->assertSame('15045559876', $whatsApp->normalizePhone('+1 504 555 9876'));
         $this->assertSame('573001234567', $whatsApp->normalizePhone('+57 300 123 4567'));
         $this->assertSame('573001234567', $whatsApp->normalizePhone('0057 300 123 4567'));
+        $this->assertSame('573025790274', $whatsApp->normalizePhone('573025790274'));
+        $this->assertSame('12012207641', $whatsApp->normalizePhone('12012207641'));
+        $this->assertSame('12012207641', $whatsApp->normalizePhone('201-220-7641'));
         $this->assertNull($whatsApp->normalizePhone('555-12'));
         $this->assertNull($whatsApp->normalizePhone(null));
     }
