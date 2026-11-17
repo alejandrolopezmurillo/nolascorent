@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'company_name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -83,6 +83,16 @@ class User extends Authenticatable
                 $user->password_changed_at = now();
             }
         });
+    }
+
+    /**
+     * The name tenants see on receipts, emails and messages: the owner's company, or the given default when none is set.
+     */
+    public function brandName(string $default = 'Nolasco Rent'): string
+    {
+        $company = trim((string) $this->company_name);
+
+        return $company !== '' ? $company : $default;
     }
 
     /**

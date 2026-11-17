@@ -43,6 +43,9 @@
                             <tr>
                                 <td class="ps-4">
                                     <div class="fw-semibold text-dark">{{ $owner->name }}</div>
+                                    @if($owner->company_name)
+                                        <div class="small text-indigo-700 fw-semibold"><i class="fa-solid fa-building me-1"></i>{{ $owner->company_name }}</div>
+                                    @endif
                                     <div class="small text-muted">{{ $owner->email }}</div>
                                 </td>
                                 <td>

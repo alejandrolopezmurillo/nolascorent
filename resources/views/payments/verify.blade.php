@@ -66,7 +66,7 @@
             </div>
             <h4 class="fw-bold mb-1">Recibo Auténtico y Verificado</h4>
             <p class="text-indigo-200 small mb-0" style="font-size: 0.85rem;">
-                Official Digital Receipt Verified by NolascoRent Enterprise
+                Official Digital Receipt Verified by {{ $payment->lease->property->user?->brandName('NolascoRent Enterprise') ?? 'NolascoRent Enterprise' }}
             </p>
         </div>
 
@@ -157,7 +157,7 @@
             </div>
 
             <div class="text-center mt-4 text-muted small" style="font-size: 0.72rem;">
-                NolascoRent Enterprise · Verificación electrónica en tiempo real.
+                {{ $payment->lease->property->user?->brandName('NolascoRent Enterprise') ?? 'NolascoRent Enterprise' }} · Verificación electrónica en tiempo real.
             </div>
         </div>
     </div>

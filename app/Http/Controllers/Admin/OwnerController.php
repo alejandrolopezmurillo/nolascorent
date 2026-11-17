@@ -41,11 +41,13 @@ class OwnerController extends Controller
         $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
 
         $validated = $request->validate([
+            'company_name' => ['nullable', 'string', 'max:150'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)->ignore($owner->id)],
             'password' => ['nullable', 'confirmed', Password::defaults()],
         ]);
 
         $owner->email = $validated['email'];
+        $owner->company_name = filled($validated['company_name'] ?? null) ? trim($validated['company_name']) : null;
 
         $passwordChanged = filled($validated['password'] ?? null);
 
@@ -62,8 +64,8 @@ class OwnerController extends Controller
         }
 
         return redirect()->route('admin.owners.index')->with('success', $passwordChanged
-            ? "Se actualizaron el correo y la contraseña de {$owner->name}. Sus sesiones abiertas se cerraron."
-            : "Se actualizó el correo de {$owner->name}.");
+            ? "Se actualizaron los datos y la contraseña de {$owner->name}; sus sesiones se cerraron. / {$owner->name}'s details and password were updated; their sessions were closed."
+            : "Se actualizaron los datos de {$owner->name}. / {$owner->name}'s details were updated.");
     }
 
     /**

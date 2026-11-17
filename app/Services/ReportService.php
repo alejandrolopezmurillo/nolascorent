@@ -194,7 +194,7 @@ class ReportService
         $xml .= '  <Table ss:DefaultColumnWidth="140">'."\n";
         $xml .= '   <Column ss:Width="200"/>'."\n";
         $xml .= '   <Column ss:Width="160"/>'."\n";
-        $xml .= '   <Row ss:Height="28"><Cell ss:StyleID="Title"><Data ss:Type="String">NOLASCORENT ENTERPRISE</Data></Cell></Row>'."\n";
+        $xml .= '   <Row ss:Height="28"><Cell ss:StyleID="Title"><Data ss:Type="String">'.htmlspecialchars(mb_strtoupper($data['user']->brandName('Nolascorent Enterprise')), ENT_XML1, 'UTF-8').'</Data></Cell></Row>'."\n";
         $xml .= '   <Row><Cell><Data ss:Type="String">'.$sheetTitle.'</Data></Cell></Row>'."\n";
         $xml .= '   <Row><Cell><Data ss:Type="String">'.($isEs ? 'Arrendador / Titular: ' : 'Landlord: ').$landlordName.'</Data></Cell></Row>'."\n";
         if (! empty($data['tenant'])) {

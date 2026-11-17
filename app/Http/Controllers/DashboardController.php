@@ -107,7 +107,8 @@ class DashboardController extends Controller
             'recipient_email' => $validated['recipient_email'],
             'subject' => $validated['subject'],
             'message' => $validated['message'],
-            'sender_name' => $user->name,
+            'sender_name' => $user->brandName($user->name),
+            'company_name' => $user->brandName('Nolascorent'),
             'sender_email' => $user->email,
             'template_type' => $validated['template_type'] ?? 'general',
         ];

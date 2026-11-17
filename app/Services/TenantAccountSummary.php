@@ -86,7 +86,8 @@ class TenantAccountSummary
 
         return "Hola {$tenant->first_name}.\n\n".$spanish
             ."\n\nHello {$tenant->first_name}.\n\n".$english
-            ."\n\nDetalle y recibos / Details and receipts: ".url('/tenant/'.$tenant->access_token);
+            ."\n\nDetalle y recibos / Details and receipts: ".url('/tenant/'.$tenant->access_token)
+            ."\n\n— ".($tenant->owner?->brandName() ?? 'Nolasco Rent');
     }
 
     /**

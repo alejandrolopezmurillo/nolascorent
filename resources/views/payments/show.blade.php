@@ -62,7 +62,7 @@
                         <i class="fa-solid fa-file-invoice-dollar"></i>
                     </div>
                     <div>
-                        <h4 class="heading-font fw-bold text-dark mb-0">NOLASCORENT ENTERPRISE</h4>
+                        <h4 class="heading-font fw-bold text-dark mb-0">{{ mb_strtoupper($payment->lease->property->user?->brandName('Nolascorent Enterprise') ?? 'Nolascorent Enterprise') }}</h4>
                         <span class="text-muted small" x-text="currentLang === 'es' ? 'Recibo oficial de pago' : 'Official payment receipt'">Recibo oficial de pago</span>
                     </div>
                 </div>
