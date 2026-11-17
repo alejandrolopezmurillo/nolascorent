@@ -117,7 +117,10 @@ class ReceiptDeliveryModeTest extends TestCase
 
         $this->tenant->notify($notification);
 
-        Http::assertSent(fn (Request $request): bool => str_contains($request['text']['body'] ?? '', 'Recibo / Receipt: '.$notification->receiptUrl()));
+        Http::assertSent(fn (Request $request): bool => $request['type'] === 'document'
+            && $request['document']['link'] === $notification->receiptUrl()
+            && $request['document']['filename'] === 'recibo_'.$payment->receiptReference().'.pdf'
+            && str_contains($request['document']['caption'], 'recibimos su pago de $1,000.00'));
         $this->get($notification->receiptUrl())->assertOk()->assertHeader('Content-Type', 'application/pdf');
     }
 
@@ -149,5 +152,27 @@ class ReceiptDeliveryModeTest extends TestCase
         $this->assertTrue($this->landlord->fresh()->sendsReceiptsAutomatically());
 
         $this->actingAs($this->landlord)->patch(route('payments.receiptDelivery'), ['receipt_delivery' => 'sometimes'])->assertSessionHasErrors('receipt_delivery');
+    }
+
+    public function test_receipt_template_carries_the_pdf_in_the_spanish_header_only(): void
+    {
+        Http::fake(['api.kapso.ai/*' => Http::response(['messages' => [['id' => 'wamid.1']]])]);
+        config([
+            'services.kapso.templates.payment_received' => ['es' => 'pago_recibido_es', 'en' => 'pago_recibido_en'],
+            'services.kapso.template_languages' => ['es' => 'es', 'en' => 'en_US'],
+            'services.kapso.template_documents.payment_received' => ['es' => true, 'en' => false],
+        ]);
+        $payment = Payment::factory()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'status' => 'paid', 'due_date' => '2026-11-05', 'payment_date' => '2026-11-05']);
+        $notification = new PaymentReceivedNotification($this->lease, $payment, 0, 1000);
+
+        $this->tenant->notify($notification);
+
+        Http::assertSent(fn (Request $request): bool => $request['template']['name'] === 'pago_recibido_es'
+            && $request['template']['components'][0]['type'] === 'header'
+            && $request['template']['components'][0]['parameters'][0]['document']['link'] === $notification->receiptUrl()
+            && $request['template']['components'][1]['type'] === 'body');
+        Http::assertSent(fn (Request $request): bool => $request['template']['name'] === 'pago_recibido_en'
+            && $request['template']['components'][0]['type'] === 'body');
+        Http::assertSentCount(2);
     }
 }

@@ -32,11 +32,28 @@ class WhatsAppService
     }
 
     /**
+     * Send a PDF (or other file) by link, with the message as its caption. Like text, only within the 24-hour window.
+     */
+    public function sendDocument(string $to, string $link, string $filename, ?string $caption = null): bool
+    {
+        return $this->send([
+            ...$this->destination($to),
+            'type' => 'document',
+            'document' => array_filter([
+                'link' => $link,
+                'filename' => $filename,
+                'caption' => $caption !== null ? mb_substr($caption, 0, 1024) : null,
+            ]),
+        ]);
+    }
+
+    /**
      * Send an approved template, which WhatsApp delivers at any time.
      *
      * @param  list<string>  $parameters  Values for the template body placeholders, in order.
+     * @param  array{link: string, filename: string}|null  $headerDocument  File for a template whose header is a document.
      */
-    public function sendTemplate(string $to, string $template, array $parameters = [], ?string $language = null): bool
+    public function sendTemplate(string $to, string $template, array $parameters = [], ?string $language = null, ?array $headerDocument = null): bool
     {
         $components = $parameters === [] ? [] : [[
             'type' => 'body',
@@ -45,6 +62,13 @@ class WhatsAppService
                 array_values($parameters),
             ),
         ]];
+
+        if ($headerDocument !== null) {
+            array_unshift($components, [
+                'type' => 'header',
+                'parameters' => [['type' => 'document', 'document' => $headerDocument]],
+            ]);
+        }
 
         return $this->send([
             ...$this->destination($to),
