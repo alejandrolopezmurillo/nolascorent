@@ -37,8 +37,8 @@ return [
         'default_country_code' => env('KAPSO_DEFAULT_COUNTRY_CODE', '1'),
         'template_language' => env('KAPSO_TEMPLATE_LANGUAGE', 'es'),
         'template_languages' => [
-            'es' => 'es',
-            'en' => 'en_US',
+            'es' => env('KAPSO_TEMPLATE_LANGUAGE_ES', 'es'),
+            'en' => env('KAPSO_TEMPLATE_LANGUAGE_EN', 'en_US'),
         ],
         'templates' => [
             'rent_due' => [

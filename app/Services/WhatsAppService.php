@@ -75,13 +75,10 @@ class WhatsAppService
             $digits = substr($digits, 2);
         }
 
-        if (! $hasCountryCode) {
+        // A local 10-digit number gets the default country code; longer numbers already carry one (e.g. 57 for Colombia).
+        if (! $hasCountryCode && strlen($digits) <= 10) {
             $countryCode = preg_replace('/\D+/', '', (string) config('services.kapso.default_country_code', '1')) ?? '';
-            $alreadyPrefixed = $countryCode !== '' && strlen($digits) > 10 && str_starts_with($digits, $countryCode);
-
-            if (! $alreadyPrefixed) {
-                $digits = $countryCode.$digits;
-            }
+            $digits = $countryCode.$digits;
         }
 
         return strlen($digits) >= 10 && strlen($digits) <= 15 ? $digits : null;
