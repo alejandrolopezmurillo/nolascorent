@@ -178,9 +178,9 @@ class WhatsAppRemindersTest extends TestCase
             ->assertRedirect(route('payments.index'));
 
         Http::assertSent(fn (Request $request): bool => $request['to'] === '15045559876'
-            && str_contains($request['text']['body'], '1,000.00')
-            && str_contains($request['text']['body'], 'Usted se encuentra al día')
-            && str_contains($request['text']['body'], 'Your account is up to date'));
+            && str_contains($request['document']['caption'], '1,000.00')
+            && str_contains($request['document']['caption'], 'Usted se encuentra al día')
+            && str_contains($request['document']['caption'], 'Your account is up to date'));
         $this->assertSame(1, $this->tenant->notifications()->where('type', PaymentReceivedNotification::class)->count());
     }
 
@@ -201,9 +201,9 @@ class WhatsAppRemindersTest extends TestCase
             ])
             ->assertRedirect(route('payments.index'));
 
-        Http::assertSent(fn (Request $request): bool => str_contains($request['text']['body'], 'Su saldo pendiente es $1,000.00')
-            && str_contains($request['text']['body'], 'Your balance due is $1,000.00')
-            && ! str_contains($request['text']['body'], 'Usted se encuentra al día'));
+        Http::assertSent(fn (Request $request): bool => str_contains($request['document']['caption'], 'Su saldo pendiente es $1,000.00')
+            && str_contains($request['document']['caption'], 'Your balance due is $1,000.00')
+            && ! str_contains($request['document']['caption'], 'Usted se encuentra al día'));
     }
 
     public function test_editing_an_already_paid_payment_does_not_notify_again(): void

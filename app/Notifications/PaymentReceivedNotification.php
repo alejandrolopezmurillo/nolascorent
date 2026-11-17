@@ -104,6 +104,8 @@ class PaymentReceivedNotification extends Notification
                 'es' => [$name, $amount, $property, $status],
                 'en' => [$name, $amount, $property, $statusEnglish],
             ],
+            documentUrl: $this->receiptUrl(),
+            documentFilename: 'recibo_'.$this->payment->receiptReference().'.pdf',
         );
     }
 

@@ -43,20 +43,28 @@ class WhatsAppChannel
         $templates = $message->template ? $this->templatesFor($message) : [];
 
         if ($templates === []) {
+            if ($message->documentUrl) {
+                $this->whatsApp->sendDocument($to, $message->documentUrl, $message->documentFilename ?? 'documento.pdf', $message->text);
+
+                return;
+            }
+
             $this->whatsApp->sendText($to, $message->text);
 
             return;
         }
 
         foreach ($templates as $template) {
-            $this->whatsApp->sendTemplate($to, $template['name'], $template['parameters'], $template['language']);
+            $this->whatsApp->sendTemplate($to, $template['name'], $template['parameters'], $template['language'], $template['document']);
         }
     }
 
     /**
      * One approved template per language. Returns none when any language is not configured, so the text is sent instead.
      *
-     * @return list<array{name: string, language: string, parameters: list<string>}>
+     * The file goes in the header of the templates configured with a document header, so the tenant gets it once.
+     *
+     * @return list<array{name: string, language: string, parameters: list<string>, document: array{link: string, filename: string}|null}>
      */
     private function templatesFor(WhatsAppMessage $message): array
     {
@@ -70,10 +78,15 @@ class WhatsAppChannel
                 return [];
             }
 
+            $hasDocumentHeader = (bool) config("services.kapso.template_documents.{$message->template}.{$language}", false);
+
             $templates[] = [
                 'name' => (string) $name,
                 'language' => (string) config("services.kapso.template_languages.{$language}"),
                 'parameters' => $parameters,
+                'document' => $hasDocumentHeader && $message->documentUrl
+                    ? ['link' => $message->documentUrl, 'filename' => $message->documentFilename ?? 'documento.pdf']
+                    : null,
             ];
         }
 
