@@ -235,8 +235,9 @@ class PaymentInstallmentsTest extends TestCase
         $this->actingAs($this->landlord)->get(route('payments.create', ['lease_id' => $this->lease->id]))
             ->assertOk()
             ->assertSee('Registrar pago')
-            ->assertSee('¿Qué mes paga?')
-            ->assertDontSee('name="due_date"', false)
+            ->assertSee('Monto pagado')
+            ->assertSee('Fecha de pago')
+            ->assertDontSee('Día del mes')
             ->assertViewHas('openCharges', fn ($charges) => $charges[$this->lease->id]->first()->balanceDue() === 1000.0)
             ->assertViewHas('selectedLeaseId', $this->lease->id);
     }
@@ -286,5 +287,24 @@ class PaymentInstallmentsTest extends TestCase
         ])->assertSessionHasErrors('installments');
 
         $this->assertSame(0, $payment->installments()->count());
+    }
+
+    public function test_simple_form_adds_the_payment_to_the_month_that_is_due(): void
+    {
+        $payment = $this->charge('overdue');
+
+        $this->actingAs($this->landlord)->post(route('payments.store'), [
+            'lease_id' => $this->lease->id,
+            'amount' => 1200,
+            'status' => 'partial',
+            'due_date' => '2026-11-20',
+            'installments' => [['amount' => 2000, 'paid_on' => '2026-11-01', 'method' => 'zelle']],
+            'notes' => 'Pago por Zelle',
+        ])->assertRedirect(route('payments.show', $payment));
+
+        $payment->refresh();
+        $this->assertSame(1, Payment::count());
+        $this->assertSame('paid', $payment->status);
+        $this->assertSame('zelle', $payment->installments()->sole()->method);
     }
 }
