@@ -17,7 +17,7 @@
             <div class="d-flex gap-2">
                 <a href="{{ route('tenant.maintenance.create', $tenant->access_token) }}"
                    class="btn btn-sm rounded-pill px-3 fw-bold text-white d-inline-flex align-items-center gap-1"
-                   style="background: linear-gradient(135deg, #4f46e5, #6366f1); border: none; font-size: 0.8rem; box-shadow: 0 3px 10px rgba(79,70,229,0.3);">
+                   style="background: linear-gradient(135deg, #12343b, #3d736c); border: none; font-size: 0.8rem; box-shadow: 0 3px 10px rgba(79,70,229,0.3);">
                     <i class="fa-solid fa-plus"></i> <x-tr es="Nueva Solicitud" en="New request" />
                 </a>
                 <a href="{{ route('tenant.portal', $tenant->access_token) }}"
@@ -101,7 +101,7 @@
                                     <a href="{{ route('tenant.maintenance.show', [$tenant->access_token, $req]) }}"
                                        class="btn btn-sm rounded-pill px-3 fw-semibold"
                                        style="background: #0f172a; color: #fff; border: none; font-size: 0.75rem; transition: all 0.2s;"
-                                       onmouseover="this.style.background='#4f46e5'"
+                                       onmouseover="this.style.background='#12343b'"
                                        onmouseout="this.style.background='#0f172a'">
                                         <i class="fa-solid fa-eye me-1"></i><x-tr es="Ver Detalle" en="View details" />
                                     </a>
@@ -116,7 +116,7 @@
                                     <p class="mb-2 fw-semibold" style="color: #64748b;"><x-tr es="Sin solicitudes de mantenimiento registradas." en="No maintenance requests yet." /></p>
                                     <a href="{{ route('tenant.maintenance.create', $tenant->access_token) }}"
                                        class="btn btn-sm rounded-pill px-4 fw-bold text-white"
-                                       style="background: linear-gradient(135deg, #4f46e5, #6366f1); border: none; font-size: 0.8rem;">
+                                       style="background: linear-gradient(135deg, #12343b, #3d736c); border: none; font-size: 0.8rem;">
                                         <i class="fa-solid fa-plus me-1"></i><x-tr es="Crear Primera Solicitud" en="Create first request" />
                                     </a>
                                 </td>

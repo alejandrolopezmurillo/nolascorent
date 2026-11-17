@@ -7,7 +7,7 @@
                 </h2>
                 <p class="text-muted small mb-0" x-text="t('props_subtitle')">Gestión de inmuebles, fotografías reales y asignaciones de contratos</p>
             </div>
-            <a href="{{ route('properties.create') }}" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs" style="background: #4f46e5; border-color: #4f46e5;">
+            <a href="{{ route('properties.create') }}" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs" style="background: #12343b; border-color: #12343b;">
                 <i class="fa-solid fa-plus me-1"></i> <span x-text="t('props_btn_new')">Nueva Propiedad</span>
             </a>
         </div>
@@ -64,7 +64,7 @@
                                     <div class="small text-muted">{{ $p->city }}, {{ $p->state }} {{ $p->zip }}</div>
                                 </td>
                                 <td>
-                                    <span class="badge rounded-pill px-2.5 py-1 text-uppercase" style="background: #eef2ff; border: 1px solid #c7d2fe; color: #000000 !important; font-size: 0.7rem; font-weight: 700;">
+                                    <span class="badge rounded-pill px-2.5 py-1 text-uppercase" style="background: #eef4f3; border: 1px solid #c5d6d2; color: #000000 !important; font-size: 0.7rem; font-weight: 700;">
                                         <span x-text="t('props_type_' + '{{ $p->property_type }}') || '{{ ucfirst($p->property_type) }}'">{{ ucfirst($p->property_type) }}</span>
                                     </span>
                                 </td>
@@ -119,7 +119,7 @@
                                 <td colspan="7" class="text-center py-5 text-muted">
                                     <i class="fa-solid fa-city fa-2x mb-2 text-slate-300"></i>
                                     <p class="mb-2 fw-semibold" x-text="t('props_empty_title')">No tienes propiedades registradas aún.</p>
-                                    <a href="{{ route('properties.create') }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #4f46e5; border-color: #4f46e5;" x-text="t('props_empty_btn')">
+                                    <a href="{{ route('properties.create') }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #12343b; border-color: #12343b;" x-text="t('props_empty_btn')">
                                         Registrar Primera Propiedad
                                     </a>
                                 </td>

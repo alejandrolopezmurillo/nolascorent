@@ -133,7 +133,7 @@
                     <a href="{{ route('documents.preview', $document) }}" target="_blank" class="btn btn-outline-secondary rounded-pill px-3">
                         <i class="fa-solid fa-eye me-1"></i> <x-tr es="Visualizar Archivo" en="View file" />
                     </a>
-                    <a href="{{ route('documents.download', $document) }}" class="btn btn-primary rounded-pill px-4" style="background: #4f46e5; border-color: #4f46e5;">
+                    <a href="{{ route('documents.download', $document) }}" class="btn btn-primary rounded-pill px-4" style="background: #12343b; border-color: #12343b;">
                         <i class="fa-solid fa-download me-1"></i> <x-tr es="Descargar Documento" en="Download document" />
                     </a>
                 </div>

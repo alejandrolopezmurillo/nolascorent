@@ -172,7 +172,7 @@
 
                 <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
                     <a href="{{ route('properties.index') }}" class="btn btn-light border px-4 rounded-3" x-text="t('props_btn_cancel')">Cancelar</a>
-                    <button type="submit" class="btn btn-primary px-4 rounded-3" style="background: #4f46e5; border-color: #4f46e5;">
+                    <button type="submit" class="btn btn-primary px-4 rounded-3" style="background: #12343b; border-color: #12343b;">
                         <i class="fa-solid fa-check me-1"></i> <span x-text="t('props_btn_update')">Actualizar Propiedad</span>
                     </button>
                 </div>

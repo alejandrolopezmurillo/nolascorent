@@ -73,7 +73,7 @@
 
                 <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
                     <a href="{{ route('documents.index') }}" class="btn btn-light border px-4 rounded-3"><x-tr es="Cancelar" en="Cancel" /></a>
-                    <button type="submit" class="btn btn-primary px-4 rounded-3" style="background: #4f46e5; border-color: #4f46e5;">
+                    <button type="submit" class="btn btn-primary px-4 rounded-3" style="background: #12343b; border-color: #12343b;">
                         <i class="fa-solid fa-file-pdf me-1"></i> <x-tr es="Generar PDF" en="Generate PDF" />
                     </button>
                 </div>

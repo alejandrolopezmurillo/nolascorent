@@ -247,7 +247,7 @@
 
                 <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
                     <a href="{{ route('payments.index') }}" class="btn btn-light border px-4 rounded-3" x-text="currentLang === 'es' ? 'Cancelar' : 'Cancel'">Cancelar</a>
-                    <button type="submit" class="btn btn-primary px-4 rounded-3 shadow-sm" style="background: #4f46e5; border-color: #4f46e5;" :disabled="! lease">
+                    <button type="submit" class="btn btn-primary px-4 rounded-3 shadow-sm" style="background: #12343b; border-color: #12343b;" :disabled="! lease">
                         <i class="fa-solid fa-check me-1"></i> <span x-text="currentLang === 'es' ? 'Registrar pago' : 'Record payment'">Registrar pago</span>
                     </button>
                 </div>

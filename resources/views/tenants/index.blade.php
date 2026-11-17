@@ -9,7 +9,7 @@
                     Gestión de arrendatarios, asignación de inmuebles y portales de autoservicio
                 </p>
             </div>
-            <a href="{{ route('tenants.create') }}" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs" style="background: #4f46e5; border-color: #4f46e5;">
+            <a href="{{ route('tenants.create') }}" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs" style="background: #12343b; border-color: #12343b;">
                 <i class="fa-solid fa-user-plus me-1"></i> <span x-text="t('tenants_btn_new')">Nuevo Inquilino</span>
             </a>
         </div>
@@ -120,7 +120,7 @@
                                         <!-- Direct Open Portal Link -->
                                         <a href="{{ url('/tenant/'.$t->access_token) }}" target="_blank"
                                            class="btn btn-sm btn-outline-indigo rounded-pill px-2.5 py-1 small d-inline-flex align-items-center gap-1 shadow-2xs"
-                                           style="border-color: #6366f1; color: #4f46e5; font-size: 0.75rem;"
+                                           style="border-color: #3d736c; color: #12343b; font-size: 0.75rem;"
                                            :title="currentLang === 'es' ? 'Abrir portal en nueva pestaña' : 'Open portal in new tab'">
                                             <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem;"></i>
                                             <span x-text="t('tenants_open_portal')">Abrir Portal</span>
@@ -156,7 +156,7 @@
                                 <td colspan="5" class="text-center py-5 text-muted">
                                     <i class="fa-solid fa-users fa-2x mb-2 text-slate-300"></i>
                                     <p class="mb-2 fw-semibold" x-text="t('tenants_empty_title')">No tienes inquilinos registrados aún en tu portafolio.</p>
-                                    <a href="{{ route('tenants.create') }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #4f46e5; border-color: #4f46e5;" x-text="t('tenants_empty_btn')">
+                                    <a href="{{ route('tenants.create') }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #12343b; border-color: #12343b;" x-text="t('tenants_empty_btn')">
                                         Registrar Primer Inquilino
                                     </a>
                                 </td>

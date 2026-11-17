@@ -39,7 +39,7 @@
                             </label>
                             <select name="property_id" class="form-select rounded-3" required
                                     style="border: 1.5px solid #e2e8f0; padding: 11px 14px; font-size: 0.9rem; transition: all 0.2s; outline: none;"
-                                    onfocus="this.style.borderColor='#4f46e5'; this.style.boxShadow='0 0 0 3px rgba(79,70,229,0.1)'"
+                                    onfocus="this.style.borderColor='#12343b'; this.style.boxShadow='0 0 0 3px rgba(79,70,229,0.1)'"
                                     onblur="this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'">
                                 <option value="" x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Select the property\u2026' : 'Selecciona el inmueble...'">Selecciona el inmueble...</option>
                                 @foreach($leases as $lease)
@@ -58,7 +58,7 @@
                             <input type="text" name="title" class="form-control rounded-3" required
                                    placeholder="Ej: Fuga en grifo de cocina o falla en cerrojo" :placeholder="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'E.g. leaking kitchen faucet or broken lock' : 'Ej: Fuga en grifo de cocina o falla en cerrojo'"
                                    style="border: 1.5px solid #e2e8f0; padding: 11px 14px; font-size: 0.9rem; transition: all 0.2s;"
-                                   onfocus="this.style.borderColor='#4f46e5'; this.style.boxShadow='0 0 0 3px rgba(79,70,229,0.1)'"
+                                   onfocus="this.style.borderColor='#12343b'; this.style.boxShadow='0 0 0 3px rgba(79,70,229,0.1)'"
                                    onblur="this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'">
                         </div>
 
@@ -78,7 +78,7 @@
                                 @endphp
                                 <select name="priority" class="form-select rounded-3" required
                                         style="border: 1.5px solid #e2e8f0; padding: 11px 14px; font-size: 0.9rem; transition: all 0.2s;"
-                                        onfocus="this.style.borderColor='#4f46e5'; this.style.boxShadow='0 0 0 3px rgba(79,70,229,0.1)'"
+                                        onfocus="this.style.borderColor='#12343b'; this.style.boxShadow='0 0 0 3px rgba(79,70,229,0.1)'"
                                         onblur="this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'">
                                     <option value="low" x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? '\u25cb Low' : '\u25cb Baja'">○ Baja</option>
                                     <option value="medium" selected x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? '\u25cf Medium' : '\u25cf Media'">● Media</option>
@@ -96,7 +96,7 @@
                             <textarea name="description" rows="4" class="form-control rounded-3" required
                                       placeholder="Describe la incidencia, ubicación específica y cualquier observación relevante para el equipo técnico..." :placeholder="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Describe the problem, where it is, and anything the repair team should know…' : 'Describe la incidencia, ubicación específica y cualquier observación relevante para el equipo técnico...'"
                                       style="border: 1.5px solid #e2e8f0; padding: 11px 14px; font-size: 0.9rem; transition: all 0.2s; resize: vertical;"
-                                      onfocus="this.style.borderColor='#4f46e5'; this.style.boxShadow='0 0 0 3px rgba(79,70,229,0.1)'"
+                                      onfocus="this.style.borderColor='#12343b'; this.style.boxShadow='0 0 0 3px rgba(79,70,229,0.1)'"
                                       onblur="this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'"></textarea>
                         </div>
                     </div>
@@ -110,7 +110,7 @@
                         </a>
                         <button type="submit"
                                 class="btn rounded-pill px-5 fw-bold text-white d-inline-flex align-items-center gap-2"
-                                style="background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); border: none; font-size: 0.85rem; box-shadow: 0 4px 14px rgba(79,70,229,0.35); transition: all 0.2s;"
+                                style="background: linear-gradient(135deg, #12343b 0%, #3d736c 100%); border: none; font-size: 0.85rem; box-shadow: 0 4px 14px rgba(79,70,229,0.35); transition: all 0.2s;"
                                 onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 20px rgba(79,70,229,0.45)'"
                                 onmouseout="this.style.transform=''; this.style.boxShadow='0 4px 14px rgba(79,70,229,0.35)'">
                             <i class="fa-solid fa-paper-plane"></i> <x-tr es="Enviar Solicitud" en="Send request" />

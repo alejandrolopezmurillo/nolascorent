@@ -8,7 +8,7 @@
     .nr-us-date > input.nr-us-date-text { padding-right: 2.4rem; }
     .nr-us-date > input.nr-us-date-native { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
     .nr-us-date-btn { position: absolute; top: 50%; right: 0.55rem; transform: translateY(-50%); border: 0; background: transparent; color: #64748b; padding: 0.2rem; line-height: 1; cursor: pointer; }
-    .nr-us-date-btn:hover { color: #4f46e5; }
+    .nr-us-date-btn:hover { color: #12343b; }
 </style>
 <script>
     (function () {

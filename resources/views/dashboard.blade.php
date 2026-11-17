@@ -21,7 +21,7 @@
                 $collectedRate = ($totalDue ?? 0) > 0 ? (int) round(max(0, min(100, (($totalDue - $totalBalance) / $totalDue) * 100))) : 100;
 
                 $modules = [
-                    ['key' => 'kpi_properties', 'label' => 'Propiedades', 'icon' => 'fa-building', 'color' => '#4f46e5', 'tint' => '#eef0ff', 'route' => route('properties.index'), 'id' => 'odometer-props', 'value' => $totalProperties],
+                    ['key' => 'kpi_properties', 'label' => 'Propiedades', 'icon' => 'fa-building', 'color' => '#12343b', 'tint' => '#eef0ff', 'route' => route('properties.index'), 'id' => 'odometer-props', 'value' => $totalProperties],
                     ['key' => 'kpi_tenants', 'label' => 'Inquilinos', 'icon' => 'fa-users', 'color' => '#06b6d4', 'tint' => '#e6f8fb', 'route' => route('tenants.index'), 'id' => 'odometer-tenants', 'value' => $tenants],
                     ['key' => 'kpi_leases', 'label' => 'Contratos', 'icon' => 'fa-file-signature', 'color' => '#10b981', 'tint' => '#e7f8f1', 'route' => route('leases.index'), 'id' => 'odometer-leases', 'value' => $activeLeases],
                     ['key' => 'act_nav_payments', 'label' => 'Pagos', 'icon' => 'fa-money-bill-wave', 'color' => '#f59e0b', 'tint' => '#fef4e0', 'route' => route('payments.index'), 'id' => null, 'value' => '$'.number_format($totalCollected ?? 0, 2)],
@@ -565,7 +565,7 @@
                                 <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal" x-text="t('dash_email_btn_cancel')">
                                     Cancelar
                                 </button>
-                                <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm" style="background: #4f46e5; border-color: #4f46e5;">
+                                <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm" style="background: #12343b; border-color: #12343b;">
                                     <i class="fa-solid fa-paper-plane me-1.5"></i> <span x-text="t('dash_email_btn_send')">Enviar Correo</span>
                                 </button>
                             </div>
@@ -695,7 +695,7 @@
                             icon: 'success',
                             title: 'Filtro Aplicado',
                             text: `Estado: ${filter} — Fecha: ${date || 'Todas'}`,
-                            confirmButtonColor: '#4f46e5',
+                            confirmButtonColor: '#12343b',
                             timer: 2000
                         });
                     }

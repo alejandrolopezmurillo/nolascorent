@@ -14,7 +14,7 @@
                     <i class="fa-solid fa-cloud-arrow-up me-1"></i>
                     <span x-text="currentLang === 'es' ? 'Subir o Tomar Foto al Contrato' : 'Upload or Photo Contract'">Subir o Tomar Foto al Contrato</span>
                 </button>
-                <a href="{{ route('documents.create') }}" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs" style="background: #4f46e5; border-color: #4f46e5;">
+                <a href="{{ route('documents.create') }}" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs" style="background: #12343b; border-color: #12343b;">
                     <i class="fa-solid fa-plus me-1"></i> <span x-text="t('docs_btn_new')">Generar Documento</span>
                 </a>
             </div>
@@ -168,7 +168,7 @@
                                         <button type="button" class="btn btn-sm btn-light border px-3" data-bs-toggle="modal" data-bs-target="#uploadContractModal">
                                             <i class="fa-solid fa-cloud-arrow-up me-1"></i> <x-tr es="Subir o Tomar Foto al Contrato" en="Upload or photograph a lease" />
                                         </button>
-                                        <a href="{{ route('documents.create') }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #4f46e5; border-color: #4f46e5;" x-text="t('docs_empty_btn')">
+                                        <a href="{{ route('documents.create') }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #12343b; border-color: #12343b;" x-text="t('docs_empty_btn')">
                                             Generar Primer Documento
                                         </a>
                                     </div>
@@ -327,7 +327,7 @@
 
                                     <!-- Botones de Control Webcam -->
                                     <div class="d-flex justify-content-center gap-2 mb-2" x-show="!capturedPhoto && !isCameraRunning">
-                                        <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold" style="background: #4f46e5; border-color: #4f46e5;" @click="startCamera()">
+                                        <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold" style="background: #12343b; border-color: #12343b;" @click="startCamera()">
                                             <i class="fa-solid fa-video me-1.5"></i>
                                             <span x-text="isCameraStarting ? 'Iniciando Cámara...' : 'Activar Cámara Web'">Activar Cámara Web</span>
                                         </button>
