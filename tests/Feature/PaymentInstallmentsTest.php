@@ -307,4 +307,12 @@ class PaymentInstallmentsTest extends TestCase
         $this->assertSame('paid', $payment->status);
         $this->assertSame('zelle', $payment->installments()->sole()->method);
     }
+
+    public function test_date_fields_are_shown_in_us_format(): void
+    {
+        $this->actingAs($this->landlord)->get(route('payments.create'))
+            ->assertOk()
+            ->assertSee('window.nrUsDateInputs', false)
+            ->assertSee('mm/dd/yyyy');
+    }
 }

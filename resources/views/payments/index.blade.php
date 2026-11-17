@@ -48,9 +48,12 @@
             <div class="nr-receipt-mode-text">
                 <div class="fw-bold text-dark"><i class="fa-solid fa-file-invoice-dollar text-indigo-600 me-1"></i> <span x-text="currentLang === 'es' ? 'Envío de facturas al inquilino' : 'Sending receipts to tenants'">Envío de facturas al inquilino</span></div>
                 @if($sendsAutomatically)
-                    <div class="small text-muted" x-text="currentLang === 'es' ? 'Automático: al registrar un pago como pagado, la factura en PDF se envía sola por correo y WhatsApp.' : 'Automatic: when a payment is recorded as paid, the PDF receipt goes out by email and WhatsApp on its own.'">Automático: al registrar un pago como pagado, la factura en PDF se envía sola por correo y WhatsApp.</div>
+                    <div class="small text-muted" x-text="currentLang === 'es' ? 'Automático: al registrar un pago, la factura en PDF se envía sola por correo y WhatsApp.' : 'Automatic: when a payment is recorded, the PDF receipt goes out by email and WhatsApp on its own.'">Automático: al registrar un pago, la factura en PDF se envía sola por correo y WhatsApp.</div>
                 @else
                     <div class="small text-muted" x-text="currentLang === 'es' ? 'Manual: la factura solo se envía cuando usted pulsa “Enviar factura” en el pago.' : 'Manual: the receipt is only sent when you press “Send receipt” on the payment.'">Manual: la factura solo se envía cuando usted pulsa “Enviar factura” en el pago.</div>
+                @endif
+                @if($automaticFrom = \App\Http\Controllers\PaymentController::receiptsAutomaticFrom())
+                    <div class="small text-muted mt-1"><i class="fa-solid fa-calendar-check text-indigo-600 me-1"></i><x-tr :es="'Solo para cobros que vencen desde el '.$automaticFrom->format('m/d/Y').'. Los meses anteriores no se envían solos.'" :en="'Only for charges due from '.$automaticFrom->format('m/d/Y').'. Earlier months are never sent on their own.'" /></div>
                 @endif
             </div>
             <form method="POST" action="{{ route('payments.receiptDelivery') }}" class="nr-receipt-mode-switch" role="radiogroup" :aria-label="currentLang === 'es' ? 'Modo de envío de facturas' : 'Receipt delivery mode'">

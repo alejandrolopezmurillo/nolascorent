@@ -196,4 +196,42 @@ class ReceiptDeliveryModeTest extends TestCase
             return count($values) === 5 && end($values) === 'Rivera Rentals LLC';
         });
     }
+
+    public function test_automatic_mode_skips_charges_due_before_the_start_date(): void
+    {
+        Notification::fake();
+        config(['services.kapso.receipts_automatic_from' => '2026-12-01']);
+
+        $this->recordPaidPayment();
+
+        Notification::assertNothingSent();
+        $this->assertStringContainsString('no se envió automáticamente', session('success'));
+    }
+
+    public function test_automatic_mode_sends_for_charges_due_from_the_start_date(): void
+    {
+        Notification::fake();
+        config(['services.kapso.receipts_automatic_from' => '2026-12-01']);
+
+        $this->actingAs($this->landlord)->post(route('payments.store'), [
+            'lease_id' => $this->lease->id,
+            'amount' => 1000,
+            'due_date' => '2026-12-05',
+            'status' => 'partial',
+            'installments' => [['amount' => 1000, 'paid_on' => '2026-11-17', 'method' => 'zelle']],
+        ]);
+
+        Notification::assertSentTo($this->tenant, PaymentReceivedNotification::class);
+    }
+
+    public function test_manual_send_still_works_for_older_charges(): void
+    {
+        Notification::fake();
+        config(['services.kapso.receipts_automatic_from' => '2026-12-01']);
+        $payment = Payment::factory()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'status' => 'paid', 'due_date' => '2026-03-05', 'payment_date' => '2026-03-05']);
+
+        $this->actingAs($this->landlord)->post(route('payments.sendReceipt', $payment))->assertSessionHas('success');
+
+        Notification::assertSentTo($this->tenant, PaymentReceivedNotification::class);
+    }
 }

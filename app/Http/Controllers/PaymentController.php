@@ -399,12 +399,28 @@ class PaymentController extends Controller
     }
 
     /**
+     * First due date that gets automatic receipts; older charges (catch-up of past months) are never sent automatically.
+     */
+    public static function receiptsAutomaticFrom(): ?Carbon
+    {
+        $date = config('services.kapso.receipts_automatic_from');
+
+        return filled($date) ? Carbon::parse($date)->startOfDay() : null;
+    }
+
+    /**
      * Send the receipt by email and WhatsApp when the landlord uses automatic delivery, and say what happened.
      */
     private function receiptOnPaid(User $landlord, Payment $payment, string $prefix, ?float $amountReceived = null): string
     {
         if (! $landlord->sendsReceiptsAutomatically()) {
             return $prefix.' Modo manual: la factura no se envió; use "Enviar factura". / Manual mode: the receipt was not sent; use "Send receipt".';
+        }
+
+        $automaticFrom = self::receiptsAutomaticFrom();
+
+        if ($automaticFrom && $payment->due_date->lt($automaticFrom)) {
+            return $prefix.' La factura no se envió automáticamente porque el cobro vence antes del '.$automaticFrom->format('m/d/Y').'; use "Enviar factura" si quiere enviarla. / The receipt was not sent automatically because the charge is due before '.$automaticFrom->format('m/d/Y').'; use "Send receipt" if you want to send it.';
         }
 
         $channels = $this->sendReceipt($payment, $amountReceived);
