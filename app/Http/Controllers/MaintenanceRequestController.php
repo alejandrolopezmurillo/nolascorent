@@ -56,7 +56,7 @@ class MaintenanceRequestController extends Controller
 
         $maintenanceRequest->update($validated);
 
-        return redirect()->route('maintenance.index')->with('success', 'Solicitud de mantenimiento actualizada correctamente.');
+        return redirect()->route('maintenance.index')->with('success', 'Solicitud de mantenimiento actualizada. / Maintenance request updated.');
     }
 
     public function destroy(Request $request, MaintenanceRequest $maintenanceRequest): RedirectResponse
@@ -67,6 +67,6 @@ class MaintenanceRequestController extends Controller
 
         $maintenanceRequest->delete();
 
-        return redirect()->route('maintenance.index')->with('success', 'Request deleted.');
+        return redirect()->route('maintenance.index')->with('success', 'Solicitud eliminada. / Request deleted.');
     }
 }

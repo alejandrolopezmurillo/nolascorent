@@ -52,7 +52,7 @@ class PropertyController extends Controller
 
         Property::create($validated);
 
-        return redirect()->route('properties.index')->with('success', 'Property created.');
+        return redirect()->route('properties.index')->with('success', 'Propiedad creada. / Property created.');
     }
 
     public function show(Request $request, Property $property): View
@@ -113,7 +113,7 @@ class PropertyController extends Controller
 
         $property->update($validated);
 
-        return redirect()->route('properties.index')->with('success', 'Property updated.');
+        return redirect()->route('properties.index')->with('success', 'Propiedad actualizada. / Property updated.');
     }
 
     public function destroy(Request $request, Property $property): RedirectResponse
@@ -126,7 +126,7 @@ class PropertyController extends Controller
 
         $property->delete();
 
-        return redirect()->route('properties.index')->with('success', 'Property deleted.');
+        return redirect()->route('properties.index')->with('success', 'Propiedad eliminada. / Property deleted.');
     }
 
     private function authorizeProperty(Request $request, Property $property): void

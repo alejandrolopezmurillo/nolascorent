@@ -167,7 +167,7 @@ class ExpenseController extends Controller
             'receipt_path' => $expense->receipt_path,
         ]);
 
-        return redirect()->route('expenses.index')->with('success', 'Gasto actualizado correctamente.');
+        return redirect()->route('expenses.index')->with('success', 'Gasto actualizado. / Expense updated.');
     }
 
     public function destroy(Request $request, Expense $expense): RedirectResponse
@@ -184,10 +184,10 @@ class ExpenseController extends Controller
         $expense->delete();
 
         if ($request->has('redirect_to') && $request->input('redirect_to') === 'property') {
-            return redirect()->route('properties.show', $property)->with('success', 'Gasto eliminado correctamente.');
+            return redirect()->route('properties.show', $property)->with('success', 'Gasto eliminado. / Expense deleted.');
         }
 
-        return redirect()->route('expenses.index')->with('success', 'Gasto eliminado correctamente.');
+        return redirect()->route('expenses.index')->with('success', 'Gasto eliminado. / Expense deleted.');
     }
 
     public function receipt(Request $request, Expense $expense): BinaryFileResponse|Response

@@ -52,7 +52,7 @@
                             @endif
                         @endif
                         <span>•</span>
-                        <span class="text-slate-500">Registrado el {{ $tenant->created_at->format('m/d/Y') }}</span>
+                        <span class="text-slate-500"><x-tr es="Registrado el" en="Registered on" /> {{ $tenant->created_at->format('m/d/Y') }}</span>
                     </div>
 
                     <!-- Credentials Box -->
@@ -61,15 +61,15 @@
                         <div class="px-3 py-2 d-flex justify-content-between align-items-center" style="background: #f0fdf4; border-bottom: 1px solid #a7f3d0;">
                             <span class="small fw-bold" style="color: #065f46;">
                                 <i class="fa-solid fa-id-badge me-1" style="color: #10b981;"></i>
-                                Credenciales de Acceso al Portal
+                                <x-tr es="Credenciales de Acceso al Portal" en="Portal access" />
                             </span>
-                            <span class="rounded-pill px-2 py-0.5 fw-bold" style="background: #10b981; color: #fff; font-size: 0.65rem; letter-spacing: 0.05em;">USUARIO = CONTRASEÑA</span>
+                            <span class="rounded-pill px-2 py-0.5 fw-bold" style="background: #10b981; color: #fff; font-size: 0.65rem; letter-spacing: 0.05em;"><x-tr es="USUARIO = CONTRASEÑA" en="USERNAME = PASSWORD" /></span>
                         </div>
                         <!-- Code Display -->
                         <div class="p-3 bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
                             <div>
                                 <div class="text-muted" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px;">
-                                    Código de Acceso (usuario y contraseña)
+                                    <x-tr es="Código de Acceso (usuario y contraseña)" en="Access code (username and password)" />
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
                                     <span class="fw-bold font-monospace" style="font-size: 1.6rem; color: #0f172a; letter-spacing: -0.02em;">
@@ -82,11 +82,11 @@
                                 </div>
                                 @if($tenant->portal_code)
                                     <div class="text-muted mt-1" style="font-size: 0.7rem;">
-                                        <i class="fa-solid fa-circle-check me-1" style="color: #10b981;"></i>Código personalizado por el administrador
+                                        <i class="fa-solid fa-circle-check me-1" style="color: #10b981;"></i><x-tr es="Código personalizado por el administrador" en="Custom code set by the administrator" />
                                     </div>
                                 @else
                                     <div class="text-muted mt-1" style="font-size: 0.7rem;">
-                                        <i class="fa-solid fa-info-circle me-1" style="color: #94a3b8;"></i>ID automático del sistema
+                                        <i class="fa-solid fa-info-circle me-1" style="color: #94a3b8;"></i><x-tr es="ID automático del sistema" en="Automatic system ID" />
                                     </div>
                                 @endif
                             </div>
@@ -94,14 +94,14 @@
                                 <a href="{{ url('/tenant/'.($tenant->portal_code ?? $tenant->id)) }}" target="_blank"
                                    class="btn btn-sm rounded-pill px-3 fw-semibold text-white"
                                    style="background: #4f46e5; border: none; font-size: 0.78rem;">
-                                    <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Abrir Portal
+                                    <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> <x-tr es="Abrir Portal" en="Open portal" />
                                 </a>
                                 <button type="button"
                                         @click="navigator.clipboard.writeText('{{ $tenant->portal_code ?? $tenant->id }}'); copied = true; setTimeout(() => copied = false, 2000)"
                                         class="btn btn-sm rounded-pill px-3 fw-semibold"
                                         style="background: #f1f5f9; border: 1px solid #e2e8f0; font-size: 0.78rem;">
                                     <i class="fa-regular" :class="copied ? 'fa-check text-success' : 'fa-copy'"></i>
-                                    <span x-text="copied ? '¡Copiado!' : 'Copiar Código'">Copiar Código</span>
+                                    <span x-text="copied ? (currentLang === 'es' ? '¡Copiado!' : 'Copied!') : (currentLang === 'es' ? 'Copiar código' : 'Copy code')">Copiar código</span>
                                 </button>
                             </div>
                         </div>
@@ -121,7 +121,7 @@
                             <span x-text="currentLang === 'es' ? 'Contratos Asignados' : 'Assigned Leases'">Contratos Asignados</span>
                         </h5>
                         <a href="{{ route('leases.create') }}" class="btn btn-sm btn-outline-primary rounded-pill px-2.5 py-0.5" style="font-size: 0.75rem;">
-                            + Nuevo Contrato
+                            <x-tr es="+ Nuevo Contrato" en="+ New lease" />
                         </a>
                     </div>
 
@@ -135,17 +135,17 @@
                                     <x-status-chip kind="lease" :value="$lease->status" />
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center text-muted small pt-1">
-                                    <span class="fw-semibold text-dark">${{ number_format($lease->monthly_rent, 2) }}/mes</span>
+                                    <span class="fw-semibold text-dark">${{ number_format($lease->monthly_rent, 2) }}<x-tr es="/mes" en="/mo" /></span>
                                     <span>{{ $lease->start_date->format('m/d/Y') }} → {{ $lease->end_date->format('m/d/Y') }}</span>
                                     <a href="{{ route('leases.show', $lease) }}" class="text-indigo-600 fw-semibold text-decoration-none" style="font-size: 0.75rem;">
-                                        Ver expediente →
+                                        <x-tr es="Ver expediente →" en="View lease →" />
                                     </a>
                                 </div>
                             </div>
                         @empty
                             <div class="text-center py-4 text-muted small">
                                 <i class="fa-regular fa-folder-open fa-2x mb-2 text-slate-300"></i>
-                                <p class="mb-0">No hay contratos vinculados a este inquilino.</p>
+                                <p class="mb-0"><x-tr es="No hay contratos vinculados a este inquilino." en="No leases linked to this tenant." /></p>
                             </div>
                         @endforelse
                     </div>
@@ -172,14 +172,14 @@
                                 <div class="d-flex justify-content-between align-items-center text-muted small pt-1">
                                     <span><i class="fa-solid fa-building text-slate-400 me-1"></i> {{ $req->property->name ?? '-' }}</span>
                                     <a href="{{ route('maintenance.show', $req) }}" class="text-indigo-600 fw-semibold text-decoration-none" style="font-size: 0.75rem;">
-                                        Ver detalle →
+                                        <x-tr es="Ver detalle →" en="View details →" />
                                     </a>
                                 </div>
                             </div>
                         @empty
                             <div class="text-center py-4 text-muted small">
                                 <i class="fa-solid fa-clipboard-check fa-2x mb-2 text-emerald-300"></i>
-                                <p class="mb-0">No hay solicitudes técnicas pendientes.</p>
+                                <p class="mb-0"><x-tr es="No hay solicitudes técnicas pendientes." en="No pending maintenance requests." /></p>
                             </div>
                         @endforelse
                     </div>

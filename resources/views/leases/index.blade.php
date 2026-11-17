@@ -103,7 +103,7 @@
                                     <a href="{{ route('leases.edit', $l) }}" class="fw-bold text-dark text-decoration-none hover:text-indigo-600">
                                         ${{ number_format($l->monthly_rent, 2) }}
                                     </a>
-                                    <div class="small text-muted" style="font-size: 0.72rem;">/ mes</div>
+                                    <div class="small text-muted" style="font-size: 0.72rem;"><x-tr es="/ mes" en="/ mo" /></div>
                                 </td>
 
                                 <td>
@@ -111,7 +111,11 @@
                                         {{ $l->start_date->format('m/d/Y') }} → {{ $l->end_date->format('m/d/Y') }}
                                     </div>
                                     <div class="small text-muted" style="font-size: 0.72rem;">
-                                        {{ (int) now()->diffInDays($l->end_date, false) > 0 ? (int) now()->diffInDays($l->end_date) . ' días restantes' : 'Contrato cumplido' }}
+                                        @if((int) now()->diffInDays($l->end_date, false) > 0)
+                                            {{ (int) now()->diffInDays($l->end_date) }} <x-tr es="días restantes" en="days left" />
+                                        @else
+                                            <x-tr es="Contrato cumplido" en="Lease ended" />
+                                        @endif
                                     </div>
                                 </td>
 
@@ -127,7 +131,7 @@
                                     <div class="d-inline-flex gap-1.5 flex-nowrap">
                                         <a href="{{ route('leases.show', $l) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Ver' : 'View'" aria-label="Ver"><i class="fa-regular fa-eye" aria-hidden="true"></i></a>
                                         <a href="{{ route('leases.edit', $l) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Editar' : 'Edit'" aria-label="Editar"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
-                                        <form method="POST" action="{{ route('leases.destroy', $l) }}" onsubmit="return confirm('¿Confirmas eliminar este contrato?')" class="d-inline">
+                                        <form method="POST" action="{{ route('leases.destroy', $l) }}" onsubmit="return confirm('¿Eliminar este contrato? / Delete this lease?')" class="d-inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="nr-icon-btn is-danger" :title="currentLang === 'es' ? 'Eliminar' : 'Delete'" aria-label="Eliminar"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>

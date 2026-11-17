@@ -30,7 +30,7 @@
                         <select name="lease_id" class="form-select rounded-3 @error('lease_id') is-invalid @enderror" required>
                             @foreach($leases as $l)
                                 <option value="{{ $l->id }}" @selected(old('lease_id', $payment->lease_id) == $l->id)>
-                                    Contrato #{{ $l->id }} — {{ $l->property->name }} ({{ $l->tenant->full_name }})
+                                    #{{ $l->id }} — {{ $l->property->name }} ({{ $l->tenant->full_name }})
                                 </option>
                             @endforeach
                         </select>
@@ -55,10 +55,10 @@
                             </div>
                         @endif
                         <select name="status" class="form-select rounded-3">
-                            <option value="pending" @selected(old('status', $payment->status) === 'pending')>Pendiente / Pending</option>
-                            <option value="paid" @selected(old('status', $payment->status) === 'paid')>Pagado / Paid</option>
-                            <option value="partial" @selected(old('status', $payment->status) === 'partial')>Abono parcial / Partial</option>
-                            <option value="overdue" @selected(old('status', $payment->status) === 'overdue')>Vencido / Overdue</option>
+                            <option value="pending" @selected(old('status', $payment->status) === 'pending') x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Pending' : 'Pendiente'">Pendiente</option>
+                            <option value="paid" @selected(old('status', $payment->status) === 'paid') x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Paid' : 'Pagado'">Pagado</option>
+                            <option value="partial" @selected(old('status', $payment->status) === 'partial') x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Partial payment' : 'Abono parcial'">Abono parcial</option>
+                            <option value="overdue" @selected(old('status', $payment->status) === 'overdue') x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Overdue' : 'Vencido'">Vencido</option>
                         </select>
                     </div>
 
@@ -90,17 +90,17 @@
                             <div>
                                 <span class="fw-bold text-dark small d-flex align-items-center gap-1.5">
                                     <i class="fa-solid fa-clock-rotate-left text-amber-600"></i>
-                                    Cláusula de Mora del Contrato Asignado
+                                    <x-tr es="Cláusula de Mora del Contrato Asignado" en="Lease late fee terms" />
                                 </span>
                                 <div class="text-muted small mt-1">
-                                    Tipo: <strong>{{ ucfirst($payment->lease->late_fee_type) }}</strong> ·
-                                    Monto: <strong>${{ number_format($payment->lease->late_fee_amount, 2) }}{{ $payment->lease->late_fee_type === 'daily' ? '/día' : '' }}</strong> ·
-                                    Gracia: <strong>{{ $payment->lease->grace_period_days }} días</strong> ·
-                                    Día de cobro: <strong>Día {{ $payment->lease->due_day ?? 5 }} de cada mes</strong>
+                                    <x-tr es="Tipo:" en="Type:" /> <strong>{{ ucfirst($payment->lease->late_fee_type) }}</strong> ·
+                                    <x-tr es="Monto:" en="Amount:" /> <strong>${{ number_format($payment->lease->late_fee_amount, 2) }}@if($payment->lease->late_fee_type === 'daily')<x-tr es="/día" en="/day" />@endif</strong> ·
+                                    <x-tr es="Gracia:" en="Grace:" /> <strong>{{ $payment->lease->grace_period_days }} <x-tr es="días" en="days" /></strong> ·
+                                    <x-tr es="Día de cobro:" en="Due day:" /> <strong><x-tr es="Día" en="Day" /> {{ $payment->lease->due_day ?? 5 }} <x-tr es="de cada mes" en="of each month" /></strong>
                                 </div>
                             </div>
                             <div class="text-end">
-                                <span class="text-muted small d-block">Mora actual liquidada:</span>
+                                <span class="text-muted small d-block"><x-tr es="Mora actual liquidada:" en="Current late fee:" /></span>
                                 <span class="badge fs-6 {{ $payment->late_fee_applied > 0 ? 'bg-danger text-white' : 'bg-success text-white' }} px-2.5 py-1">
                                     +${{ number_format($payment->late_fee_applied, 2) }} USD
                                 </span>

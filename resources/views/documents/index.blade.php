@@ -92,13 +92,13 @@
                                         <div>
                                             <a href="{{ route('documents.edit', $doc) }}" class="fw-bold text-dark text-decoration-none hover:text-indigo-600 text-capitalize small d-block">
                                                 @if($doc->type === 'receipt')
-                                                    <span>Recibo de Pago Bilingüe con QR</span>
+                                                    <span><x-tr es="Recibo de Pago Bilingüe con QR" en="Bilingual payment receipt with QR" /></span>
                                                 @elseif($isCamera)
-                                                    <span>Fotografía de Contrato</span>
+                                                    <span><x-tr es="Fotografía de Contrato" en="Lease photo" /></span>
                                                 @elseif($isUpload)
-                                                    <span>Contrato Digitalizado</span>
+                                                    <span><x-tr es="Contrato Digitalizado" en="Scanned lease" /></span>
                                                 @else
-                                                    {{ $doc->type === 'lease' ? 'Contrato de Arrendamiento' : ($doc->type === 'addendum' ? 'Adenda Contractual' : 'Notificación Oficial') }}
+                                                    <x-tr :es="$doc->type === 'lease' ? 'Contrato de Arrendamiento' : ($doc->type === 'addendum' ? 'Adenda Contractual' : 'Notificación Oficial')" :en="$doc->type === 'lease' ? 'Lease agreement' : ($doc->type === 'addendum' ? 'Lease addendum' : 'Official notice')" />
                                                 @endif
                                             </a>
                                             <div class="text-muted small" style="font-size: 0.72rem;">
@@ -110,7 +110,7 @@
                                                         {{ $doc->data['original_name'] }}
                                                     </span>
                                                 @else
-                                                    <span>PDF Oficial</span>
+                                                    <span><x-tr es="PDF Oficial" en="Official PDF" /></span>
                                                 @endif
                                                 @if(!empty($doc->data['file_size']))
                                                     · {{ number_format($doc->data['file_size'] / 1024, 1) }} KB
@@ -141,7 +141,7 @@
                                 <td class="text-end pe-4" onclick="event.stopPropagation()">
                                     <div class="d-inline-flex gap-1.5 flex-nowrap">
                                         <a href="{{ route('documents.edit', $doc) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Editar' : 'Edit'" aria-label="Editar"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
-                                        <a href="{{ route('documents.preview', $doc) }}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 py-1 shadow-2xs fw-semibold" style="font-size: 0.78rem;" title="Ver archivo en nueva pestaña">
+                                        <a href="{{ route('documents.preview', $doc) }}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 py-1 shadow-2xs fw-semibold" style="font-size: 0.78rem;" title="Ver archivo en nueva pestaña" :title="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Open file in a new tab' : 'Ver archivo en nueva pestaña'">
                                             <i class="fa-solid fa-eye me-1"></i>
                                             <span x-text="currentLang === 'es' ? 'Ver' : 'View'">Ver</span>
                                         </a>
@@ -151,7 +151,7 @@
                                         <a href="{{ route('documents.show', $doc) }}" class="btn btn-sm btn-light border rounded-pill px-2.5 py-1 text-dark shadow-2xs fw-semibold" style="font-size: 0.78rem;">
                                             <span x-text="currentLang === 'es' ? 'Ficha' : 'Details'">Ficha</span>
                                         </a>
-                                        <form method="POST" action="{{ route('documents.destroy', $doc) }}" onsubmit="return confirm('¿Confirmas eliminar este documento del almacén?')" class="d-inline">
+                                        <form method="POST" action="{{ route('documents.destroy', $doc) }}" onsubmit="return confirm('¿Eliminar este documento? / Delete this document?')" class="d-inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="nr-icon-btn is-danger" :title="currentLang === 'es' ? 'Eliminar' : 'Delete'" aria-label="Eliminar"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
@@ -166,7 +166,7 @@
                                     <p class="mb-2 fw-semibold" x-text="t('docs_empty_title')">No hay documentos registrados aún en el almacén.</p>
                                     <div class="d-flex justify-content-center gap-2 mt-3">
                                         <button type="button" class="btn btn-sm btn-light border px-3" data-bs-toggle="modal" data-bs-target="#uploadContractModal">
-                                            <i class="fa-solid fa-cloud-arrow-up me-1"></i> Subir o Tomar Foto al Contrato
+                                            <i class="fa-solid fa-cloud-arrow-up me-1"></i> <x-tr es="Subir o Tomar Foto al Contrato" en="Upload or photograph a lease" />
                                         </button>
                                         <a href="{{ route('documents.create') }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #4f46e5; border-color: #4f46e5;" x-text="t('docs_empty_btn')">
                                             Generar Primer Documento
@@ -198,9 +198,9 @@
                         </div>
                         <div>
                             <h5 class="modal-title fw-bold text-white mb-0" id="uploadContractModalLabel">
-                                Guardar Contrato en el Almacén del Sistema
+                                <x-tr es="Guardar Contrato en el Almacén del Sistema" en="Store a lease document" />
                             </h5>
-                            <small class="text-slate-300" style="font-size: 0.75rem;">Sube un archivo digital o toma una fotografía con la cámara</small>
+                            <small class="text-slate-300" style="font-size: 0.75rem;"><x-tr es="Sube un archivo digital o toma una fotografía con la cámara" en="Upload a file or take a photo with the camera" /></small>
                         </div>
                     </div>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" @click="stopCamera()"></button>
@@ -212,21 +212,21 @@
                         <!-- 1. Relacionar con Contrato -->
                         <div class="mb-3">
                             <label class="form-label fw-bold small text-dark mb-1">
-                                <i class="fa-solid fa-file-signature text-indigo-600 me-1"></i> Contrato de Arrendamiento a Relacionar <span class="text-danger">*</span>
+                                <i class="fa-solid fa-file-signature text-indigo-600 me-1"></i> <x-tr es="Contrato de Arrendamiento a Relacionar" en="Lease to link" /> <span class="text-danger">*</span>
                             </label>
                             @if(isset($leases) && $leases->isNotEmpty())
                                 <select name="lease_id" class="form-select rounded-3 shadow-2xs" required>
-                                    <option value="">Selecciona el contrato correspondiente...</option>
+                                    <option value="" x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Select the lease\u2026' : 'Selecciona el contrato correspondiente...'">Selecciona el contrato correspondiente...</option>
                                     @foreach($leases as $l)
                                         <option value="{{ $l->id }}">
-                                            Contrato #{{ $l->id }} — {{ $l->property->name ?? 'Propiedad' }} (Inquilino: {{ $l->tenant->full_name ?? '—' }}) — [{{ ucfirst($l->status) }}]
+                                            Contrato #{{ $l->id }} — {{ $l->property->name ?? 'Propiedad' }} ({{ $l->tenant->full_name ?? '—' }}) — [{{ ucfirst($l->status) }}]
                                         </option>
                                     @endforeach
                                 </select>
-                                <div class="form-text small text-muted">El archivo o foto quedará almacenado y asociado a este contrato y a su inquilino.</div>
+                                <div class="form-text small text-muted"><x-tr es="El archivo o foto quedará almacenado y asociado a este contrato y a su inquilino." en="The file or photo is stored with this lease and its tenant." /></div>
                             @else
                                 <div class="alert alert-warning small mb-0 rounded-3">
-                                    <i class="fa-solid fa-triangle-exclamation me-1"></i> No se encontraron contratos activos en tu portafolio. Primero crea un contrato para poder asociarle documentos.
+                                    <i class="fa-solid fa-triangle-exclamation me-1"></i> <x-tr es="No se encontraron contratos activos en tu portafolio. Primero crea un contrato para poder asociarle documentos." en="No active leases found. Create a lease first to attach documents to it." />
                                 </div>
                             @endif
                         </div>
@@ -234,39 +234,39 @@
                         <!-- 2. Tipo de Documento -->
                         <div class="mb-3">
                             <label class="form-label fw-bold small text-dark mb-1">
-                                <i class="fa-solid fa-tag text-indigo-600 me-1"></i> Tipo de Documento Legal
+                                <i class="fa-solid fa-tag text-indigo-600 me-1"></i> <x-tr es="Tipo de Documento Legal" en="Document type" />
                             </label>
                             <select name="type" class="form-select rounded-3 shadow-2xs" required>
-                                <option value="lease" selected>Contrato de Arrendamiento (Firmado / Físico / Digital)</option>
-                                <option value="addendum">Adenda o Anexo Contractual</option>
-                                <option value="notice">Notificación Oficial / Acta de Entrega</option>
+                                <option value="lease" selected x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Lease agreement (signed / paper / digital)' : 'Contrato de Arrendamiento (Firmado / F\u00edsico / Digital)'">Contrato de Arrendamiento (Firmado / Físico / Digital)</option>
+                                <option value="addendum" x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Lease addendum or annex' : 'Adenda o Anexo Contractual'">Adenda o Anexo Contractual</option>
+                                <option value="notice" x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Official notice / handover record' : 'Notificaci\u00f3n Oficial / Acta de Entrega'">Notificación Oficial / Acta de Entrega</option>
                             </select>
                         </div>
 
                         <!-- 3. Selector de Método: Subir Archivo vs Tomar Foto con Cámara -->
                         <div class="mb-3">
                             <label class="form-label fw-bold small text-dark mb-1">
-                                <i class="fa-solid fa-photo-film text-indigo-600 me-1"></i> Método de Captura del Contrato
+                                <i class="fa-solid fa-photo-film text-indigo-600 me-1"></i> <x-tr es="Método de Captura del Contrato" en="How to add the document" />
                             </label>
                             <div class="d-flex gap-2 p-1 bg-light rounded-3 border mb-3">
                                 <button type="button" class="btn btn-sm flex-fill rounded-2 fw-semibold transition"
                                         :class="tab === 'file' ? 'bg-white shadow-2xs text-indigo-600 font-bold' : 'text-slate-600'"
                                         @click="switchTab('file')">
-                                    <i class="fa-solid fa-file-arrow-up me-1"></i> Subir Archivo (PDF / Imagen)
+                                    <i class="fa-solid fa-file-arrow-up me-1"></i> <x-tr es="Subir Archivo (PDF / Imagen)" en="Upload file (PDF / image)" />
                                 </button>
                                 <button type="button" class="btn btn-sm flex-fill rounded-2 fw-semibold transition"
                                         :class="tab === 'camera' ? 'bg-white shadow-2xs text-emerald-600 font-bold' : 'text-slate-600'"
                                         @click="switchTab('camera')">
-                                    <i class="fa-solid fa-camera me-1"></i> Tomar Foto con la Cámara
+                                    <i class="fa-solid fa-camera me-1"></i> <x-tr es="Tomar Foto con la Cámara" en="Take a photo with the camera" />
                                 </button>
                             </div>
 
                             <!-- Pestaña 1: Subir Archivo -->
                             <div x-show="tab === 'file'" x-cloak class="p-3 border rounded-3 bg-light">
-                                <label class="form-label fw-bold small text-dark mb-1">Seleccionar archivo desde el equipo:</label>
+                                <label class="form-label fw-bold small text-dark mb-1"><x-tr es="Seleccionar archivo desde el equipo:" en="Choose a file from your device:" /></label>
                                 <input type="file" name="file" id="contractFileInput" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx" class="form-control rounded-3" @change="onFileSelected($event)">
                                 <div class="form-text small text-muted mt-1">
-                                    <i class="fa-solid fa-circle-info me-1"></i> Formatos aceptados: PDF, JPG, PNG, WEBP, DOC, DOCX. Tamaño máx.: 20 MB.
+                                    <i class="fa-solid fa-circle-info me-1"></i> <x-tr es="Formatos aceptados: PDF, JPG, PNG, WEBP, DOC, DOCX. Tamaño máx.: 20 MB." en="Accepted formats: PDF, JPG, PNG, WEBP, DOC, DOCX. Max size: 20 MB." />
                                 </div>
 
                                 <template x-if="fileInfo">
@@ -296,17 +296,17 @@
                                 <div class="mb-3">
                                     <button type="button" class="btn btn-outline-success w-100 py-2.5 rounded-3 fw-semibold shadow-2xs" onclick="document.getElementById('mobileCameraInput').click()">
                                         <i class="fa-solid fa-camera-retro me-1.5 fs-5 align-middle"></i>
-                                        <span>Abrir Cámara del Dispositivo (Móvil / Tablet)</span>
+                                        <span><x-tr es="Abrir Cámara del Dispositivo (Móvil / Tablet)" en="Open device camera (phone / tablet)" /></span>
                                     </button>
                                     <input type="file" id="mobileCameraInput" accept="image/*" capture="environment" class="d-none" @change="onMobileCameraSelected($event)">
                                     <div class="text-center text-muted small mt-1" style="font-size: 0.75rem;">
-                                        En celulares o tablets abre la cámara principal al instante para fotografiar el contrato.
+                                        <x-tr es="En celulares o tablets abre la cámara principal al instante para fotografiar el contrato." en="On phones and tablets this opens the main camera to photograph the lease." />
                                     </div>
                                 </div>
 
                                 <div class="position-relative my-2 text-center">
                                     <hr class="text-slate-300 my-2">
-                                    <span class="position-absolute top-50 start-50 translate-middle bg-light px-2 text-muted small" style="font-size: 0.72rem;">O USAR CÁMARA WEB EN VIVO</span>
+                                    <span class="position-absolute top-50 start-50 translate-middle bg-light px-2 text-muted small" style="font-size: 0.72rem;"><x-tr es="O USAR CÁMARA WEB EN VIVO" en="OR USE A LIVE WEBCAM" /></span>
                                 </div>
 
                                 <!-- Contenedor de Video Webcam en Vivo -->
@@ -320,7 +320,7 @@
                                         <video id="contractWebcamVideo" autoplay playsinline class="w-100" style="max-height: 280px; object-fit: contain;"></video>
                                         <div class="position-absolute bottom-2 start-50 translate-middle-x">
                                             <button type="button" class="btn btn-danger rounded-pill px-4 py-2 shadow fw-bold" @click="capturePhoto()">
-                                                <i class="fa-solid fa-circle-dot me-1"></i> Capturar Fotografía
+                                                <i class="fa-solid fa-circle-dot me-1"></i> <x-tr es="Capturar Fotografía" en="Take photo" />
                                             </button>
                                         </div>
                                     </div>
@@ -337,13 +337,13 @@
                                     <template x-if="capturedPhoto">
                                         <div class="p-3 bg-white rounded-3 border text-center">
                                             <span class="badge bg-emerald-100 text-emerald-800 mb-2 px-3 py-1.5 rounded-pill">
-                                                <i class="fa-solid fa-circle-check me-1"></i> Fotografía del contrato capturada con éxito
+                                                <i class="fa-solid fa-circle-check me-1"></i> <x-tr es="Fotografía del contrato capturada con éxito" en="Lease photo captured" />
                                             </span>
                                             <div>
                                                 <img :src="capturedPhoto" class="img-fluid rounded border shadow-sm" style="max-height: 240px; object-fit: contain;">
                                             </div>
                                             <button type="button" class="btn btn-sm btn-outline-danger rounded-pill mt-3 px-3" @click="retakePhoto()">
-                                                <i class="fa-solid fa-rotate-left me-1"></i> Tomar Otra Foto
+                                                <i class="fa-solid fa-rotate-left me-1"></i> <x-tr es="Tomar Otra Foto" en="Take another photo" />
                                             </button>
                                         </div>
                                     </template>
@@ -356,18 +356,18 @@
                         <!-- 4. Notas o Descripción Adicional -->
                         <div class="mb-2">
                             <label class="form-label fw-bold small text-dark mb-1">
-                                <i class="fa-solid fa-comment-dots text-indigo-600 me-1"></i> Notas o Descripción (Opcional)
+                                <i class="fa-solid fa-comment-dots text-indigo-600 me-1"></i> <x-tr es="Notas o Descripción (Opcional)" en="Notes or description (optional)" />
                             </label>
-                            <input type="text" name="notes" class="form-control rounded-3" placeholder="Ej: Contrato físico firmado con cédulas autenticadas ante notaría...">
+                            <input type="text" name="notes" class="form-control rounded-3" placeholder="Ej: Contrato físico firmado con cédulas autenticadas ante notaría..." :placeholder="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'E.g. signed paper lease, notarized…' : 'Ej: Contrato físico firmado con cédulas autenticadas ante notaría...'">
                         </div>
                     </div>
 
                     <div class="modal-footer bg-light border-0 py-3">
                         <button type="button" class="btn btn-outline-secondary rounded-3 px-3" data-bs-dismiss="modal" @click="stopCamera()">
-                            Cancelar
+                            <x-tr es="Cancelar" en="Cancel" />
                         </button>
                         <button type="submit" class="btn btn-success rounded-3 px-4 fw-semibold shadow-sm" style="background: #059669; border-color: #059669;">
-                            <i class="fa-solid fa-cloud-arrow-up me-1.5"></i> Guardar en Almacén del Sistema
+                            <i class="fa-solid fa-cloud-arrow-up me-1.5"></i> <x-tr es="Guardar en Almacén del Sistema" en="Save document" />
                         </button>
                     </div>
                 </form>

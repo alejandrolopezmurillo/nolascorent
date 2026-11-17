@@ -40,17 +40,17 @@
                 <div>
                     <span class="nr-label" x-text="t('expenses_stat_total')">Gastos Históricos</span>
                     <div class="nr-num" style="color: var(--nr-bad);">${{ number_format($totalAllTime ?? 0, 2) }}</div>
-                    <small>Total acumulado de todas las propiedades</small>
+                    <small><x-tr es="Total acumulado de todas las propiedades" en="Total across all properties" /></small>
                 </div>
                 <div>
                     <span class="nr-label" x-text="t('expenses_stat_month')">Gastos de Este Mes</span>
                     <div class="nr-num">${{ number_format($totalThisMonth ?? 0, 2) }}</div>
-                    <small>Egresos facturados en {{ now()->translatedFormat('F Y') }}</small>
+                    <small><x-tr es="Egresos facturados en" en="Expenses billed in" /> {{ now()->translatedFormat('F Y') }}</small>
                 </div>
                 <div>
                     <span class="nr-label" x-text="t('expenses_stat_filtered')">Total Filtrado</span>
                     <div class="nr-num" style="color: var(--nr-warn);">${{ number_format($filteredTotal ?? 0, 2) }}</div>
-                    <small>{{ $expenses->total() }} {{ $expenses->total() === 1 ? 'registro según criterios' : 'registros según criterios' }}</small>
+                    <small>{{ $expenses->total() }} <x-tr :es="$expenses->total() === 1 ? 'registro según los filtros' : 'registros según los filtros'" :en="$expenses->total() === 1 ? 'record matching the filters' : 'records matching the filters'" /></small>
                 </div>
             </div>
         </div>
@@ -83,12 +83,12 @@
                 </div>
 
                 <div class="col-lg-2 col-md-4">
-                    <label class="form-label small text-muted mb-1">Desde</label>
+                    <label class="form-label small text-muted mb-1"><x-tr es="Desde" en="From" /></label>
                     <input type="date" name="start_date" value="{{ request('start_date') }}" class="form-control form-control-sm rounded-3">
                 </div>
 
                 <div class="col-lg-2 col-md-4">
-                    <label class="form-label small text-muted mb-1">Hasta</label>
+                    <label class="form-label small text-muted mb-1"><x-tr es="Hasta" en="To" /></label>
                     <input type="date" name="end_date" value="{{ request('end_date') }}" class="form-control form-control-sm rounded-3">
                 </div>
 
@@ -183,18 +183,18 @@
                                     @if($exp->receipt_path)
                                         <a href="{{ route('expenses.receipt', $exp) }}" target="_blank"
                                            class="btn btn-xs btn-outline-indigo rounded-pill px-2.5 py-1 text-indigo-600 border-indigo-200 hover:bg-indigo-50"
-                                           style="font-size: 0.72rem;" title="Ver comprobante adjunto">
-                                            <i class="fa-solid fa-paperclip me-1"></i> Recibo
+                                           style="font-size: 0.72rem;" title="Ver comprobante adjunto" :title="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'View attached receipt' : 'Ver comprobante adjunto'">
+                                            <i class="fa-solid fa-paperclip me-1"></i> <x-tr es="Recibo" en="Receipt" />
                                         </a>
                                     @else
-                                        <span class="text-slate-300 small" style="font-size: 0.72rem;">Sin adjunto</span>
+                                        <span class="text-slate-300 small" style="font-size: 0.72rem;"><x-tr es="Sin adjunto" en="No attachment" /></span>
                                     @endif
                                 </td>
 
                                 <td class="text-end pe-4" onclick="event.stopPropagation()">
                                     <div class="d-inline-flex gap-1.5 flex-nowrap">
                                         <a href="{{ route('expenses.edit', $exp) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Editar' : 'Edit'" aria-label="Editar"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
-                                        <form method="POST" action="{{ route('expenses.destroy', $exp) }}" onsubmit="return confirm('¿Confirmas eliminar este gasto de ${{ number_format($exp->amount, 2) }}?')" class="d-inline">
+                                        <form method="POST" action="{{ route('expenses.destroy', $exp) }}" onsubmit="return confirm('¿Eliminar este gasto de ${{ number_format($exp->amount, 2) }}? / Delete this ${{ number_format($exp->amount, 2) }} expense?')" class="d-inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="nr-icon-btn is-danger" :title="currentLang === 'es' ? 'Eliminar' : 'Delete'" aria-label="Eliminar"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
@@ -238,10 +238,10 @@
                         </div>
                         <div>
                             <h5 class="heading-font fw-bold mb-0 text-white" id="createExpenseModalLabel">
-                                Registrar Gasto Operativo
+                                <x-tr es="Registrar Gasto Operativo" en="Add operating expense" />
                             </h5>
                             <p class="small text-indigo-200 mb-0">
-                                Asigna el gasto a una propiedad y sube factura o comprobante
+                                <x-tr es="Asigna el gasto a una propiedad y sube factura o comprobante" en="Assign the expense to a property and upload the invoice or receipt" />
                             </p>
                         </div>
                     </div>
@@ -257,7 +257,7 @@
                                 Inmueble / Propiedad *
                             </label>
                             <select name="property_id" required class="form-select rounded-3">
-                                <option value="">Seleccione el inmueble...</option>
+                                <option value="" x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Select a property\u2026' : 'Seleccione el inmueble...'">Seleccione el inmueble...</option>
                                 @foreach($properties as $p)
                                     <option value="{{ $p->id }}" {{ request('property_id') == $p->id ? 'selected' : '' }}>
                                         {{ $p->name }} — {{ $p->address }}, {{ $p->city }}
@@ -268,7 +268,7 @@
 
                         <div class="col-md-6">
                             <label class="form-label small fw-bold text-dark mb-1">
-                                Categoría del Gasto *
+                                <x-tr es="Categoría del Gasto *" en="Expense category *" />
                             </label>
                             <select name="category" required class="form-select rounded-3">
                                 @foreach($categories as $catKey => $catData)
@@ -281,7 +281,7 @@
 
                         <div class="col-md-6">
                             <label class="form-label small fw-bold text-dark mb-1">
-                                Monto ($ USD) *
+                                <x-tr es="Monto ($ USD) *" en="Amount ($ USD) *" />
                             </label>
                             <div class="input-group">
                                 <span class="input-group-text bg-white">$</span>
@@ -291,7 +291,7 @@
 
                         <div class="col-md-6">
                             <label class="form-label small fw-bold text-dark mb-1">
-                                Fecha del Gasto *
+                                <x-tr es="Fecha del Gasto *" en="Expense date *" />
                             </label>
                             <input type="date" name="expense_date" value="{{ now()->format('Y-m-d') }}" required class="form-control rounded-3">
                         </div>
@@ -300,14 +300,14 @@
                             <label class="form-label small fw-bold text-dark mb-1">
                                 Proveedor / Empresa (Opcional)
                             </label>
-                            <input type="text" name="vendor" class="form-control rounded-3" placeholder="Ej: Pinturas Comex, Plomería...">
+                            <input type="text" name="vendor" class="form-control rounded-3" placeholder="Ej: Pinturas Comex, Plomería..." :placeholder="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'E.g. paint store, plumber…' : 'Ej: Pinturas Comex, Plomería...'">
                         </div>
 
                         <div class="col-12">
                             <label class="form-label small fw-bold text-dark mb-1">
-                                Descripción o Detalle
+                                <x-tr es="Descripción o Detalle" en="Description" />
                             </label>
-                            <textarea name="description" rows="2" class="form-control rounded-3" placeholder="Ej: Cambio de cerraduras, reparación eléctrica, recibo de agua..."></textarea>
+                            <textarea name="description" rows="2" class="form-control rounded-3" placeholder="Ej: Cambio de cerraduras, reparación eléctrica, recibo de agua..." :placeholder="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'E.g. lock change, electrical repair, water bill…' : 'Ej: Cambio de cerraduras, reparación eléctrica, recibo de agua...'"></textarea>
                         </div>
 
                         <div class="col-12">
@@ -315,16 +315,16 @@
                                 <i class="fa-solid fa-paperclip text-indigo-600 me-1"></i> Comprobante o Factura (PDF / Imagen)
                             </label>
                             <input type="file" name="receipt" class="form-control rounded-3" accept=".pdf,.jpg,.jpeg,.png,.webp">
-                            <div class="form-text small text-muted">Formatos permitidos: PDF, JPG, PNG, WEBP (Máx. 10MB).</div>
+                            <div class="form-text small text-muted"><x-tr es="Formatos permitidos: PDF, JPG, PNG, WEBP (Máx. 10MB)." en="Allowed formats: PDF, JPG, PNG, WEBP (max 10 MB)." /></div>
                         </div>
                     </div>
 
                     <div class="d-flex justify-content-end align-items-center gap-2 pt-3 mt-3 border-top">
                         <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">
-                            Cancelar
+                            <x-tr es="Cancelar" en="Cancel" />
                         </button>
                         <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm" style="background: #4f46e5; border-color: #4f46e5;">
-                            <i class="fa-solid fa-check me-1.5"></i> Guardar Gasto
+                            <i class="fa-solid fa-check me-1.5"></i> <x-tr es="Guardar Gasto" en="Save expense" />
                         </button>
                     </div>
                 </form>

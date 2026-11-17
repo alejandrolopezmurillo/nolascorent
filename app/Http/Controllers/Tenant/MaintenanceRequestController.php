@@ -62,7 +62,7 @@ class MaintenanceRequestController extends Controller
             'status' => 'open',
         ]);
 
-        return redirect()->route('tenant.maintenance.index', $token)->with('success', 'Maintenance request submitted.');
+        return redirect()->route('tenant.maintenance.index', $token)->with('success', 'Solicitud enviada. / Maintenance request submitted.');
     }
 
     public function show(Request $request, string $token, MaintenanceRequest $maintenanceRequest): View

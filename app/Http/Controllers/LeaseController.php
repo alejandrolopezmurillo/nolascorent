@@ -100,10 +100,10 @@ class LeaseController extends Controller
         Lease::create($validated);
 
         if ($request->input('redirect_to') === 'property') {
-            return redirect()->route('properties.show', $property)->with('success', 'Contrato e inquilino asignados exitosamente a la propiedad.');
+            return redirect()->route('properties.show', $property)->with('success', 'Contrato e inquilino asignados a la propiedad. / Lease and tenant assigned to the property.');
         }
 
-        return redirect()->route('leases.index')->with('success', 'Lease created.');
+        return redirect()->route('leases.index')->with('success', 'Contrato creado. / Lease created.');
     }
 
     public function show(Request $request, Lease $lease): View
@@ -163,7 +163,7 @@ class LeaseController extends Controller
 
         $lease->update($validated);
 
-        return redirect()->route('leases.index')->with('success', 'Lease updated.');
+        return redirect()->route('leases.index')->with('success', 'Contrato actualizado. / Lease updated.');
     }
 
     public function destroy(Request $request, Lease $lease): RedirectResponse
@@ -171,7 +171,7 @@ class LeaseController extends Controller
         $this->authorizeLease($request, $lease);
         $lease->delete();
 
-        return redirect()->route('leases.index')->with('success', 'Lease deleted.');
+        return redirect()->route('leases.index')->with('success', 'Contrato eliminado. / Lease deleted.');
     }
 
     private function processLateFeeRules(array &$validated, Request $request): void

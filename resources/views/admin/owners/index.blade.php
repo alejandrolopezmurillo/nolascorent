@@ -64,7 +64,7 @@
                                             <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
                                         </a>
                                         <form method="POST" action="{{ route('admin.owners.status', $owner) }}" class="d-inline"
-                                              onsubmit="return confirm('{{ $owner->is_active ? '¿Suspender esta cuenta? No podrá entrar hasta que la reactives.' : '¿Reactivar esta cuenta?' }}')">
+                                              onsubmit="return confirm('{{ $owner->is_active ? '¿Suspender esta cuenta? No podrá entrar hasta que la reactive. / Suspend this account? The owner cannot sign in until it is reactivated.' : '¿Reactivar esta cuenta? / Reactivate this account?' }}')">
                                             @csrf
                                             @method('PATCH')
                                             <button type="submit" class="btn btn-sm btn-light border {{ $owner->is_active ? 'text-danger' : '' }}">

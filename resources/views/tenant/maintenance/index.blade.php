@@ -9,21 +9,21 @@
                         <i class="fa-solid fa-screwdriver-wrench" style="color: #d97706; font-size: 0.9rem;"></i>
                     </div>
                     <h2 class="heading-font fw-bold mb-0" style="color: #0f172a; font-size: 1.4rem;">
-                        Solicitudes de Mantenimiento
+                        <x-tr es="Solicitudes de Mantenimiento" en="Maintenance requests" />
                     </h2>
                 </div>
-                <p class="small mb-0" style="color: #94a3b8; margin-left: 44px;">Historial y estado de reportes técnicos de {{ $tenant->full_name }}</p>
+                <p class="small mb-0" style="color: #94a3b8; margin-left: 44px;"><x-tr es="Historial y estado de reportes técnicos de" en="History and status of requests for" /> {{ $tenant->full_name }}</p>
             </div>
             <div class="d-flex gap-2">
                 <a href="{{ route('tenant.maintenance.create', $tenant->access_token) }}"
                    class="btn btn-sm rounded-pill px-3 fw-bold text-white d-inline-flex align-items-center gap-1"
                    style="background: linear-gradient(135deg, #4f46e5, #6366f1); border: none; font-size: 0.8rem; box-shadow: 0 3px 10px rgba(79,70,229,0.3);">
-                    <i class="fa-solid fa-plus"></i> Nueva Solicitud
+                    <i class="fa-solid fa-plus"></i> <x-tr es="Nueva Solicitud" en="New request" />
                 </a>
                 <a href="{{ route('tenant.portal', $tenant->access_token) }}"
                    class="btn btn-sm rounded-pill px-3 fw-semibold"
                    style="background: #f1f5f9; border: 1px solid #e2e8f0; color: #475569; font-size: 0.8rem;">
-                    <i class="fa-solid fa-arrow-left me-1"></i> Volver al Portal
+                    <i class="fa-solid fa-arrow-left me-1"></i> <x-tr es="Volver al Portal" en="Back to portal" />
                 </a>
             </div>
         </div>
@@ -70,11 +70,11 @@
                 <table class="table align-middle mb-0 nr-stack" style="font-size: 0.85rem;">
                     <thead style="background: #f8fafc; border-bottom: 2px solid #f1f5f9;">
                         <tr style="color: #94a3b8; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em;">
-                            <th class="ps-4 py-3 fw-semibold">Incidencia</th>
-                            <th class="py-3 fw-semibold">Propiedad</th>
-                            <th class="py-3 fw-semibold">Prioridad</th>
-                            <th class="py-3 fw-semibold">Estado</th>
-                            <th class="py-3 fw-semibold text-end pe-4">Acción</th>
+                            <th class="ps-4 py-3 fw-semibold"><x-tr es="Incidencia" en="Request" /></th>
+                            <th class="py-3 fw-semibold"><x-tr es="Propiedad" en="Property" /></th>
+                            <th class="py-3 fw-semibold"><x-tr es="Prioridad" en="Priority" /></th>
+                            <th class="py-3 fw-semibold"><x-tr es="Estado" en="Status" /></th>
+                            <th class="py-3 fw-semibold text-end pe-4"><x-tr es="Acción" en="Action" /></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -84,7 +84,7 @@
                                 onmouseout="this.style.background=''">
                                 <td class="ps-4 py-3">
                                     <div class="fw-bold heading-font" style="color: #0f172a; font-size: 0.9rem;">{{ $req->title }}</div>
-                                    <div style="font-size: 0.72rem; color: #94a3b8;">Radicado {{ $req->created_at->format('m/d/Y H:i') }}</div>
+                                    <div style="font-size: 0.72rem; color: #94a3b8;"><x-tr es="Radicado" en="Submitted" /> {{ $req->created_at->format('m/d/Y H:i') }}</div>
                                 </td>
                                 <td class="py-3">
                                     <span class="small fw-medium" style="color: #475569;">
@@ -103,7 +103,7 @@
                                        style="background: #0f172a; color: #fff; border: none; font-size: 0.75rem; transition: all 0.2s;"
                                        onmouseover="this.style.background='#4f46e5'"
                                        onmouseout="this.style.background='#0f172a'">
-                                        <i class="fa-solid fa-eye me-1"></i>Ver Detalle
+                                        <i class="fa-solid fa-eye me-1"></i><x-tr es="Ver Detalle" en="View details" />
                                     </a>
                                 </td>
                             </tr>
@@ -113,11 +113,11 @@
                                     <div style="width: 64px; height: 64px; border-radius: 20px; background: #f0fdf4; border: 2px dashed #a7f3d0; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
                                         <i class="fa-solid fa-clipboard-check" style="color: #10b981; font-size: 1.5rem;"></i>
                                     </div>
-                                    <p class="mb-2 fw-semibold" style="color: #64748b;">Sin solicitudes de mantenimiento registradas.</p>
+                                    <p class="mb-2 fw-semibold" style="color: #64748b;"><x-tr es="Sin solicitudes de mantenimiento registradas." en="No maintenance requests yet." /></p>
                                     <a href="{{ route('tenant.maintenance.create', $tenant->access_token) }}"
                                        class="btn btn-sm rounded-pill px-4 fw-bold text-white"
                                        style="background: linear-gradient(135deg, #4f46e5, #6366f1); border: none; font-size: 0.8rem;">
-                                        <i class="fa-solid fa-plus me-1"></i>Crear Primera Solicitud
+                                        <i class="fa-solid fa-plus me-1"></i><x-tr es="Crear Primera Solicitud" en="Create first request" />
                                     </a>
                                 </td>
                             </tr>
