@@ -8,7 +8,7 @@
                 <p class="text-muted small mb-0">{{ $property->address }}, {{ $property->city }}, {{ $property->state }} {{ $property->zip }}</p>
             </div>
             <div class="d-flex gap-2">
-                <a href="{{ route('properties.edit', $property) }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #4f46e5; border-color: #4f46e5;">
+                <a href="{{ route('properties.edit', $property) }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #12343b; border-color: #12343b;">
                     <i class="fa-solid fa-pen-to-square me-1"></i> <span x-text="t('props_edit_title')">Editar Propiedad</span>
                 </a>
                 <a href="{{ route('properties.index') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
@@ -149,7 +149,7 @@
 
         @if($isMultifamily)
             <!-- Multifamily Dedicated Command Banner -->
-            <div class="rounded-4 border shadow-2xs p-4 mb-4" style="background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%); border-color: #c7d2fe !important;">
+            <div class="rounded-4 border shadow-2xs p-4 mb-4" style="background: linear-gradient(135deg, #eef4f3 0%, #f5f3ff 100%); border-color: #c5d6d2 !important;">
                 <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
                     <div class="d-flex align-items-center gap-3">
                         <div class="w-12 h-12 rounded-3 bg-indigo-600 text-white d-flex align-items-center justify-content-center shrink-0 shadow-sm" style="width: 48px; height: 48px;">
@@ -170,7 +170,7 @@
                         </div>
                     </div>
                     <button type="button" class="btn btn-primary rounded-pill px-3 py-2 fw-semibold shadow-2xs d-inline-flex align-items-center gap-2 shrink-0"
-                            style="background: #4f46e5; border-color: #4f46e5;"
+                            style="background: #12343b; border-color: #12343b;"
                             data-bs-toggle="modal" data-bs-target="#addMultifamilyLeaseModal">
                         <i class="fa-solid fa-user-plus"></i>
                         <span><x-tr es="+ Agregar Inquilino y Contrato" en="+ Add tenant and lease" /></span>
@@ -230,7 +230,7 @@
                             <div class="text-center py-4 text-muted small">
                                 <i class="fa-regular fa-folder-open fa-2x mb-2 text-slate-300"></i>
                                 <p class="mb-2" x-text="t('props_show_no_leases')">No hay contratos registrados para esta propiedad.</p>
-                                <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #4f46e5; border-color: #4f46e5; font-size: 0.75rem;"
+                                <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #12343b; border-color: #12343b; font-size: 0.75rem;"
                                         data-bs-toggle="modal" data-bs-target="#addMultifamilyLeaseModal">
                                     <x-tr es="+ Registrar Primer Contrato" en="+ Add first lease" />
                                 </button>
@@ -287,7 +287,7 @@
                         <i class="fa-solid fa-up-right-from-square me-1"></i> <x-tr es="Ver en Libro Mayor" en="View in ledger" />
                     </a>
                     <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 py-1.5 fw-semibold shadow-2xs d-inline-flex align-items-center gap-1.5"
-                            style="background: #4f46e5; border-color: #4f46e5; font-size: 0.8rem;"
+                            style="background: #12343b; border-color: #12343b; font-size: 0.8rem;"
                             data-bs-toggle="modal" data-bs-target="#addExpenseModal">
                         <i class="fa-solid fa-plus"></i>
                         <span><x-tr es="+ Registrar Gasto" en="+ Add expense" /></span>
@@ -303,7 +303,7 @@
                     <h6 class="fw-bold text-dark mb-1"><x-tr es="Sin gastos registrados para este inmueble" en="No expenses recorded for this property" /></h6>
                     <p class="text-muted small mb-3"><x-tr es="Lleva el control de costos operativos, reparaciones, suministros y facturas asociadas." en="Keep track of operating costs, repairs, supplies and their invoices." /></p>
                     <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 py-1.5 fw-semibold"
-                            style="background: #4f46e5; border-color: #4f46e5;"
+                            style="background: #12343b; border-color: #12343b;"
                             data-bs-toggle="modal" data-bs-target="#addExpenseModal">
                         <i class="fa-solid fa-plus me-1"></i> <x-tr es="Registrar Primer Gasto" en="Add first expense" />
                     </button>
@@ -589,7 +589,7 @@
                         <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">
                             <x-tr es="Cancelar" en="Cancel" />
                         </button>
-                        <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm" style="background: #4f46e5; border-color: #4f46e5;">
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm" style="background: #12343b; border-color: #12343b;">
                             <i class="fa-solid fa-check me-1.5"></i> <x-tr es="Crear Contrato y Asignar" en="Create lease and assign" />
                         </button>
                     </div>
@@ -602,7 +602,7 @@
     <div class="modal fade" id="addExpenseModal" tabindex="-1" aria-labelledby="addExpenseModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-md modal-dialog-centered">
             <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
-                <div class="modal-header p-4 text-white" style="background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%);">
+                <div class="modal-header p-4 text-white" style="background: linear-gradient(135deg, #1e1b4b 0%, #0c262c 100%);">
                     <div class="d-flex align-items-center gap-3">
                         <div class="w-10 h-10 rounded-3 bg-white bg-opacity-10 d-flex align-items-center justify-content-center text-indigo-200">
                             <i class="fa-solid fa-receipt fs-5"></i>
@@ -680,7 +680,7 @@
                         <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">
                             <x-tr es="Cancelar" en="Cancel" />
                         </button>
-                        <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm" style="background: #4f46e5; border-color: #4f46e5;">
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm" style="background: #12343b; border-color: #12343b;">
                             <i class="fa-solid fa-check me-1.5"></i> <x-tr es="Guardar Gasto" en="Save expense" />
                         </button>
                     </div>

@@ -79,10 +79,10 @@
                             @endphp
                             <div class="d-flex flex-column align-items-center" style="min-width: 80px;">
                                 <div style="width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; transition: all 0.3s;
-                                    {{ $isDone ? 'background: linear-gradient(135deg, #10b981, #34d399); color: white; box-shadow: 0 4px 10px rgba(16,185,129,0.3);' : ($isCurrent ? 'background: linear-gradient(135deg, #4f46e5, #6366f1); color: white; box-shadow: 0 4px 10px rgba(79,70,229,0.3);' : 'background: #f1f5f9; color: #cbd5e1;') }}">
+                                    {{ $isDone ? 'background: linear-gradient(135deg, #10b981, #34d399); color: white; box-shadow: 0 4px 10px rgba(16,185,129,0.3);' : ($isCurrent ? 'background: linear-gradient(135deg, #12343b, #3d736c); color: white; box-shadow: 0 4px 10px rgba(79,70,229,0.3);' : 'background: #f1f5f9; color: #cbd5e1;') }}">
                                     <i class="fa-solid {{ $step['icon'] }}"></i>
                                 </div>
-                                <span style="font-size: 0.65rem; margin-top: 6px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: {{ $isCurrent ? '#4f46e5' : ($isDone ? '#10b981' : '#cbd5e1') }};">
+                                <span style="font-size: 0.65rem; margin-top: 6px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: {{ $isCurrent ? '#12343b' : ($isDone ? '#10b981' : '#cbd5e1') }};">
                                     {{ $step['label'] }}
                                 </span>
                             </div>

@@ -24,7 +24,7 @@
                         </button>
                     </form>
                 @endif
-                <a href="{{ route('payments.receipt', $payment) }}" target="_blank" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs fw-semibold" style="background: #4f46e5; border-color: #4f46e5;">
+                <a href="{{ route('payments.receipt', $payment) }}" target="_blank" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs fw-semibold" style="background: #12343b; border-color: #12343b;">
                     <i class="fa-solid fa-file-pdf me-1"></i> <span x-text="currentLang === 'es' ? 'Descargar Recibo PDF (QR)' : 'Download PDF Receipt (QR)'">Descargar Recibo PDF (QR)</span>
                 </a>
                 <button type="button" onclick="window.print()" class="btn btn-sm btn-outline-dark rounded-pill px-3">

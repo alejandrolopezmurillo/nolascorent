@@ -11,7 +11,7 @@
             </div>
             <div class="d-flex align-items-center gap-2">
                 <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs fw-semibold"
-                        style="background: #4f46e5; border-color: #4f46e5;"
+                        style="background: #12343b; border-color: #12343b;"
                         data-bs-toggle="modal" data-bs-target="#createExpenseModal">
                     <i class="fa-solid fa-plus me-1"></i> <span x-text="t('expenses_btn_new')">Registrar Gasto</span>
                 </button>
@@ -91,7 +91,7 @@
                 </div>
 
                 <div class="col-lg-2 col-md-4 d-flex gap-2">
-                    <button type="submit" class="btn btn-sm btn-primary rounded-pill w-100 fw-semibold" style="background: #4f46e5; border-color: #4f46e5;">
+                    <button type="submit" class="btn btn-sm btn-primary rounded-pill w-100 fw-semibold" style="background: #12343b; border-color: #12343b;">
                         <i class="fa-solid fa-magnifying-glass me-1"></i> <span x-text="t('expenses_filter_apply')">Filtrar</span>
                     </button>
                     @if(request()->hasAny(['property_id', 'category', 'start_date', 'end_date']))
@@ -206,7 +206,7 @@
                                     <i class="fa-solid fa-receipt fa-2x mb-2 text-slate-300"></i>
                                     <p class="mb-2 fw-semibold" x-text="t('expenses_empty_title')">No hay gastos registrados.</p>
                                     <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold"
-                                            style="background: #4f46e5; border-color: #4f46e5;"
+                                            style="background: #12343b; border-color: #12343b;"
                                             data-bs-toggle="modal" data-bs-target="#createExpenseModal">
                                         <span x-text="t('expenses_empty_btn')">Registrar Primer Gasto</span>
                                     </button>
@@ -229,7 +229,7 @@
     <div class="modal fade" id="createExpenseModal" tabindex="-1" aria-labelledby="createExpenseModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-md modal-dialog-centered">
             <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
-                <div class="modal-header p-4 text-white" style="background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%);">
+                <div class="modal-header p-4 text-white" style="background: linear-gradient(135deg, #1e1b4b 0%, #0c262c 100%);">
                     <div class="d-flex align-items-center gap-3">
                         <div class="w-10 h-10 rounded-3 bg-white bg-opacity-10 d-flex align-items-center justify-content-center text-indigo-200">
                             <i class="fa-solid fa-receipt fs-5"></i>
@@ -319,7 +319,7 @@
                         <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">
                             <x-tr es="Cancelar" en="Cancel" />
                         </button>
-                        <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm" style="background: #4f46e5; border-color: #4f46e5;">
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm" style="background: #12343b; border-color: #12343b;">
                             <i class="fa-solid fa-check me-1.5"></i> <x-tr es="Guardar Gasto" en="Save expense" />
                         </button>
                     </div>

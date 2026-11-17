@@ -131,7 +131,7 @@
                     <a href="{{ route('expenses.index') }}" class="btn btn-light rounded-pill px-4">
                         <x-tr es="Cancelar" en="Cancel" />
                     </a>
-                    <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm" style="background: #4f46e5; border-color: #4f46e5;">
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm" style="background: #12343b; border-color: #12343b;">
                         <i class="fa-solid fa-check me-1.5"></i> <x-tr es="Actualizar Gasto" en="Update expense" />
                     </button>
                 </div>

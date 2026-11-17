@@ -8,7 +8,7 @@
                 <p class="text-muted small mb-0">{{ $lease->property->name ?? 'Inmueble' }} · {{ $lease->tenant->full_name ?? 'Inquilino' }}</p>
             </div>
             <div class="d-flex gap-2">
-                <a href="{{ route('leases.edit', $lease) }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #4f46e5; border-color: #4f46e5;">
+                <a href="{{ route('leases.edit', $lease) }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #12343b; border-color: #12343b;">
                     <i class="fa-solid fa-pen-to-square me-1"></i> <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
                 </a>
                 <a href="{{ route('leases.index') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
@@ -45,7 +45,7 @@
                             <h3 class="heading-font fw-bold text-dark mb-1 d-flex align-items-center flex-wrap gap-2">
                                 {{ $lease->property->name ?? 'Inmueble' }}
                                 @if($lease->unit_number)
-                                    <span class="badge rounded-pill border px-2.5 py-1" style="background: #eef2ff; border-color: #c7d2fe !important; color: #000000 !important; font-size: 0.75rem; font-weight: 700;">
+                                    <span class="badge rounded-pill border px-2.5 py-1" style="background: #eef4f3; border-color: #c5d6d2 !important; color: #000000 !important; font-size: 0.75rem; font-weight: 700;">
                                         <i class="fa-solid fa-door-closed me-1 text-indigo-600"></i>{{ $lease->unit_number }}
                                     </span>
                                 @endif

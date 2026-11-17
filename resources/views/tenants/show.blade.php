@@ -11,7 +11,7 @@
                 <a href="{{ route('reports.index', ['tenant_id' => $tenant->id]) }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
                     <i class="fa-solid fa-file-pdf me-1"></i> <span x-text="currentLang === 'es' ? 'Generar reporte' : 'Generate report'">Generar reporte</span>
                 </a>
-                <a href="{{ route('tenants.edit', $tenant) }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #4f46e5; border-color: #4f46e5;">
+                <a href="{{ route('tenants.edit', $tenant) }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #12343b; border-color: #12343b;">
                     <i class="fa-solid fa-pen-to-square me-1"></i> <span x-text="currentLang === 'es' ? 'Editar' : 'Edit'">Editar</span>
                 </a>
                 <a href="{{ route('tenants.index') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
@@ -76,7 +76,7 @@
                                         {{ $tenant->portal_code ?? $tenant->id }}
                                     </span>
                                     <span class="text-muted small">→</span>
-                                    <span class="small fw-semibold font-monospace" style="color: #4f46e5;">
+                                    <span class="small fw-semibold font-monospace" style="color: #12343b;">
                                         {{ url('/tenant/'.($tenant->portal_code ?? $tenant->id)) }}
                                     </span>
                                 </div>
@@ -93,7 +93,7 @@
                             <div class="d-flex align-items-center gap-2">
                                 <a href="{{ url('/tenant/'.($tenant->portal_code ?? $tenant->id)) }}" target="_blank"
                                    class="btn btn-sm rounded-pill px-3 fw-semibold text-white"
-                                   style="background: #4f46e5; border: none; font-size: 0.78rem;">
+                                   style="background: #12343b; border: none; font-size: 0.78rem;">
                                     <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> <x-tr es="Abrir Portal" en="Open portal" />
                                 </a>
                                 <button type="button"

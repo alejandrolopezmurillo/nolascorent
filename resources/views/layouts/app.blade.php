@@ -598,8 +598,8 @@
 
         <style>
             :root {
-                --brand-primary: #4f46e5;
-                --brand-primary-hover: #4338ca;
+                --brand-primary: #12343b;
+                --brand-primary-hover: #0c262c;
                 --brand-accent: #10b981;
                 --brand-dark: #090d16;
                 --brand-navy: #0f172a;
@@ -732,6 +732,7 @@
             }
         </style>
         <x-ui-styles />
+        <x-app-theme />
     </head>
     <body class="nr-app font-sans antialiased bg-slate-50 text-slate-900 min-h-full"
           x-data="{
@@ -769,7 +770,7 @@
                             <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-xs">
                                 <i class="fa-solid fa-city text-xs"></i>
                             </div>
-                            <span class="heading-font font-bold text-slate-900 text-base">Nolasco<span class="text-indigo-600">rent</span></span>
+                            <span class="heading-font font-bold text-slate-900 text-base">Nolasco<span class="nr-brand-rent">rent</span></span>
                         </div>
 
                         <!-- Desktop Platform Breadcrumb & Live Status -->

@@ -1,18 +1,18 @@
 {{-- Shared visual system: tokens and components used by the landing, auth, dashboard and tenant portal. --}}
 <style>
     :root {
-        --nr-ink: #0b1324;
-        --nr-text: #0f172a;
-        --nr-muted: #5b6679;
-        --nr-faint: #8a94a6;
-        --nr-canvas: #f5f6fa;
+        --nr-ink: #0c262c;
+        --nr-text: #1d2b31;
+        --nr-muted: #5d6c70;
+        --nr-faint: #8b989b;
+        --nr-canvas: #eef2ef;
         --nr-paper: #ffffff;
-        --nr-line: #e3e7ef;
-        --nr-line-soft: #eef1f6;
-        --nr-brand: #4f46e5;
-        --nr-brand-deep: #3730a3;
-        --nr-brand-tint: #eef0ff;
-        --nr-lamp: #f3b562;
+        --nr-line: #dbe2de;
+        --nr-line-soft: #e8edea;
+        --nr-brand: #12343b;
+        --nr-brand-deep: #0c262c;
+        --nr-brand-tint: #e3eeeb;
+        --nr-lamp: #c2902f;
         --nr-ok: #0f9d6b;
         --nr-ok-tint: #e8f7f0;
         --nr-warn: #b45309;
@@ -164,7 +164,7 @@
     .nr-receipt-mode-text { flex: 1 1 280px; min-width: 0; }
     .nr-receipt-mode-switch { display: inline-flex; padding: 4px; border-radius: 999px; background: #f1f5f9; border: 1px solid var(--nr-line); }
     .nr-receipt-mode-switch button { border: 0; background: transparent; border-radius: 999px; padding: 7px 16px; font-size: 0.84rem; font-weight: 600; color: #475569; cursor: pointer; }
-    .nr-receipt-mode-switch button.is-active { background: #4f46e5; color: #fff; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3); }
+    .nr-receipt-mode-switch button.is-active { background: var(--nr-brand); color: #fff; box-shadow: 0 2px 6px rgba(18, 52, 59, 0.3); }
     .nr-icon-btn.is-danger:hover { color: var(--nr-bad); border-color: #f4c4c8; background: var(--nr-bad-tint); }
 
     /* Dashboard: collection summary band */

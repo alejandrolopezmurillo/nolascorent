@@ -92,7 +92,7 @@
                         </div>
 
                         <div class="col-md-3">
-                            <button type="submit" class="btn btn-primary rounded-3 w-100" style="background: #4f46e5; border-color: #4f46e5;">
+                            <button type="submit" class="btn btn-primary rounded-3 w-100" style="background: #12343b; border-color: #12343b;">
                                 <i class="fa-solid fa-check me-1"></i> <x-tr es="Actualizar" en="Update" />
                             </button>
                         </div>

@@ -22,7 +22,7 @@
                         <i class="fa-solid fa-calendar-check me-1"></i> <x-tr es="Generar Cobros del Mes" en="Create this month's charges" />
                     </button>
                 </form>
-                <a href="{{ route('payments.create') }}" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs" style="background: #4f46e5; border-color: #4f46e5;">
+                <a href="{{ route('payments.create') }}" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs" style="background: #12343b; border-color: #12343b;">
                     <i class="fa-solid fa-plus me-1"></i> <span x-text="t('payments_btn_new')">Registrar Pago</span>
                 </a>
             </div>
@@ -201,7 +201,7 @@
                                 <td colspan="7" class="text-center py-5 text-muted">
                                     <i class="fa-solid fa-receipt fa-2x mb-2 text-slate-300"></i>
                                     <p class="mb-2 fw-semibold" x-text="t('payments_empty_title')">No hay registros de pagos aún.</p>
-                                    <a href="{{ route('payments.create') }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #4f46e5; border-color: #4f46e5;" x-text="t('payments_empty_btn')">
+                                    <a href="{{ route('payments.create') }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #12343b; border-color: #12343b;" x-text="t('payments_empty_btn')">
                                         Registrar Primer Pago
                                     </a>
                                 </td>

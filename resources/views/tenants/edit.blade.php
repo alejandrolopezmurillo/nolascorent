@@ -40,7 +40,7 @@
                     <div class="d-flex gap-2">
                         <a href="{{ url('/tenant/'.($tenant->portal_code ?? $tenant->id)) }}" target="_blank"
                            class="btn btn-sm rounded-pill px-3 fw-semibold text-white"
-                           style="background: #4f46e5; border: none; font-size: 0.78rem;">
+                           style="background: #12343b; border: none; font-size: 0.78rem;">
                             <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>
                             <span x-text="currentLang === 'es' ? 'Abrir Portal' : 'Open Portal'">Abrir</span>
                         </a>
@@ -112,7 +112,7 @@
 
                 <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
                     <a href="{{ route('tenants.index') }}" class="btn btn-light border px-4 rounded-3" x-text="currentLang === 'es' ? 'Cancelar' : 'Cancel'">Cancelar</a>
-                    <button type="submit" class="btn btn-primary px-4 rounded-3" style="background: #4f46e5; border-color: #4f46e5;">
+                    <button type="submit" class="btn btn-primary px-4 rounded-3" style="background: #12343b; border-color: #12343b;">
                         <i class="fa-solid fa-check me-1"></i> <span x-text="currentLang === 'es' ? 'Guardar Cambios' : 'Save Changes'">Guardar Cambios</span>
                     </button>
                 </div>

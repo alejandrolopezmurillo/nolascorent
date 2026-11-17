@@ -9,7 +9,7 @@
                     Administración de arrendamientos vigentes, vencimientos y recargos por mora
                 </p>
             </div>
-            <a href="{{ route('leases.create') }}" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs" style="background: #4f46e5; border-color: #4f46e5;">
+            <a href="{{ route('leases.create') }}" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs" style="background: #12343b; border-color: #12343b;">
                 <i class="fa-solid fa-plus me-1"></i> <span x-text="t('leases_btn_new')">Nuevo Contrato</span>
             </a>
         </div>
@@ -78,7 +78,7 @@
                                             <a href="{{ route('leases.edit', $l) }}" class="fw-bold text-dark heading-font d-flex align-items-center flex-wrap gap-1 text-decoration-none hover:text-indigo-600">
                                                 {{ $l->property->name ?? '—' }}
                                                 @if($l->unit_number)
-                                                    <span class="badge rounded-pill border px-2 py-0.5" style="background: #eef2ff; border-color: #c7d2fe !important; color: #000000 !important; font-size: 0.68rem; font-weight: 700;">
+                                                    <span class="badge rounded-pill border px-2 py-0.5" style="background: #eef4f3; border-color: #c5d6d2 !important; color: #000000 !important; font-size: 0.68rem; font-weight: 700;">
                                                         <i class="fa-solid fa-door-closed me-1 text-indigo-600"></i>{{ $l->unit_number }}
                                                     </span>
                                                 @endif
@@ -144,7 +144,7 @@
                                 <td colspan="7" class="text-center py-5 text-muted">
                                     <i class="fa-solid fa-file-contract fa-2x mb-2 text-slate-300"></i>
                                     <p class="mb-2 fw-semibold" x-text="t('leases_empty_title')">No hay contratos registrados aún.</p>
-                                    <a href="{{ route('leases.create') }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #4f46e5; border-color: #4f46e5;" x-text="t('leases_empty_btn')">
+                                    <a href="{{ route('leases.create') }}" class="btn btn-sm btn-primary rounded-pill px-3" style="background: #12343b; border-color: #12343b;" x-text="t('leases_empty_btn')">
                                         Crear Primer Contrato
                                     </a>
                                 </td>

@@ -29,8 +29,8 @@
 
     <style>
         :root {
-            --brand-primary: #4f46e5;
-            --brand-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            --brand-primary: #12343b;
+            --brand-gradient: linear-gradient(135deg, #12343b 0%, #7c3aed 100%);
         }
         body {
             font-family: 'Inter', sans-serif;
@@ -54,7 +54,7 @@
             -webkit-backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 28px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 40px rgba(79, 70, 229, 0.15);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 40px rgba(18, 52, 59, 0.15);
         }
         .glow-orb {
             position: absolute;
@@ -82,7 +82,7 @@
             line-height: 1;
             font-weight: 900;
             letter-spacing: -2px;
-            background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 70%, #6366f1 100%);
+            background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 70%, #3d736c 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             text-shadow: 0 0 80px rgba(99, 102, 241, 0.4);
@@ -91,14 +91,14 @@
 </head>
 <body x-data="{ currentLang: localStorage.getItem('nolascorent_lang') || 'es' }">
     <!-- Ambient Lighting -->
-    <div class="glow-orb" style="top: -100px; left: 10%; width: 350px; height: 350px; background: rgba(79, 70, 229, 0.2);"></div>
+    <div class="glow-orb" style="top: -100px; left: 10%; width: 350px; height: 350px; background: rgba(18, 52, 59, 0.2);"></div>
     <div class="glow-orb" style="bottom: 50px; right: 10%; width: 320px; height: 320px; background: rgba(244, 63, 94, 0.15);"></div>
 
     <!-- Header / Brand Nav -->
     <header class="py-4 px-4 px-md-5 position-relative" style="z-index: 10;">
         <div class="container-fluid d-flex justify-content-between align-items-center">
             <a href="{{ route('home') }}" class="d-flex align-items-center gap-2.5 text-decoration-none text-white">
-                <div class="w-10 h-10 rounded-3 bg-gradient-to-tr from-indigo-600 to-violet-500 d-flex align-items-center justify-content-center fw-black fs-5 shadow-sm" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);">
+                <div class="w-10 h-10 rounded-3 bg-gradient-to-tr from-indigo-600 to-violet-500 d-flex align-items-center justify-content-center fw-black fs-5 shadow-sm" style="background: linear-gradient(135deg, #12343b 0%, #7c3aed 100%);">
                     N
                 </div>
                 <div class="d-flex flex-column">
@@ -123,7 +123,7 @@
                     <div class="error-card p-4 p-md-5 text-center position-relative">
                         <!-- HTTP Code Badge -->
                         <div class="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill mb-3" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); font-size: 0.8rem;">
-                            <span class="d-inline-block rounded-circle" style="width: 8px; height: 8px; background: @yield('color', '#4f46e5');"></span>
+                            <span class="d-inline-block rounded-circle" style="width: 8px; height: 8px; background: @yield('color', '#12343b');"></span>
                             <span class="text-uppercase fw-bold tracking-wider text-slate-300">HTTP Status @yield('code')</span>
                         </div>
 
@@ -166,12 +166,12 @@
                             </button>
 
                             @auth
-                                <a href="{{ route('dashboard') }}" class="btn text-white rounded-pill px-4 py-2.5 small fw-semibold shadow-sm" style="background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); border: 1px solid rgba(255, 255, 255, 0.2);">
+                                <a href="{{ route('dashboard') }}" class="btn text-white rounded-pill px-4 py-2.5 small fw-semibold shadow-sm" style="background: linear-gradient(135deg, #12343b 0%, #3d736c 100%); border: 1px solid rgba(255, 255, 255, 0.2);">
                                     <i class="fa-solid fa-chart-line me-1.5"></i>
                                     <span x-text="currentLang === 'es' ? 'Ir al Panel Principal' : 'Go to Dashboard'">Ir al Panel</span>
                                 </a>
                             @else
-                                <a href="{{ route('home') }}" class="btn text-white rounded-pill px-4 py-2.5 small fw-semibold shadow-sm" style="background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); border: 1px solid rgba(255, 255, 255, 0.2);">
+                                <a href="{{ route('home') }}" class="btn text-white rounded-pill px-4 py-2.5 small fw-semibold shadow-sm" style="background: linear-gradient(135deg, #12343b 0%, #3d736c 100%); border: 1px solid rgba(255, 255, 255, 0.2);">
                                     <i class="fa-solid fa-house me-1.5"></i>
                                     <span x-text="currentLang === 'es' ? 'Ir al Inicio' : 'Go to Home'">Ir al Inicio</span>
                                 </a>

@@ -42,62 +42,62 @@
     <!-- Mobile Drawer Nav Links -->
     <nav class="flex-1 overflow-y-auto p-4 space-y-1">
         <a href="{{ route('dashboard') }}" @click="sidebarOpen = false"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('dashboard') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('dashboard') ? 'nr-nav-active' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-gauge-high w-5 text-center {{ request()->routeIs('dashboard') ? 'text-white' : 'text-slate-400' }}"></i>
             <span><x-tr es="Dashboard" en="Dashboard" /></span>
         </a>
 
         <a href="{{ route('properties.index') }}" @click="sidebarOpen = false"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('properties.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('properties.*') ? 'nr-nav-active' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-building w-5 text-center {{ request()->routeIs('properties.*') ? 'text-white' : 'text-slate-400' }}"></i>
             <span x-text="currentLang === 'es' ? 'Propiedades' : 'Properties'">Propiedades</span>
         </a>
 
         <a href="{{ route('tenants.index') }}" @click="sidebarOpen = false"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('tenants.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('tenants.*') ? 'nr-nav-active' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-users w-5 text-center {{ request()->routeIs('tenants.*') ? 'text-white' : 'text-slate-400' }}"></i>
             <span x-text="currentLang === 'es' ? 'Inquilinos' : 'Tenants'">Inquilinos</span>
         </a>
 
         <a href="{{ route('leases.index') }}" @click="sidebarOpen = false"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('leases.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('leases.*') ? 'nr-nav-active' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-file-signature w-5 text-center {{ request()->routeIs('leases.*') ? 'text-white' : 'text-slate-400' }}"></i>
             <span x-text="currentLang === 'es' ? 'Contratos' : 'Leases'">Contratos</span>
         </a>
 
         <a href="{{ route('payments.index') }}" @click="sidebarOpen = false"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('payments.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('payments.*') ? 'nr-nav-active' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-money-bill-wave w-5 text-center {{ request()->routeIs('payments.*') ? 'text-white' : 'text-slate-400' }}"></i>
             <span x-text="currentLang === 'es' ? 'Pagos' : 'Payments'">Pagos</span>
         </a>
 
         <a href="{{ route('expenses.index') }}" @click="sidebarOpen = false"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('expenses.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('expenses.*') ? 'nr-nav-active' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-receipt w-5 text-center {{ request()->routeIs('expenses.*') ? 'text-white' : 'text-slate-400' }}"></i>
             <span x-text="currentLang === 'es' ? 'Gastos' : 'Expenses'">Gastos</span>
         </a>
 
         <a href="{{ route('documents.index') }}" @click="sidebarOpen = false"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('documents.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('documents.*') ? 'nr-nav-active' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-file-pdf w-5 text-center {{ request()->routeIs('documents.*') ? 'text-white' : 'text-slate-400' }}"></i>
             <span x-text="currentLang === 'es' ? 'Documentos' : 'Documents'">Documentos</span>
         </a>
 
         <a href="{{ route('maintenance.index') }}" @click="sidebarOpen = false"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('maintenance.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('maintenance.*') ? 'nr-nav-active' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-screwdriver-wrench w-5 text-center {{ request()->routeIs('maintenance.*') ? 'text-white' : 'text-slate-400' }}"></i>
             <span x-text="currentLang === 'es' ? 'Mantenimiento' : 'Maintenance'">Mantenimiento</span>
         </a>
 
         <a href="{{ route('reports.index') }}" @click="sidebarOpen = false"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('reports.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('reports.*') ? 'nr-nav-active' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-chart-pie w-5 text-center {{ request()->routeIs('reports.*') ? 'text-white' : 'text-slate-400' }}"></i>
             <span x-text="currentLang === 'es' ? 'Reportes' : 'Reports'">Reportes</span>
         </a>
 
         @if(auth()->user()->isAdmin())
         <a href="{{ route('admin.owners.index') }}" @click="sidebarOpen = false"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('admin.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('admin.*') ? 'nr-nav-active' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-user-shield w-5 text-center {{ request()->routeIs('admin.*') ? 'text-white' : 'text-slate-400' }}"></i>
             <span x-text="currentLang === 'es' ? 'Propietarios' : 'Owners'">Propietarios</span>
         </a>
@@ -151,62 +151,62 @@
         </div>
 
         <a href="{{ route('dashboard') }}"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('dashboard') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('dashboard') ? 'nr-nav-active' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-gauge-high w-5 text-center {{ request()->routeIs('dashboard') ? 'text-white' : 'text-slate-400' }}"></i>
             <span><x-tr es="Dashboard" en="Dashboard" /></span>
         </a>
 
         <a href="{{ route('properties.index') }}"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('properties.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('properties.*') ? 'nr-nav-active' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-building w-5 text-center {{ request()->routeIs('properties.*') ? 'text-white' : 'text-slate-400' }}"></i>
             <span x-text="currentLang === 'es' ? 'Propiedades' : 'Properties'">Propiedades</span>
         </a>
 
         <a href="{{ route('tenants.index') }}"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('tenants.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('tenants.*') ? 'nr-nav-active' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-users w-5 text-center {{ request()->routeIs('tenants.*') ? 'text-white' : 'text-slate-400' }}"></i>
             <span x-text="currentLang === 'es' ? 'Inquilinos' : 'Tenants'">Inquilinos</span>
         </a>
 
         <a href="{{ route('leases.index') }}"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('leases.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('leases.*') ? 'nr-nav-active' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-file-signature w-5 text-center {{ request()->routeIs('leases.*') ? 'text-white' : 'text-slate-400' }}"></i>
             <span x-text="currentLang === 'es' ? 'Contratos' : 'Leases'">Contratos</span>
         </a>
 
         <a href="{{ route('payments.index') }}"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('payments.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('payments.*') ? 'nr-nav-active' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-money-bill-wave w-5 text-center {{ request()->routeIs('payments.*') ? 'text-white' : 'text-slate-400' }}"></i>
             <span x-text="currentLang === 'es' ? 'Pagos' : 'Payments'">Pagos</span>
         </a>
 
         <a href="{{ route('expenses.index') }}"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('expenses.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('expenses.*') ? 'nr-nav-active' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-receipt w-5 text-center {{ request()->routeIs('expenses.*') ? 'text-white' : 'text-slate-400' }}"></i>
             <span x-text="currentLang === 'es' ? 'Gastos' : 'Expenses'">Gastos</span>
         </a>
 
         <a href="{{ route('documents.index') }}"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('documents.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('documents.*') ? 'nr-nav-active' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-file-pdf w-5 text-center {{ request()->routeIs('documents.*') ? 'text-white' : 'text-slate-400' }}"></i>
             <span x-text="currentLang === 'es' ? 'Documentos' : 'Documents'">Documentos</span>
         </a>
 
         <a href="{{ route('maintenance.index') }}"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('maintenance.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('maintenance.*') ? 'nr-nav-active' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-screwdriver-wrench w-5 text-center {{ request()->routeIs('maintenance.*') ? 'text-white' : 'text-slate-400' }}"></i>
             <span x-text="currentLang === 'es' ? 'Mantenimiento' : 'Maintenance'">Mantenimiento</span>
         </a>
 
         <a href="{{ route('reports.index') }}"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('reports.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('reports.*') ? 'nr-nav-active' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-chart-pie w-5 text-center {{ request()->routeIs('reports.*') ? 'text-white' : 'text-slate-400' }}"></i>
             <span x-text="currentLang === 'es' ? 'Reportes' : 'Reports'">Reportes</span>
         </a>
 
         @if(auth()->user()->isAdmin())
         <a href="{{ route('admin.owners.index') }}"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('admin.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('admin.*') ? 'nr-nav-active' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-user-shield w-5 text-center {{ request()->routeIs('admin.*') ? 'text-white' : 'text-slate-400' }}"></i>
             <span x-text="currentLang === 'es' ? 'Propietarios' : 'Owners'">Propietarios</span>
         </a>
