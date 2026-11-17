@@ -9,7 +9,7 @@
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div>
                 <h2 class="heading-font fw-bold text-xl text-dark mb-0">
-                    <i class="fa-solid fa-pen-to-square text-rose-600 me-2"></i> Editar Metadatos de Documento #{{ $document->id }}
+                    <i class="fa-solid fa-pen-to-square text-rose-600 me-2"></i> <x-tr es="Editar Metadatos de Documento #" en="Edit document #" />{{ $document->id }}
                 </h2>
                 <p class="text-muted small mb-0">{{ $document->lease->property->name ?? 'Inmueble' }} · {{ $document->lease->tenant->full_name ?? 'Inquilino' }}</p>
             </div>
@@ -53,9 +53,9 @@
                     </div>
                     <div>
                         <h4 class="heading-font fw-bold text-white mb-0">
-                            {{ $document->data['original_name'] ?? ($document->type === 'receipt' ? 'Recibo con QR' : ucfirst($document->type)) }}
+                            {{ $document->data['original_name'] ?? ($document->type === 'receipt' ? 'Recibo con QR / QR receipt' : ucfirst($document->type)) }}
                         </h4>
-                        <p class="small text-white-50 mb-0">Registrado el {{ $document->created_at->format('m/d/Y H:i') }} · Archivo: {{ basename($document->file_path) }}</p>
+                        <p class="small text-white-50 mb-0"><x-tr es="Registrado el" en="Recorded on" /> {{ $document->created_at->format('m/d/Y H:i') }} · <x-tr es="Archivo:" en="File:" /> {{ basename($document->file_path) }}</p>
                     </div>
                 </div>
             </div>
@@ -76,12 +76,12 @@
                     <!-- Contrato Asociado -->
                     <div class="col-md-6">
                         <label class="form-label small fw-bold text-dark mb-1">
-                            <i class="fa-solid fa-file-signature text-indigo-600 me-1"></i> Contrato / Inmueble Asignado *
+                            <i class="fa-solid fa-file-signature text-indigo-600 me-1"></i> <x-tr es="Contrato / Inmueble *" en="Lease / property *" />
                         </label>
                         <select name="lease_id" class="form-select rounded-3" required>
                             @foreach($leases as $lease)
                                 <option value="{{ $lease->id }}" @selected(old('lease_id', $document->lease_id) == $lease->id)>
-                                    Contrato #{{ $lease->id }} — {{ $lease->property->name ?? 'Propiedad' }} ({{ $lease->tenant->full_name ?? 'Inquilino' }})
+                                    #{{ $lease->id }} — {{ $lease->property->name ?? 'Propiedad' }} ({{ $lease->tenant->full_name ?? 'Inquilino' }})
                                 </option>
                             @endforeach
                         </select>
@@ -90,26 +90,26 @@
                     <!-- Nombre / Título del Archivo -->
                     <div class="col-md-6">
                         <label class="form-label small fw-bold text-dark mb-1">
-                            <i class="fa-solid fa-heading text-indigo-600 me-1"></i> Nombre Descriptivo / Título
+                            <i class="fa-solid fa-heading text-indigo-600 me-1"></i> <x-tr es="Nombre o título" en="Name or title" />
                         </label>
-                        <input type="text" name="title" value="{{ old('title', $document->data['original_name'] ?? basename($document->file_path)) }}" class="form-control rounded-3" placeholder="Ej: Contrato Firmado 2026, Foto de Entrega...">
+                        <input type="text" name="title" value="{{ old('title', $document->data['original_name'] ?? basename($document->file_path)) }}" class="form-control rounded-3" placeholder="Ej: Contrato Firmado 2026, Foto de Entrega..." :placeholder="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'E.g. Signed lease 2026, handover photo…' : 'Ej: Contrato Firmado 2026, Foto de Entrega...'">
                     </div>
 
                     <!-- Notas / Observaciones -->
                     <div class="col-md-12">
                         <label class="form-label small fw-bold text-dark mb-1">
-                            <i class="fa-solid fa-note-sticky text-amber-600 me-1"></i> Notas y Observaciones del Documento
+                            <i class="fa-solid fa-note-sticky text-amber-600 me-1"></i> <x-tr es="Notas y Observaciones del Documento" en="Document notes" />
                         </label>
-                        <textarea name="notes" rows="4" class="form-control rounded-3" placeholder="Añade notas sobre el contrato, firmas o anexos...">{{ old('notes', $document->data['notes'] ?? '') }}</textarea>
+                        <textarea name="notes" rows="4" class="form-control rounded-3" placeholder="Añade notas sobre el contrato, firmas o anexos..." :placeholder="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Add notes about the lease, signatures or annexes…' : 'Añade notas sobre el contrato, firmas o anexos...'">{{ old('notes', $document->data['notes'] ?? '') }}</textarea>
                     </div>
                 </div>
 
                 <div class="d-flex justify-content-between align-items-center pt-3 border-top">
                     <a href="{{ route('documents.index') }}" class="btn btn-light rounded-pill px-4">
-                        Cancelar
+                        <x-tr es="Cancelar" en="Cancel" />
                     </a>
                     <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm" style="background: #4f46e5; border-color: #4f46e5;">
-                        <i class="fa-solid fa-check me-1.5"></i> Guardar Cambios
+                        <i class="fa-solid fa-check me-1.5"></i> <x-tr es="Guardar Cambios" en="Save changes" />
                     </button>
                 </div>
             </form>

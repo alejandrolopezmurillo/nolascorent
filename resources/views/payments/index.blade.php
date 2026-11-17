@@ -10,16 +10,16 @@
                 </p>
             </div>
             <div class="d-flex align-items-center gap-2 flex-wrap">
-                <form action="{{ route('rent.sendReminders') }}" method="POST" class="d-inline" onsubmit="return confirm('¿Deseas procesar y enviar los recordatorios de renta Nolasco Rent a todos los inquilinos (Se aproxima el pago y No ha pagado)?');">
+                <form action="{{ route('rent.sendReminders') }}" method="POST" class="d-inline" onsubmit="return confirm('¿Enviar los recordatorios de renta a los inquilinos? / Send rent reminders to tenants?');">
                     @csrf
                     <button type="submit" class="btn btn-sm btn-outline-indigo rounded-pill px-3 shadow-2xs fw-bold">
                         <i class="fa-solid fa-bell me-1"></i> <span x-text="t('act_send_reminders')">Enviar Recordatorios Nolasco</span>
                     </button>
                 </form>
-                <form action="{{ route('payments.generateMonthly') }}" method="POST" class="d-inline" onsubmit="return confirm('¿Deseas generar los cobros de renta para todos los contratos activos de este mes (según su día de vencimiento mensual)?');">
+                <form action="{{ route('payments.generateMonthly') }}" method="POST" class="d-inline" onsubmit="return confirm('¿Generar los cobros del mes para todos los contratos activos? / Create this month\'s charges for all active leases?');">
                     @csrf
                     <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-2xs">
-                        <i class="fa-solid fa-calendar-check me-1"></i> Generar Cobros del Mes
+                        <i class="fa-solid fa-calendar-check me-1"></i> <x-tr es="Generar Cobros del Mes" en="Create this month's charges" />
                     </button>
                 </form>
                 <a href="{{ route('payments.create') }}" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs" style="background: #4f46e5; border-color: #4f46e5;">
@@ -71,17 +71,17 @@
                 <div>
                     <span class="nr-label" x-text="t('payments_stat_collected')">Total Recaudado</span>
                     <div class="nr-num" style="color: var(--nr-ok);">${{ number_format($totalCollected ?? 0, 2) }}</div>
-                    <small>Cobros efectivamente acreditados</small>
+                    <small><x-tr es="Cobros efectivamente acreditados" en="Payments actually received" /></small>
                 </div>
                 <div>
                     <span class="nr-label" x-text="t('payments_stat_pending')">Saldo Exigible</span>
                     <div class="nr-num" style="color: var(--nr-warn);">${{ number_format($totalPending ?? 0, 2) }}</div>
-                    <small>Renta pendiente + moras acumuladas</small>
+                    <small><x-tr es="Renta pendiente + moras acumuladas" en="Unpaid rent + late fees" /></small>
                 </div>
                 <div>
                     <span class="nr-label" x-text="t('payments_stat_overdue')">Moras Aplicadas</span>
                     <div class="nr-num" style="color: var(--nr-bad);">${{ number_format($totalLateFees ?? 0, 2) }}</div>
-                    <small>{{ $overduePaymentsCount ?? 0 }} {{ ($overduePaymentsCount ?? 0) === 1 ? 'cuota con recargo' : 'cuotas con recargo' }}</small>
+                    <small>{{ $overduePaymentsCount ?? 0 }} <x-tr :es="($overduePaymentsCount ?? 0) === 1 ? 'cuota con recargo' : 'cuotas con recargo'" :en="($overduePaymentsCount ?? 0) === 1 ? 'charge with a late fee' : 'charges with a late fee'" /></small>
                 </div>
             </div>
         </div>
@@ -174,7 +174,7 @@
                                         @if($p->status !== 'paid')
                                             <form method="POST" action="{{ route('payments.sendReminder', $p) }}" class="d-inline">
                                                 @csrf
-                                                <button type="submit" class="nr-icon-btn" title="Enviar recordatorio bilingüe Nolasco Rent al inquilino" aria-label="Recordar"><i class="fa-regular fa-bell" aria-hidden="true"></i></button>
+                                                <button type="submit" class="nr-icon-btn" title="Enviar recordatorio bilingüe Nolasco Rent al inquilino" :title="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Send a bilingual reminder to the tenant' : 'Enviar recordatorio bilingüe Nolasco Rent al inquilino'" aria-label="Recordar"><i class="fa-regular fa-bell" aria-hidden="true"></i></button>
                                             </form>
                                         @endif
                                         @if(in_array($p->status, ['paid', 'partial'], true))
@@ -185,7 +185,7 @@
                                         @endif
                                         <a href="{{ route('payments.show', $p) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Ver' : 'View'" aria-label="Ver"><i class="fa-regular fa-eye" aria-hidden="true"></i></a>
                                         <a href="{{ route('payments.edit', $p) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Editar' : 'Edit'" aria-label="Editar"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
-                                        <form method="POST" action="{{ route('payments.destroy', $p) }}" onsubmit="return confirm('¿Confirmas eliminar este registro de pago?')" class="d-inline">
+                                        <form method="POST" action="{{ route('payments.destroy', $p) }}" onsubmit="return confirm('¿Eliminar este pago? / Delete this payment?')" class="d-inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="nr-icon-btn is-danger" :title="currentLang === 'es' ? 'Eliminar' : 'Delete'" aria-label="Eliminar"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>

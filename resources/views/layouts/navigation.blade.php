@@ -30,7 +30,7 @@
                     Nolasco<span class="text-indigo-400">rent</span>
                 </span>
                 <div class="text-slate-400 uppercase tracking-wider font-semibold whitespace-nowrap" style="font-size: 0.62rem;">
-                    Gestión de Rentas
+                    <x-tr es="Gestión de Rentas" en="Rent management" />
                 </div>
             </div>
         </a>
@@ -44,7 +44,7 @@
         <a href="{{ route('dashboard') }}" @click="sidebarOpen = false"
            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('dashboard') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-gauge-high w-5 text-center {{ request()->routeIs('dashboard') ? 'text-white' : 'text-slate-400' }}"></i>
-            <span>Dashboard</span>
+            <span><x-tr es="Dashboard" en="Dashboard" /></span>
         </a>
 
         <a href="{{ route('properties.index') }}" @click="sidebarOpen = false"
@@ -138,7 +138,7 @@
                     Nolasco<span class="text-indigo-400">rent</span>
                 </span>
                 <div class="text-slate-400 uppercase tracking-wider font-semibold whitespace-nowrap" style="font-size: 0.65rem;">
-                    Gestión de Rentas
+                    <x-tr es="Gestión de Rentas" en="Rent management" />
                 </div>
             </div>
         </a>
@@ -153,7 +153,7 @@
         <a href="{{ route('dashboard') }}"
            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-decoration-none {{ request()->routeIs('dashboard') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
             <i class="fa-solid fa-gauge-high w-5 text-center {{ request()->routeIs('dashboard') ? 'text-white' : 'text-slate-400' }}"></i>
-            <span>Dashboard</span>
+            <span><x-tr es="Dashboard" en="Dashboard" /></span>
         </a>
 
         <a href="{{ route('properties.index') }}"

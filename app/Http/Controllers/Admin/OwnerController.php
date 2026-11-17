@@ -79,7 +79,7 @@ class OwnerController extends Controller
     public function toggleStatus(Request $request, User $owner): RedirectResponse
     {
         if ($owner->isAdmin() || $owner->is($request->user())) {
-            return back()->with('error', 'No puedes suspender a un administrador ni a tu propia cuenta.');
+            return back()->with('error', 'No puede suspender a un administrador ni su propia cuenta. / You cannot suspend an administrator or your own account.');
         }
 
         $owner->is_active = ! $owner->is_active;

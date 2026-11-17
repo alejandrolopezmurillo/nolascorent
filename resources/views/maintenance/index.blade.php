@@ -107,7 +107,7 @@
                                     <div class="d-inline-flex gap-1.5 flex-nowrap">
                                         <a href="{{ route('maintenance.edit', $req) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Editar' : 'Edit'" aria-label="Editar"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
                                         <a href="{{ route('maintenance.show', $req) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Ver' : 'View'" aria-label="Ver"><i class="fa-regular fa-eye" aria-hidden="true"></i></a>
-                                        <form method="POST" action="{{ route('maintenance.destroy', $req) }}" onsubmit="return confirm('¿Eliminar esta solicitud?')" class="d-inline">
+                                        <form method="POST" action="{{ route('maintenance.destroy', $req) }}" onsubmit="return confirm('¿Eliminar esta solicitud? / Delete this request?')" class="d-inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="nr-icon-btn is-danger" :title="currentLang === 'es' ? 'Eliminar' : 'Delete'" aria-label="Eliminar"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>

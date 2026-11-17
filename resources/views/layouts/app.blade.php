@@ -853,7 +853,7 @@
 
                 <!-- Footer -->
                 <footer class="py-4 px-4 sm:px-6 lg:px-8 border-t border-slate-200 dark:border-gray-700 text-center text-xs text-slate-400 bg-white dark:bg-gray-800 mb-16 lg:mb-0">
-                    &copy; {{ date('Y') }} Nolascorent. Todos los derechos reservados.
+                    &copy; {{ date('Y') }} Nolascorent. <x-tr es="Todos los derechos reservados." en="All rights reserved." />
                 </footer>
             </div>
         </div>

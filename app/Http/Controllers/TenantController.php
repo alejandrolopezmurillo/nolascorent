@@ -85,7 +85,7 @@ class TenantController extends Controller
 
         $tenant->delete();
 
-        return redirect()->route('tenants.index')->with('success', 'Tenant deleted.');
+        return redirect()->route('tenants.index')->with('success', 'Inquilino eliminado. / Tenant deleted.');
     }
 
     public function regenerateLink(Request $request, Tenant $tenant): RedirectResponse

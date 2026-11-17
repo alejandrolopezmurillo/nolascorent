@@ -194,7 +194,7 @@
                         <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i>
                         <span x-text="t('reports_history_title')">Historial de Reportes Generados</span>
                     </h5>
-                    <p class="text-muted small mb-0">Archivos compilados guardados en almacenamiento para consulta inmediata</p>
+                    <p class="text-muted small mb-0"><x-tr es="Archivos compilados guardados en almacenamiento para consulta inmediata" en="Generated files, saved for later download" /></p>
                 </div>
             </div>
 
@@ -207,12 +207,12 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr class="text-muted text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.05em;">
-                            <th class="ps-4">Reporte</th>
-                            <th>Período</th>
-                            <th>Formato</th>
-                            <th>Idioma</th>
-                            <th>Fecha Emisión</th>
-                            <th class="text-end pe-4">Acciones</th>
+                            <th class="ps-4"><x-tr es="Reporte" en="Report" /></th>
+                            <th><x-tr es="Período" en="Period" /></th>
+                            <th><x-tr es="Formato" en="Format" /></th>
+                            <th><x-tr es="Idioma" en="Language" /></th>
+                            <th><x-tr es="Fecha Emisión" en="Issued" /></th>
+                            <th class="text-end pe-4"><x-tr es="Acciones" en="Actions" /></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -224,7 +224,7 @@
                                     </a>
                                     <div class="text-muted small" style="font-size: 0.7rem;">
                                         @if(isset($rpt->summary['totalCollected']))
-                                            Cobrado: ${{ number_format($rpt->summary['totalCollected'], 2) }}
+                                            <x-tr es="Cobrado:" en="Collected:" /> ${{ number_format($rpt->summary['totalCollected'], 2) }}
                                         @endif
                                     </div>
                                 </td>
@@ -261,7 +261,7 @@
                                     <div class="d-inline-flex gap-1.5 flex-nowrap">
                                         <a href="{{ route('reports.download', $rpt) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Descargar' : 'Download'" aria-label="Descargar"><i class="fa-solid fa-download" aria-hidden="true"></i></a>
 
-                                        <form method="POST" action="{{ route('reports.destroy', $rpt) }}" onsubmit="return confirm('¿Eliminar este reporte del historial?')" class="d-inline">
+                                        <form method="POST" action="{{ route('reports.destroy', $rpt) }}" onsubmit="return confirm('¿Eliminar este reporte? / Delete this report?')" class="d-inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="nr-icon-btn is-danger" :title="currentLang === 'es' ? 'Eliminar' : 'Delete'" aria-label="Eliminar"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
@@ -273,8 +273,8 @@
                             <tr>
                                 <td colspan="6" class="text-center py-5 text-muted">
                                     <i class="fa-solid fa-folder-open fa-2x mb-2 text-slate-300"></i>
-                                    <p class="mb-0 fw-semibold">No se han generado reportes históricos aún.</p>
-                                    <span class="small text-muted">Utiliza la consola superior para generar tu primer informe en PDF o Excel.</span>
+                                    <p class="mb-0 fw-semibold"><x-tr es="No se han generado reportes históricos aún." en="No reports generated yet." /></p>
+                                    <span class="small text-muted"><x-tr es="Utiliza la consola superior para generar tu primer informe en PDF o Excel." en="Use the generator above to create your first PDF or Excel report." /></span>
                                 </td>
                             </tr>
                         @endforelse

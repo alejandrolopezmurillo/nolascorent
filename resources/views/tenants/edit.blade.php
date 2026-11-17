@@ -29,7 +29,7 @@
                         <i class="fa-solid fa-id-badge me-1" style="color: #10b981;"></i>
                         <span x-text="currentLang === 'es' ? 'Credencial de Acceso al Portal' : 'Portal Access Credential'">Credencial de Acceso al Portal</span>
                     </span>
-                    <span class="rounded-pill px-2 fw-bold" style="background: #10b981; color: #fff; font-size: 0.65rem; letter-spacing: 0.05em;">USUARIO = CONTRASEÑA</span>
+                    <span class="rounded-pill px-2 fw-bold" style="background: #10b981; color: #fff; font-size: 0.65rem; letter-spacing: 0.05em;"><x-tr es="USUARIO = CONTRASEÑA" en="USERNAME = PASSWORD" /></span>
                 </div>
                 <div class="px-3 py-2 bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div>

@@ -518,7 +518,7 @@
                                 <span x-text="t('btn_dashboard')">Dashboard</span>
                             </a>
                         @else
-                            <a href="{{ route('login') }}" class="btn btn-link text-decoration-none text-muted text-xs p-1" title="Acceso para propietarios y administradores">
+                            <a href="{{ route('login') }}" class="btn btn-link text-decoration-none text-muted text-xs p-1" title="Acceso para propietarios y administradores" :title="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Sign in for owners and administrators' : 'Acceso para propietarios y administradores'">
                                 <i class="fa-solid fa-user-tie me-1"></i><span x-text="t('btn_landlord_login')">Propietarios</span>
                             </a>
                         @endauth
@@ -825,7 +825,7 @@
                 <div class="d-flex flex-wrap align-items-center gap-2" style="color: #ffffff;">
                     <span>&copy; {{ date('Y') }} Nolascorent.</span>
                     <span style="color: rgba(255,255,255,0.4);">·</span>
-                    <span><i class="fa-solid fa-shield-halved me-1" style="color: #10b981;"></i>Plataforma Segura</span>
+                    <span><i class="fa-solid fa-shield-halved me-1" style="color: #10b981;"></i><x-tr es="Plataforma Segura" en="Secure platform" /></span>
                     <span style="color: rgba(255,255,255,0.4);">·</span>
                     <span>Powered by <a href="https://www.hamstersoftware.com/" target="_blank" rel="noopener noreferrer" style="color: #818cf8; text-decoration: none; font-weight: 600;">Hamster Software</a></span>
                 </div>
@@ -907,7 +907,7 @@
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content rounded-4 border-0 shadow-xl overflow-hidden">
                 <div class="modal-header bg-dark text-white border-0 py-3">
-                    <h5 class="modal-title heading-font fw-bold" id="modal-prop-title">Ficha de la Propiedad</h5>
+                    <h5 class="modal-title heading-font fw-bold" id="modal-prop-title"><x-tr es="Ficha de la Propiedad" en="Property details" /></h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
@@ -919,15 +919,15 @@
                                     <div class="w-12 h-12 rounded-full bg-white bg-opacity-10 d-flex align-items-center justify-content-center mb-2">
                                         <i class="fa-solid fa-city text-indigo-300 fs-4"></i>
                                     </div>
-                                    <span class="heading-font fw-bold small mb-1" id="modal-fallback-name">Propiedad</span>
-                                    <span class="text-slate-400 small" style="font-size: 0.72rem;">Catálogo Oficial Nolascorent</span>
+                                    <span class="heading-font fw-bold small mb-1" id="modal-fallback-name"><x-tr es="Propiedad" en="Property" /></span>
+                                    <span class="text-slate-400 small" style="font-size: 0.72rem;"><x-tr es="Catálogo Oficial Nolascorent" en="Nolascorent listings" /></span>
                                 </div>
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="badge bg-indigo-50 text-indigo-700 border border-indigo-200 mb-2" id="modal-prop-badge">Tipo</div>
-                            <h4 class="fw-bold heading-font text-dark mb-2" id="modal-prop-name">Nombre</h4>
-                            <p class="text-muted small mb-3" id="modal-prop-address"><i class="fa-solid fa-location-dot me-1 text-indigo-600"></i> Dirección</p>
+                            <div class="badge bg-indigo-50 text-indigo-700 border border-indigo-200 mb-2" id="modal-prop-badge"><x-tr es="Tipo" en="Type" /></div>
+                            <h4 class="fw-bold heading-font text-dark mb-2" id="modal-prop-name"><x-tr es="Nombre" en="Name" /></h4>
+                            <p class="text-muted small mb-3" id="modal-prop-address"><i class="fa-solid fa-location-dot me-1 text-indigo-600"></i> <x-tr es="Dirección" en="Address" /></p>
                             
                             <div class="p-3 bg-light rounded-3 border mb-3">
                                 <div class="row text-center">
@@ -1092,7 +1092,7 @@
                                         data-rented="{{ $isOccupiedProp ? 'true' : 'false' }}"
                                         data-name="{{ $prop->name }}"
                                         data-city="{{ $prop->city }}">
-                                    {{ $prop->name }} - {{ $prop->city }} ({{ $isOccupiedProp ? 'Ocupada / Rentada' : 'Disponible' }})
+                                    {{ $prop->name }} - {{ $prop->city }} ({{ $isOccupiedProp ? 'Ocupada / Occupied' : 'Disponible / Available' }})
                                 </option>
                             @endforeach
                         </select>
@@ -1128,7 +1128,7 @@
                             </div>
                             <div class="mb-3">
                                 <label class="form-label small fw-bold text-dark" x-text="t('form_preferred_date')">Fecha Preferida para Reunión / Visita</label>
-                                <input type="text" id="contact-date" class="form-control" style="border-radius: 10px;" placeholder="Selecciona una fecha">
+                                <input type="text" id="contact-date" class="form-control" style="border-radius: 10px;" placeholder="Selecciona una fecha" :placeholder="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Select a date' : 'Selecciona una fecha'">
                             </div>
                             <div class="mb-3">
                                 <label class="form-label small fw-bold text-dark" x-text="t('form_message')">Mensaje o Inquietud</label>

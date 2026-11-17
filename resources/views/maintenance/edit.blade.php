@@ -3,7 +3,7 @@
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div>
                 <h2 class="heading-font fw-bold text-xl text-dark mb-0">
-                    <i class="fa-solid fa-pen-to-square text-amber-600 me-2"></i> Editar Incidencia Técnica #{{ $maintenanceRequest->id }}
+                    <i class="fa-solid fa-pen-to-square text-amber-600 me-2"></i> <x-tr es="Editar Incidencia Técnica #" en="Edit maintenance request #" />{{ $maintenanceRequest->id }}
                 </h2>
                 <p class="text-muted small mb-0">{{ $maintenanceRequest->property->name ?? 'Inmueble' }} · {{ $maintenanceRequest->tenant->full_name ?? 'Inquilino' }}</p>
             </div>
@@ -37,7 +37,7 @@
                     </div>
                     <div>
                         <h4 class="heading-font fw-bold text-white mb-0">{{ $maintenanceRequest->title }}</h4>
-                        <p class="small text-white-50 mb-0">Reportado el {{ $maintenanceRequest->created_at->format('m/d/Y H:i') }}</p>
+                        <p class="small text-white-50 mb-0"><x-tr es="Reportado el" en="Reported on" /> {{ $maintenanceRequest->created_at->format('m/d/Y H:i') }}</p>
                     </div>
                 </div>
             </div>
@@ -47,14 +47,14 @@
                 <div class="row g-3">
                     <div class="col-md-6">
                         <div class="p-3 bg-white rounded-3 border">
-                            <span class="text-muted small d-block mb-1">Inmueble Afectado:</span>
+                            <span class="text-muted small d-block mb-1"><x-tr es="Inmueble Afectado:" en="Property:" /></span>
                             <strong class="text-dark">{{ $maintenanceRequest->property->name ?? '—' }}</strong>
                             <p class="text-muted small mb-0">{{ $maintenanceRequest->property->address }}, {{ $maintenanceRequest->property->city }}</p>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="p-3 bg-white rounded-3 border">
-                            <span class="text-muted small d-block mb-1">Arrendatario / Solicitante:</span>
+                            <span class="text-muted small d-block mb-1"><x-tr es="Arrendatario / Solicitante:" en="Tenant / requester:" /></span>
                             <strong class="text-dark">{{ $maintenanceRequest->tenant->full_name ?? '—' }}</strong>
                             <p class="text-muted small mb-0">{{ $maintenanceRequest->tenant->email }} · {{ $maintenanceRequest->tenant->phone ?? 'Sin teléfono' }}</p>
                         </div>
@@ -71,7 +71,7 @@
                     <!-- Título -->
                     <div class="col-md-12">
                         <label class="form-label small fw-bold text-dark mb-1">
-                            <i class="fa-solid fa-heading text-indigo-600 me-1"></i> Título de la Incidencia *
+                            <i class="fa-solid fa-heading text-indigo-600 me-1"></i> <x-tr es="Título de la Incidencia *" en="Request title *" />
                         </label>
                         <input type="text" name="title" value="{{ old('title', $maintenanceRequest->title) }}" class="form-control rounded-3" required>
                     </div>
@@ -79,33 +79,33 @@
                     <!-- Estado -->
                     <div class="col-md-6">
                         <label class="form-label small fw-bold text-dark mb-1">
-                            <i class="fa-solid fa-circle-check text-emerald-600 me-1"></i> Estado Operativo *
+                            <i class="fa-solid fa-circle-check text-emerald-600 me-1"></i> <x-tr es="Estado Operativo *" en="Status *" />
                         </label>
                         <select name="status" class="form-select rounded-3" required>
-                            <option value="open" @selected(old('status', $maintenanceRequest->status) === 'open')>Pendiente / Abierto</option>
-                            <option value="in_progress" @selected(old('status', $maintenanceRequest->status) === 'in_progress')>En Curso / Asignado</option>
-                            <option value="completed" @selected(old('status', $maintenanceRequest->status) === 'completed')>Completado / Resuelto</option>
-                            <option value="closed" @selected(old('status', $maintenanceRequest->status) === 'closed')>Cerrado Definitivamente</option>
+                            <option value="open" @selected(old('status', $maintenanceRequest->status) === 'open') x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Open' : 'Pendiente / Abierto'">Pendiente / Abierto</option>
+                            <option value="in_progress" @selected(old('status', $maintenanceRequest->status) === 'in_progress') x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'In progress' : 'En Curso / Asignado'">En Curso / Asignado</option>
+                            <option value="completed" @selected(old('status', $maintenanceRequest->status) === 'completed') x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Completed' : 'Completado / Resuelto'">Completado / Resuelto</option>
+                            <option value="closed" @selected(old('status', $maintenanceRequest->status) === 'closed') x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Closed' : 'Cerrado Definitivamente'">Cerrado Definitivamente</option>
                         </select>
                     </div>
 
                     <!-- Prioridad -->
                     <div class="col-md-6">
                         <label class="form-label small fw-bold text-dark mb-1">
-                            <i class="fa-solid fa-triangle-exclamation text-amber-600 me-1"></i> Nivel de Prioridad *
+                            <i class="fa-solid fa-triangle-exclamation text-amber-600 me-1"></i> <x-tr es="Nivel de Prioridad *" en="Priority *" />
                         </label>
                         <select name="priority" class="form-select rounded-3" required>
-                            <option value="low" @selected(old('priority', $maintenanceRequest->priority) === 'low')>Baja (Atención Regular)</option>
-                            <option value="medium" @selected(old('priority', $maintenanceRequest->priority) === 'medium')>Media (Prioridad Estándar)</option>
-                            <option value="high" @selected(old('priority', $maintenanceRequest->priority) === 'high')>Alta (Urgente)</option>
-                            <option value="emergency" @selected(old('priority', $maintenanceRequest->priority) === 'emergency')>Emergencia Crítica (Inmediata)</option>
+                            <option value="low" @selected(old('priority', $maintenanceRequest->priority) === 'low') x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Low' : 'Baja (Atenci\u00f3n Regular)'">Baja (Atención Regular)</option>
+                            <option value="medium" @selected(old('priority', $maintenanceRequest->priority) === 'medium') x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Medium' : 'Media (Prioridad Est\u00e1ndar)'">Media (Prioridad Estándar)</option>
+                            <option value="high" @selected(old('priority', $maintenanceRequest->priority) === 'high') x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'High (urgent)' : 'Alta (Urgente)'">Alta (Urgente)</option>
+                            <option value="emergency" @selected(old('priority', $maintenanceRequest->priority) === 'emergency') x-text="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Emergency (immediate)' : 'Emergencia Cr\u00edtica (Inmediata)'">Emergencia Crítica (Inmediata)</option>
                         </select>
                     </div>
 
                     <!-- Descripción Detallada -->
                     <div class="col-md-12">
                         <label class="form-label small fw-bold text-dark mb-1">
-                            <i class="fa-solid fa-align-left text-slate-500 me-1"></i> Descripción de la Falla y Acciones Técnicas
+                            <i class="fa-solid fa-align-left text-slate-500 me-1"></i> <x-tr es="Descripción de la Falla y Acciones Técnicas" en="Problem description and work done" />
                         </label>
                         <textarea name="description" rows="5" class="form-control rounded-3" required>{{ old('description', $maintenanceRequest->description) }}</textarea>
                     </div>
@@ -113,10 +113,10 @@
 
                 <div class="d-flex justify-content-between align-items-center pt-3 border-top">
                     <a href="{{ route('maintenance.index') }}" class="btn btn-light rounded-pill px-4">
-                        Cancelar
+                        <x-tr es="Cancelar" en="Cancel" />
                     </a>
                     <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm" style="background: #4f46e5; border-color: #4f46e5;">
-                        <i class="fa-solid fa-check me-1.5"></i> Guardar Cambios
+                        <i class="fa-solid fa-check me-1.5"></i> <x-tr es="Guardar Cambios" en="Save changes" />
                     </button>
                 </div>
             </form>

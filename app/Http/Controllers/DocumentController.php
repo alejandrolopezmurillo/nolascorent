@@ -95,7 +95,7 @@ class DocumentController extends Controller
         }
 
         if (! $hasFile && $cameraPhotoData === null) {
-            return back()->with('error', 'Debes adjuntar un archivo (PDF/imagen) o capturar una foto del contrato.');
+            return back()->with('error', 'Adjunte un archivo (PDF o imagen) o tome una foto del contrato. / Attach a file (PDF or image) or take a photo of the lease.');
         }
 
         $source = 'file_upload';
@@ -243,7 +243,7 @@ class DocumentController extends Controller
             'data' => $data,
         ]);
 
-        return redirect()->route('documents.index')->with('success', 'Documento actualizado correctamente.');
+        return redirect()->route('documents.index')->with('success', 'Documento actualizado. / Document updated.');
     }
 
     public function destroy(Request $request, Document $document): RedirectResponse
@@ -255,6 +255,6 @@ class DocumentController extends Controller
         Storage::disk('local')->delete($document->file_path);
         $document->delete();
 
-        return redirect()->route('documents.index')->with('success', 'Document deleted.');
+        return redirect()->route('documents.index')->with('success', 'Documento eliminado. / Document deleted.');
     }
 }

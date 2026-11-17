@@ -60,24 +60,24 @@
 
                     <div class="d-flex flex-wrap align-items-center gap-3 text-muted small pt-2 border-top">
                         <span>
-                            <strong class="text-dark">Arrendatario:</strong>
+                            <strong class="text-dark"><x-tr es="Arrendatario:" en="Tenant:" /></strong>
                             <a href="{{ route('tenants.show', $lease->tenant) }}" class="text-indigo-600 fw-semibold text-decoration-none">
                                 {{ $lease->tenant->full_name }}
                             </a>
                         </span>
                         <span>•</span>
                         <span>
-                            <strong class="text-dark">Renta:</strong>
-                            <span class="text-dark fw-bold">${{ number_format($lease->monthly_rent, 2) }}</span> / mes
+                            <strong class="text-dark"><x-tr es="Renta:" en="Rent:" /></strong>
+                            <span class="text-dark fw-bold">${{ number_format($lease->monthly_rent, 2) }}</span> <x-tr es="/ mes" en="/ mo" />
                         </span>
                         <span>•</span>
                         <span>
-                            <strong class="text-dark">Depósito:</strong>
+                            <strong class="text-dark"><x-tr es="Depósito:" en="Deposit:" /></strong>
                             ${{ number_format($lease->security_deposit, 2) }}
                         </span>
                         <span>•</span>
                         <span>
-                            <strong class="text-dark">Vigencia:</strong>
+                            <strong class="text-dark"><x-tr es="Vigencia:" en="Term:" /></strong>
                             {{ $lease->start_date->format('m/d/Y') }} → {{ $lease->end_date->format('m/d/Y') }}
                         </span>
                     </div>
@@ -86,7 +86,7 @@
                     <div class="mt-3 pt-2 border-top">
                         <div class="d-flex align-items-center flex-wrap gap-2">
                             <span class="badge rounded-pill bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-1 small fw-semibold">
-                                <i class="fa-solid fa-clock-rotate-left me-1 text-amber-600"></i> Política de Mora:
+                                <i class="fa-solid fa-clock-rotate-left me-1 text-amber-600"></i> <x-tr es="Política de Mora:" en="Late fee policy:" />
                             </span>
                             @php
                                 $displayRules = ! empty($lease->late_fee_rules) ? $lease->late_fee_rules : [
@@ -100,18 +100,18 @@
                             @foreach($displayRules as $i => $r)
                                 @if(($r['type'] ?? 'none') !== 'none')
                                     <span class="badge rounded-pill bg-light text-dark border px-2.5 py-1 small">
-                                        <strong>Regla #{{ $i + 1 }}:</strong>
+                                        <strong><x-tr :es="'Regla #'.($i + 1).':'" :en="'Rule #'.($i + 1).':'" /></strong>
                                         @if($r['type'] === 'daily')
-                                            ${{ number_format($r['amount'] ?? 0, 2) }}/día
+                                            ${{ number_format($r['amount'] ?? 0, 2) }}<x-tr es="/día" en="/day" />
                                         @elseif($r['type'] === 'fixed')
-                                            Fijo ${{ number_format($r['amount'] ?? 0, 2) }}
+                                            <x-tr es="Fijo" en="Fixed" /> ${{ number_format($r['amount'] ?? 0, 2) }}
                                         @elseif($r['type'] === 'percentage')
-                                            {{ $r['amount'] }}% de la renta
+                                            {{ $r['amount'] }}<x-tr es="% de la renta" en="% of rent" />
                                         @endif
-                                        <span class="text-muted ms-1">(tras {{ $r['grace_period_days'] ?? 0 }} días gracia)</span>
+                                        <span class="text-muted ms-1"><x-tr es="(tras" en="(after" /> {{ $r['grace_period_days'] ?? 0 }} <x-tr es="días gracia)" en="grace days)" /></span>
                                     </span>
                                 @else
-                                    <span class="badge rounded-pill bg-light text-muted border px-2.5 py-1 small">Sin recargo</span>
+                                    <span class="badge rounded-pill bg-light text-muted border px-2.5 py-1 small"><x-tr es="Sin recargo" en="No late fee" /></span>
                                 @endif
                             @endforeach
                         </div>
@@ -128,10 +128,10 @@
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h5 class="heading-font fw-bold text-dark mb-0 d-flex align-items-center gap-2">
                             <i class="fa-solid fa-money-check-dollar text-emerald-600"></i>
-                            <span>Cuotas y Pagos</span>
+                            <span><x-tr es="Cuotas y Pagos" en="Charges and payments" /></span>
                         </h5>
                         <a href="{{ route('payments.create') }}" class="btn btn-sm btn-outline-emerald rounded-pill px-2.5 py-0.5" style="font-size: 0.75rem;">
-                            + Registrar Pago
+                            <x-tr es="+ Registrar Pago" en="+ Record payment" />
                         </a>
                     </div>
 
@@ -143,16 +143,16 @@
                                     <x-status-chip kind="payment" :value="$p->status" />
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center text-muted small" style="font-size: 0.75rem;">
-                                    <span>Vence: {{ $p->due_date->format('m/d/Y') }}</span>
+                                    <span><x-tr es="Vence:" en="Due:" /> {{ $p->due_date->format('m/d/Y') }}</span>
                                     <a href="{{ route('payments.show', $p) }}" class="text-indigo-600 fw-semibold text-decoration-none">
-                                        Ver recibo →
+                                        <x-tr es="Ver recibo →" en="View receipt →" />
                                     </a>
                                 </div>
                             </div>
                         @empty
                             <div class="text-center py-4 text-muted small">
                                 <i class="fa-solid fa-receipt fa-2x mb-2 text-slate-300"></i>
-                                <p class="mb-0">No hay pagos registrados para este contrato.</p>
+                                <p class="mb-0"><x-tr es="No hay pagos registrados para este contrato." en="No payments recorded for this lease." /></p>
                             </div>
                         @endforelse
                     </div>
@@ -165,10 +165,10 @@
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h5 class="heading-font fw-bold text-dark mb-0 d-flex align-items-center gap-2">
                             <i class="fa-solid fa-file-pdf text-rose-600"></i>
-                            <span>Documentos PDF</span>
+                            <span><x-tr es="Documentos PDF" en="PDF documents" /></span>
                         </h5>
                         <a href="{{ route('documents.create') }}" class="btn btn-sm btn-outline-danger rounded-pill px-2.5 py-0.5" style="font-size: 0.75rem;">
-                            + Generar
+                            <x-tr es="+ Generar" en="+ Generate" />
                         </a>
                     </div>
 
@@ -186,7 +186,7 @@
                         @empty
                             <div class="text-center py-4 text-muted small">
                                 <i class="fa-regular fa-folder-open fa-2x mb-2 text-slate-300"></i>
-                                <p class="mb-0">No se han emitido documentos para este contrato.</p>
+                                <p class="mb-0"><x-tr es="No se han emitido documentos para este contrato." en="No documents issued for this lease." /></p>
                             </div>
                         @endforelse
                     </div>
@@ -199,7 +199,7 @@
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h5 class="heading-font fw-bold text-dark mb-0 d-flex align-items-center gap-2">
                             <i class="fa-solid fa-screwdriver-wrench text-amber-600"></i>
-                            <span>Mantenimiento</span>
+                            <span><x-tr es="Mantenimiento" en="Maintenance" /></span>
                         </h5>
                     </div>
 
@@ -210,14 +210,14 @@
                                 <div class="d-flex justify-content-between align-items-center">
                                     <x-status-chip kind="maintenance" :value="$r->status" />
                                     <a href="{{ route('maintenance.show', $r) }}" class="text-indigo-600 fw-semibold text-decoration-none small" style="font-size: 0.72rem;">
-                                        Ver →
+                                        <x-tr es="Ver →" en="View →" />
                                     </a>
                                 </div>
                             </div>
                         @empty
                             <div class="text-center py-4 text-muted small">
                                 <i class="fa-solid fa-clipboard-check fa-2x mb-2 text-emerald-300"></i>
-                                <p class="mb-0">Sin incidencias técnicas.</p>
+                                <p class="mb-0"><x-tr es="Sin incidencias técnicas." en="No maintenance requests." /></p>
                             </div>
                         @endforelse
                     </div>

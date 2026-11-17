@@ -155,7 +155,7 @@ class PaymentController extends Controller
             return redirect()->route('payments.index')->with('success', $this->receiptOnPaid($request->user(), $payment, 'Pago registrado. / Payment recorded.', $received));
         }
 
-        return redirect()->route('payments.index')->with('success', 'Payment recorded.');
+        return redirect()->route('payments.index')->with('success', 'Pago registrado. / Payment recorded.');
     }
 
     public function show(Request $request, Payment $payment): View
@@ -239,7 +239,7 @@ class PaymentController extends Controller
             return redirect()->route('payments.index')->with('success', $this->receiptOnPaid($request->user(), $payment, 'Pago actualizado. / Payment updated.', $received));
         }
 
-        return redirect()->route('payments.index')->with('success', 'Payment updated.');
+        return redirect()->route('payments.index')->with('success', 'Pago actualizado. / Payment updated.');
     }
 
     /**
@@ -466,7 +466,7 @@ class PaymentController extends Controller
 
         $payment->delete();
 
-        return redirect()->route('payments.index')->with('success', 'Payment deleted.');
+        return redirect()->route('payments.index')->with('success', 'Pago eliminado. / Payment deleted.');
     }
 
     public function generateMonthlyCharges(Request $request, LateFeeService $lateFeeService): RedirectResponse
@@ -564,7 +564,7 @@ class PaymentController extends Controller
     {
         Artisan::call('rent:send-reminders', ['--days' => 7, '--user' => $request->user()->id]);
 
-        return redirect()->back()->with('success', 'Recordatorios automáticos de renta Nolasco Rent procesados y enviados exitosamente (Notificaciones de "Se aproxima el pago" y "No ha pagado").');
+        return redirect()->back()->with('success', 'Recordatorios de renta enviados. / Rent reminders sent.');
     }
 
     public function sendPaymentReminder(Request $request, Payment $payment): RedirectResponse
@@ -575,7 +575,7 @@ class PaymentController extends Controller
 
         $tenant = $payment->lease->tenant;
         if (! $tenant) {
-            return redirect()->back()->with('error', 'El contrato asociado no posee inquilino registrado.');
+            return redirect()->back()->with('error', 'El contrato no tiene inquilino registrado. / The lease has no tenant.');
         }
 
         $today = Carbon::today();

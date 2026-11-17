@@ -35,7 +35,7 @@
                 <div class="min-w-0">
                     <div class="nr-label nr-cap-first mb-1" id="dash-moment"></div>
                     <h1 class="heading-font fw-semibold mb-1" style="font-size: 1.9rem; color: var(--nr-text); line-height: 1.15;">
-                        Hola, {{ \Illuminate\Support\Str::of(auth()->user()->name)->before(' ') }}
+                        <x-tr es="Hola," en="Hello," /> {{ \Illuminate\Support\Str::of(auth()->user()->name)->before(' ') }}
                     </h1>
                     <p class="mb-0" style="color: var(--nr-muted); font-size: 0.92rem;" x-text="t('dash_subtitle')">Resumen de tu portafolio inmobiliario</p>
                 </div>
@@ -44,13 +44,13 @@
                     <button type="button" data-bs-toggle="modal" data-bs-target="#sendEmailModal" class="nr-btn">
                         <i class="fa-regular fa-paper-plane"></i> <span x-text="t('act_send_email')">Enviar Correo</span>
                     </button>
-                    <form action="{{ route('rent.sendReminders') }}" method="POST" class="d-inline" onsubmit="return confirm('¿Deseas procesar y enviar los recordatorios de renta (Se aproxima el pago y No ha pagado) a los inquilinos?');">
+                    <form action="{{ route('rent.sendReminders') }}" method="POST" class="d-inline" onsubmit="return confirm('¿Enviar los recordatorios de renta a los inquilinos? / Send rent reminders to tenants?');">
                         @csrf
                         <button type="submit" class="nr-btn">
                             <i class="fa-regular fa-bell"></i> <span x-text="t('act_send_reminders')">Enviar Recordatorios</span>
                         </button>
                     </form>
-                    <form action="{{ route('payments.generateMonthly') }}" method="POST" class="d-inline" onsubmit="return confirm('¿Deseas generar los cobros mensuales para todos los contratos activos?');">
+                    <form action="{{ route('payments.generateMonthly') }}" method="POST" class="d-inline" onsubmit="return confirm('¿Generar los cobros del mes para todos los contratos activos? / Create this month\'s charges for all active leases?');">
                         @csrf
                         <button type="submit" class="nr-btn is-primary">
                             <i class="fa-solid fa-calendar-plus"></i> <span x-text="t('act_generate_charges')">Generar Cobros del Mes</span>
@@ -69,7 +69,7 @@
                             <strong>
                                 <span x-text="t('dash_maint_alert_title')">Atención Requerida</span>: {{ $openMaintenance }} <span x-text="t('dash_maint_alert_text')">solicitudes de mantenimiento abiertas o en proceso</span>.
                             </strong>
-                            <span class="d-block" style="font-size: 0.82rem; color: var(--nr-muted);">Asigna un técnico para que no se retrasen las reparaciones.</span>
+                            <span class="d-block" style="font-size: 0.82rem; color: var(--nr-muted);"><x-tr es="Asigna un técnico para que no se retrasen las reparaciones." en="Assign a technician so repairs are not delayed." /></span>
                         </div>
                     </div>
                     <a href="{{ route('maintenance.index') }}" class="nr-btn flex-shrink-0">
@@ -134,30 +134,30 @@
                                         <span x-text="t('kpi_token_access')">Con contrato en tus propiedades</span>
                                         @break
                                     @case('kpi_leases')
-                                        <span x-text="t('kpi_active_contracts')">Vigentes</span> · ${{ number_format($monthlyRevenueExpected ?? 0, 2) }}/mes
+                                        <span x-text="t('kpi_active_contracts')">Vigentes</span> · ${{ number_format($monthlyRevenueExpected ?? 0, 2) }}<x-tr es="/mes" en="/mo" />
                                         @break
                                     @case('act_nav_payments')
                                         @if($overduePayments > 0)
-                                            <span style="color: var(--nr-bad); font-weight: 600;">{{ $overduePayments }} vencidos</span> · {{ $pendingPayments }} pend.
+                                            <span style="color: var(--nr-bad); font-weight: 600;">{{ $overduePayments }} <x-tr es="vencidos" en="overdue" /></span> · {{ $pendingPayments }} <x-tr es="pend." en="pending" />
                                         @else
                                             <span x-text="t('kpi_all_current')">Cartera al día</span>
                                         @endif
                                         @break
                                     @case('kpi_expenses')
-                                        {{ $expensesCount ?? 0 }} egresos registrados
+                                        {{ $expensesCount ?? 0 }} <x-tr es="egresos registrados" en="expenses recorded" />
                                         @break
                                     @case('kpi_documents')
-                                        Contratos y recibos con QR
+                                        <x-tr es="Contratos y recibos con QR" en="Leases and QR receipts" />
                                         @break
                                     @case('kpi_maintenance')
                                         @if(($openMaintenance ?? 0) > 0)
-                                            <span style="color: var(--nr-warn); font-weight: 600;">Solicitudes abiertas</span>
+                                            <span style="color: var(--nr-warn); font-weight: 600;"><x-tr es="Solicitudes abiertas" en="Open requests" /></span>
                                         @else
-                                            Sin solicitudes abiertas
+                                            <x-tr es="Sin solicitudes abiertas" en="No open requests" />
                                         @endif
                                         @break
                                     @case('kpi_reports')
-                                        Informes en PDF y Excel
+                                        <x-tr es="Informes en PDF y Excel" en="PDF and Excel reports" />
                                         @break
                                 @endswitch
                             </div>
@@ -213,7 +213,7 @@
                                     <input type="text" id="dash-date" class="form-control form-control-sm" style="border-radius: 8px;" :placeholder="t('dash_date_placeholder')">
                                 </div>
                                 <div class="col-md-3">
-                                    <label class="visually-hidden" for="dash-search">Búsqueda rápida</label>
+                                    <label class="visually-hidden" for="dash-search"><x-tr es="Búsqueda rápida" en="Quick search" /></label>
                                     <input type="text" id="dash-search" x-model="searchQuery" class="form-control form-control-sm" style="border-radius: 8px;" placeholder="Buscar inquilino o propiedad">
                                 </div>
                                 <div class="col-md-2">
@@ -259,7 +259,7 @@
                                             <td>
                                                 <span class="nr-num" style="font-size: 0.95rem;">${{ number_format($payment->amount, 2) }}</span>
                                                 @if($payment->late_fee_applied > 0)
-                                                    <span class="nr-sub" style="color: var(--nr-bad);">+${{ number_format($payment->late_fee_applied, 2) }} mora</span>
+                                                    <span class="nr-sub" style="color: var(--nr-bad);">+${{ number_format($payment->late_fee_applied, 2) }} <x-tr es="mora" en="late fee" /></span>
                                                 @endif
                                             </td>
                                             <td>
@@ -305,11 +305,11 @@
                             <table class="nr-table">
                                 <thead>
                                     <tr>
-                                        <th>Solicitud</th>
-                                        <th>Inmueble</th>
-                                        <th>Prioridad</th>
-                                        <th>Estado</th>
-                                        <th class="text-end">Acción</th>
+                                        <th><x-tr es="Solicitud" en="Request" /></th>
+                                        <th><x-tr es="Inmueble" en="Property" /></th>
+                                        <th><x-tr es="Prioridad" en="Priority" /></th>
+                                        <th><x-tr es="Estado" en="Status" /></th>
+                                        <th class="text-end"><x-tr es="Acción" en="Action" /></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -340,22 +340,22 @@
                                                 </td>
                                                 <td>
                                                     @if($ticket->priority === 'emergency')
-                                                        <span class="nr-chip is-bad">Emergencia</span>
+                                                        <span class="nr-chip is-bad"><x-tr es="Emergencia" en="Emergency" /></span>
                                                     @elseif($ticket->priority === 'high')
-                                                        <span class="nr-chip is-warn">Alta</span>
+                                                        <span class="nr-chip is-warn"><x-tr es="Alta" en="High" /></span>
                                                     @elseif($ticket->priority === 'medium')
-                                                        <span class="nr-chip is-brand">Media</span>
+                                                        <span class="nr-chip is-brand"><x-tr es="Media" en="Medium" /></span>
                                                     @else
-                                                        <span class="nr-chip">Baja</span>
+                                                        <span class="nr-chip"><x-tr es="Baja" en="Low" /></span>
                                                     @endif
                                                 </td>
                                                 <td>
                                                     @if($ticket->status === 'resolved' || $ticket->status === 'completed')
-                                                        <span class="nr-chip is-ok">Resuelto</span>
+                                                        <span class="nr-chip is-ok"><x-tr es="Resuelto" en="Resolved" /></span>
                                                     @elseif($ticket->status === 'in_progress')
-                                                        <span class="nr-chip is-brand">En Proceso</span>
+                                                        <span class="nr-chip is-brand"><x-tr es="En Proceso" en="In progress" /></span>
                                                     @else
-                                                        <span class="nr-chip is-warn">Pendiente</span>
+                                                        <span class="nr-chip is-warn"><x-tr es="Pendiente" en="Pending" /></span>
                                                     @endif
                                                 </td>
                                                 <td class="text-end" onclick="event.stopPropagation()">
@@ -374,7 +374,7 @@
                                         <tr>
                                             <td colspan="5" class="nr-empty">
                                                 <i class="fa-solid fa-screwdriver-wrench"></i>
-                                                No hay solicitudes de mantenimiento registradas.
+                                                <x-tr es="No hay solicitudes de mantenimiento registradas." en="No maintenance requests yet." />
                                             </td>
                                         </tr>
                                     @endif
@@ -398,7 +398,7 @@
                             <div class="d-flex justify-content-between" style="font-size: 0.84rem; color: var(--nr-muted);">
                                 <span><strong style="color: var(--nr-text);">{{ $occupied }}</strong> <span x-text="currentLang === 'es' ? 'ocupadas' : 'occupied'">ocupadas</span></span>
                                 <span><strong style="color: var(--nr-text);">{{ $available }}</strong> <span x-text="currentLang === 'es' ? 'disponibles' : 'available'">disponibles</span></span>
-                                <span><strong style="color: var(--nr-text);">{{ $totalProperties }}</strong> total</span>
+                                <span><strong style="color: var(--nr-text);">{{ $totalProperties }}</strong> <x-tr es="total" en="total" /></span>
                             </div>
                             <div class="d-grid gap-2 mt-4">
                                 <a href="{{ route('payments.index') }}" class="nr-btn">
@@ -543,7 +543,7 @@
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label small text-muted mb-1" x-text="t('dash_email_recipient_name')">Nombre Completo</label>
-                                        <input type="text" name="recipient_name" x-model="recipientName" class="form-control rounded-3" placeholder="Nombre del inquilino o destinatario">
+                                        <input type="text" name="recipient_name" x-model="recipientName" class="form-control rounded-3" placeholder="Nombre del inquilino o destinatario" :placeholder="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Tenant or recipient name' : 'Nombre del inquilino o destinatario'">
                                     </div>
                                 </div>
                             </div>
@@ -551,13 +551,13 @@
                             <!-- Subject Input -->
                             <div class="mb-3">
                                 <label class="form-label small fw-bold text-dark" x-text="t('dash_email_subject')">Asunto del Correo *</label>
-                                <input type="text" name="subject" x-model="subject" required class="form-control rounded-3" placeholder="Asunto oficial de la comunicación">
+                                <input type="text" name="subject" x-model="subject" required class="form-control rounded-3" placeholder="Asunto oficial de la comunicación" :placeholder="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Subject' : 'Asunto oficial de la comunicación'">
                             </div>
 
                             <!-- Message Body -->
                             <div class="mb-4">
                                 <label class="form-label small fw-bold text-dark" x-text="t('dash_email_message')">Cuerpo del Mensaje *</label>
-                                <textarea name="message" x-model="message" rows="6" required class="form-control rounded-3" style="font-size: 0.9rem;" placeholder="Escriba el comunicado o mensaje detallado..."></textarea>
+                                <textarea name="message" x-model="message" rows="6" required class="form-control rounded-3" style="font-size: 0.9rem;" placeholder="Escriba el comunicado o mensaje detallado..." :placeholder="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Write your message…' : 'Escriba el comunicado o mensaje detallado...'"></textarea>
                             </div>
 
                             <!-- Modal Actions -->

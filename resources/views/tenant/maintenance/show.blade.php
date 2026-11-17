@@ -5,7 +5,7 @@
         <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
             <div>
                 <div style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; margin-bottom: 4px;">
-                    Solicitud #{{ $maintenanceRequest->id }}
+                    <x-tr es="Solicitud #" en="Request #" />{{ $maintenanceRequest->id }}
                 </div>
                 <h2 class="heading-font fw-bold mb-0" style="color: #0f172a; font-size: 1.4rem;">
                     {{ $maintenanceRequest->title }}
@@ -17,7 +17,7 @@
             <a href="{{ route('tenant.maintenance.index', $tenant->access_token) }}"
                class="btn btn-sm rounded-pill px-3 fw-semibold"
                style="background: #f1f5f9; border: 1px solid #e2e8f0; color: #475569; font-size: 0.8rem;">
-                <i class="fa-solid fa-arrow-left me-1"></i> Volver
+                <i class="fa-solid fa-arrow-left me-1"></i> <x-tr es="Volver" en="Back" />
             </a>
         </div>
 
@@ -41,7 +41,7 @@
             @endphp
 
             <span class="rounded-pill fw-bold" style="background: {{ $pc['bg'] }}; border: 1px solid {{ $pc['border'] }}; color: {{ $pc['color'] }}; font-size: 0.75rem; padding: 5px 12px;">
-                {{ $pc['icon'] }} Prioridad {{ $pc['label'] }}
+                {{ $pc['icon'] }} <x-tr es="Prioridad" en="Priority" /> {{ $pc['label'] }}
             </span>
             <span class="rounded-pill fw-bold" style="background: {{ $sc['bg'] }}; border: 1px solid {{ $sc['border'] }}; color: {{ $sc['color'] }}; font-size: 0.75rem; padding: 5px 12px;">
                 <i class="fa-solid {{ $sc['icon'] }} me-1" style="color: {{ $sc['iconColor'] }};"></i>{{ $sc['label'] }}
@@ -59,7 +59,7 @@
                 <!-- Status Timeline -->
                 <div class="mb-4 pb-4" style="border-bottom: 1px solid #f1f5f9;">
                     <h6 class="fw-bold small text-uppercase mb-3" style="color: #94a3b8; letter-spacing: 0.06em;">
-                        <i class="fa-solid fa-timeline me-1"></i> Estado del Proceso
+                        <i class="fa-solid fa-timeline me-1"></i> <x-tr es="Estado del Proceso" en="Status" />
                     </h6>
                     <div class="d-flex align-items-center gap-0">
                         @php
@@ -96,7 +96,7 @@
                 <!-- Description -->
                 <div class="mb-4">
                     <h6 class="fw-bold small text-uppercase mb-2" style="color: #94a3b8; letter-spacing: 0.06em;">
-                        <i class="fa-solid fa-file-lines me-1"></i> Detalle de la Incidencia
+                        <i class="fa-solid fa-file-lines me-1"></i> <x-tr es="Detalle de la Incidencia" en="Request details" />
                     </h6>
                     <div class="rounded-3 p-3" style="background: #f8fafc; border: 1px solid #f1f5f9; color: #0f172a; line-height: 1.7; font-size: 0.9rem;">
                         {{ $maintenanceRequest->description }}
@@ -107,12 +107,12 @@
                 <div class="d-flex justify-content-between align-items-center pt-3 flex-wrap gap-2" style="border-top: 1px solid #f1f5f9; font-size: 0.8rem; color: #94a3b8;">
                     <div class="d-flex align-items-center gap-1">
                         <i class="fa-regular fa-clock"></i>
-                        <span>Radicado el {{ $maintenanceRequest->created_at->format('m/d/Y H:i') }}</span>
+                        <span><x-tr es="Radicado el" en="Submitted on" /> {{ $maintenanceRequest->created_at->format('m/d/Y H:i') }}</span>
                     </div>
                     <a href="{{ route('tenant.maintenance.index', $tenant->access_token) }}"
                        class="btn btn-sm rounded-pill px-3 fw-semibold"
                        style="background: #f1f5f9; border: 1px solid #e2e8f0; color: #475569; font-size: 0.75rem;">
-                        ← Volver a Solicitudes
+                        <x-tr es="← Volver a Solicitudes" en="← Back to requests" />
                     </a>
                 </div>
             </div>

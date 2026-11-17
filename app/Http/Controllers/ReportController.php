@@ -145,6 +145,6 @@ class ReportController extends Controller
 
         $report->delete();
 
-        return redirect()->route('reports.index')->with('success', 'Reporte eliminado correctamente.');
+        return redirect()->route('reports.index')->with('success', 'Reporte eliminado. / Report deleted.');
     }
 }

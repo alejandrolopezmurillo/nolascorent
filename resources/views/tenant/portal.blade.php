@@ -103,13 +103,13 @@
                                     <dt x-text="t('tp_late_fee')">Recargo por mora</dt>
                                     <dd>
                                         @if($lease->late_fee_type === 'none' || ! $lease->late_fee_type)
-                                            Sin recargos
+                                            <x-tr es="Sin recargos" en="No late fees" />
                                         @elseif($lease->late_fee_type === 'fixed')
-                                            ${{ number_format((float) $lease->late_fee_amount, 2) }} tras {{ $lease->grace_period_days }} días
+                                            ${{ number_format((float) $lease->late_fee_amount, 2) }} <x-tr es="tras" en="after" /> {{ $lease->grace_period_days }} <x-tr es="días" en="days" />
                                         @elseif($lease->late_fee_type === 'daily')
-                                            ${{ number_format((float) $lease->late_fee_amount, 2) }} por día tras {{ $lease->grace_period_days }} días
+                                            ${{ number_format((float) $lease->late_fee_amount, 2) }} <x-tr es="por día tras" en="per day after" /> {{ $lease->grace_period_days }} <x-tr es="días" en="days" />
                                         @else
-                                            {{ rtrim(rtrim(number_format((float) $lease->late_fee_amount, 2), '0'), '.') }}% tras {{ $lease->grace_period_days }} días
+                                            {{ rtrim(rtrim(number_format((float) $lease->late_fee_amount, 2), '0'), '.') }}% <x-tr es="tras" en="after" /> {{ $lease->grace_period_days }} <x-tr es="días" en="days" />
                                         @endif
                                     </dd>
                                 </div>
@@ -123,7 +123,7 @@
                             </div>
                             <div class="mt-1" style="font-size: 0.82rem; color: var(--nr-muted);">
                                 @if($hasDebt)
-                                    {{ $paidPct }}% pagado
+                                    {{ $paidPct }}<x-tr es="% pagado" en="% paid" />
                                 @else
                                     <i class="fa-solid fa-circle-check me-1" style="color: var(--nr-ok);"></i><span x-text="t('tp_current')">Al día</span>
                                 @endif
@@ -144,8 +144,8 @@
                 @empty
                     <div class="nr-card nr-empty">
                         <i class="fa-solid fa-file-contract"></i>
-                        <strong class="d-block" style="color: var(--nr-text);">Aún no tienes un contrato vinculado</strong>
-                        Pide a tu arrendador que asocie tu contrato a este portal.
+                        <strong class="d-block" style="color: var(--nr-text);"><x-tr es="Aún no tienes un contrato vinculado" en="You don't have a linked lease yet" /></strong>
+                        <x-tr es="Pide a tu arrendador que asocie tu contrato a este portal." en="Ask your landlord to link your lease to this portal." />
                     </div>
                 @endforelse
             </div>
@@ -160,7 +160,7 @@
                         <thead>
                             <tr>
                                 <th x-text="t('tp_tbl_due')">Vencimiento</th>
-                                <th>Propiedad</th>
+                                <th><x-tr es="Propiedad" en="Property" /></th>
                                 <th class="text-end" x-text="t('tp_tbl_amount')">Renta</th>
                                 <th class="text-end" x-text="t('tp_tbl_late')">Mora</th>
                                 <th class="text-end" x-text="t('tp_tbl_total')">Total</th>
@@ -186,18 +186,18 @@
                                         <td class="text-end"><span class="nr-num" style="font-size: 0.95rem;">${{ number_format($pay->amount + $pay->late_fee_applied, 2) }}</span></td>
                                         <td>
                                             @if($pay->status === 'paid')
-                                                <span class="nr-chip is-ok">Pagado</span>
+                                                <span class="nr-chip is-ok"><x-tr es="Pagado" en="Paid" /></span>
                                             @elseif($pay->status === 'partial')
-                                                <span class="nr-chip is-warn">Parcial</span>
+                                                <span class="nr-chip is-warn"><x-tr es="Parcial" en="Partial" /></span>
                                             @elseif($pay->status === 'overdue')
-                                                <span class="nr-chip is-bad">Vencido</span>
+                                                <span class="nr-chip is-bad"><x-tr es="Vencido" en="Overdue" /></span>
                                             @else
-                                                <span class="nr-chip is-brand">Pendiente</span>
+                                                <span class="nr-chip is-brand"><x-tr es="Pendiente" en="Pending" /></span>
                                             @endif
                                         </td>
                                         <td class="text-end">
                                             <a href="{{ route('payments.receipt', ['payment' => $pay->id, 'sig' => $pay->verificationHash()]) }}" target="_blank" rel="noopener"
-                                               class="nr-btn" style="padding: 5px 10px; font-size: 0.78rem;" title="Descargar recibo en PDF con código QR">
+                                               class="nr-btn" style="padding: 5px 10px; font-size: 0.78rem;" title="Descargar recibo en PDF con código QR" :title="(((typeof currentLang !== 'undefined' && currentLang) || (typeof lang !== 'undefined' && lang) || 'es') === 'en') ? 'Download PDF receipt with QR code' : 'Descargar recibo en PDF con código QR'">
                                                 <i class="fa-solid fa-file-arrow-down"></i> PDF
                                             </a>
                                         </td>
@@ -209,7 +209,7 @@
                                 <tr>
                                     <td colspan="7" class="nr-empty">
                                         <i class="fa-solid fa-receipt"></i>
-                                        Todavía no hay cobros emitidos para tu contrato.
+                                        <x-tr es="Todavía no hay cobros emitidos para tu contrato." en="There are no charges for your lease yet." />
                                     </td>
                                 </tr>
                             @endif
@@ -267,13 +267,13 @@
                                     <span class="nr-row-meta">{{ $req->property->name ?? 'Propiedad' }} · {{ $req->created_at->format('m/d/Y') }}</span>
                                 </div>
                                 @if($req->priority === 'emergency')
-                                    <span class="nr-chip is-bad flex-shrink-0">Urgente</span>
+                                    <span class="nr-chip is-bad flex-shrink-0"><x-tr es="Urgente" en="Urgent" /></span>
                                 @elseif($req->priority === 'high')
-                                    <span class="nr-chip is-warn flex-shrink-0">Alta</span>
+                                    <span class="nr-chip is-warn flex-shrink-0"><x-tr es="Alta" en="High" /></span>
                                 @elseif($req->priority === 'medium')
-                                    <span class="nr-chip is-brand flex-shrink-0">Media</span>
+                                    <span class="nr-chip is-brand flex-shrink-0"><x-tr es="Media" en="Medium" /></span>
                                 @else
-                                    <span class="nr-chip flex-shrink-0">Baja</span>
+                                    <span class="nr-chip flex-shrink-0"><x-tr es="Baja" en="Low" /></span>
                                 @endif
                             </a>
                         @empty

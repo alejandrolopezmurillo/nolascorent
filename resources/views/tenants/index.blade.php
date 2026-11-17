@@ -104,7 +104,7 @@
                                             <i class="fa-solid fa-building text-indigo-500 me-1"></i> {{ $activeLease->property->name }}
                                         </a>
                                         <div class="small text-muted" style="font-size: 0.72rem;">
-                                            ${{ number_format($activeLease->monthly_rent, 2) }}/mes • 
+                                            ${{ number_format($activeLease->monthly_rent, 2) }}<x-tr es="/mes" en="/mo" /> • 
                                             <x-status-chip kind="lease" :value="$activeLease->status" />
                                         </div>
                                     @else
@@ -143,7 +143,7 @@
                                     <div class="d-inline-flex gap-1.5 flex-nowrap">
                                         <a href="{{ route('tenants.show', $t) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Ver' : 'View'" aria-label="Ver"><i class="fa-regular fa-eye" aria-hidden="true"></i></a>
                                         <a href="{{ route('tenants.edit', $t) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Editar' : 'Edit'" aria-label="Editar"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
-                                        <form method="POST" action="{{ route('tenants.destroy', $t) }}" onsubmit="return confirm('¿Eliminar este inquilino del sistema? Se conservarán los recibos contables.')" class="d-inline">
+                                        <form method="POST" action="{{ route('tenants.destroy', $t) }}" onsubmit="return confirm('¿Eliminar este inquilino? Los recibos se conservan. / Delete this tenant? Receipts are kept.')" class="d-inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="nr-icon-btn is-danger" :title="currentLang === 'es' ? 'Eliminar' : 'Delete'" aria-label="Eliminar"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
