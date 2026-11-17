@@ -133,6 +133,27 @@
         }
     </style>
     <x-ui-styles />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+    <style>
+        /* Sign-in, registration and password pages share the landing identity: deep teal, brass, limestone, Archivo. */
+        .lpx-auth { --lpx-ink: #12343b; --lpx-ink-2: #0c262c; --lpx-stone: #eef2ef; --lpx-brass: #c2902f; --lpx-brass-dark: #9c7224; --lpx-line: #d5dcd8; --nr-brand: #12343b; background: var(--lpx-stone); font-family: 'Archivo', 'Plus Jakarta Sans', system-ui, sans-serif; }
+        .lpx-auth .heading-font, .lpx-auth h1, .lpx-auth h2 { font-family: 'Archivo', system-ui, sans-serif; font-stretch: 75%; font-variation-settings: 'wdth' 75; font-weight: 800 !important; letter-spacing: -0.01em; color: var(--lpx-ink); }
+        .lpx-auth .auth-photo-panel h2, .lpx-auth .auth-photo-panel .heading-font { color: #fff; }
+        .lpx-auth .lpx-auth-rent { color: var(--lpx-brass); }
+        .lpx-auth .auth-photo-panel { background-image: linear-gradient(180deg, rgba(12, 38, 44, .55) 0%, rgba(12, 38, 44, .25) 34%, rgba(12, 38, 44, .94) 100%), url('/images/modern_luxury_apartment.jpg'); }
+        .lpx-auth .auth-photo-panel .fa-check { color: var(--lpx-brass) !important; }
+        .lpx-auth .btn-corp-primary { background: var(--lpx-ink); border-color: var(--lpx-ink); border-radius: 10px; font-weight: 650; }
+        .lpx-auth .btn-corp-primary:hover { background: var(--lpx-ink-2); border-color: var(--lpx-ink-2); }
+        .lpx-auth a[style*="--nr-brand"], .lpx-auth a.text-indigo-600 { color: var(--lpx-brass-dark) !important; font-weight: 650; }
+        .lpx-auth .form-control { border-radius: 10px; border-color: var(--lpx-line); background: #fff; }
+        .lpx-auth .form-control:focus { border-color: var(--lpx-ink); box-shadow: 0 0 0 3px rgba(194, 144, 47, .3); }
+        .lpx-auth .form-check-input:checked { background-color: var(--lpx-ink); border-color: var(--lpx-ink); }
+        .lpx-auth .lang-option.active { background: var(--lpx-ink) !important; color: #fff !important; }
+        .lpx-auth .nr-btn { border-color: var(--lpx-line); }
+        .lpx-auth ~ nav .text-indigo-400, nav .text-indigo-400 { color: var(--lpx-brass, #c2902f) !important; }
+    </style>
 </head>
 <body class="h-full" x-data="authApp()">
     @if($fullWidth)
@@ -177,7 +198,7 @@
             </footer>
         </div>
     @else
-        <div class="min-vh-100 d-flex flex-column flex-lg-row" style="background: #ffffff;">
+        <div class="lpx-auth min-vh-100 d-flex flex-column flex-lg-row">
             <!-- Left side: photograph with the product promise (lg screens) -->
             <div class="col-lg-6 d-none d-lg-flex flex-column justify-content-between p-5 text-white position-relative auth-photo-panel">
 
@@ -186,7 +207,7 @@
                     <a href="/" class="d-inline-flex align-items-center text-decoration-none">
                         <div>
                             <div class="heading-font fw-bold" style="font-size: 1.4rem; color: #ffffff; letter-spacing: -0.03em;">
-                                Nolasco<span style="color: #818cf8;">rent</span>
+                                Nolasco<span class="lpx-auth-rent">rent</span>
                             </div>
                             <div style="font-size: 0.78rem; color: rgba(255,255,255,0.75); font-weight: 500;" x-text="lang === 'es' ? 'Gestión de rentas' : 'Rental management'">
                                 Gestión de rentas
@@ -234,7 +255,7 @@
                         <!-- Mobile Logo (visible on small screens) -->
                         <div class="d-lg-none text-center mb-4">
                             <a href="/" class="d-inline-flex align-items-center gap-2 text-decoration-none">
-                                <span class="heading-font fw-bold text-dark fs-4">Nolasco<span style="color: #4f46e5;">rent</span></span>
+                                <span class="heading-font fw-bold text-dark fs-4">Nolasco<span class="lpx-auth-rent">rent</span></span>
                             </a>
                         </div>
 

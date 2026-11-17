@@ -287,11 +287,11 @@
                     <div style="font-weight: bold; color: #0f172a;">Renta Mensual</div>
                     <div class="item-sub">Monthly Rental Charge · Período {{ $payment->due_date->format('F Y') }}</div>
                     <div style="font-size: 8.5px; color: #64748b; margin-top: 3px;">
-                        Método / Payment Method: <strong>{{ $payment->installments->last()?->methodLabel() ?? ($payment->method ?: '—') }}</strong>
+                        Método / Payment Method: <strong>{{ $payment->installments->isNotEmpty() ? $payment->installments->map->methodLabel()->unique()->implode(' + ') : ($payment->method ?: '—') }}</strong>
                     </div>
                 </td>
                 <td>{{ $payment->due_date->format('m/d/Y') }}</td>
-                <td>{{ $payment->payment_date ? $payment->payment_date->format('m/d/Y') : 'Pendiente / Pending' }}</td>
+                <td>{{ $payment->installments->count() > 1 ? $payment->installments->map(fn ($i) => $i->paid_on->format('m/d/Y'))->implode(', ') : ($payment->payment_date ? $payment->payment_date->format('m/d/Y') : 'Pendiente / Pending') }}</td>
                 <td class="text-right" style="font-weight: bold;">
                     ${{ number_format($payment->amount, 2) }}
                 </td>
@@ -329,31 +329,36 @@
     </table>
 
     @if($payment->installments->isNotEmpty())
-        <!-- Payments received toward this charge -->
-        <table class="table-data" style="margin-top: 10px;">
+        <!-- Payments received toward this charge, as entered on the payment form -->
+        <div style="margin-top: 14px; font-size: 10px; font-weight: bold; color: #0f172a; text-transform: uppercase; letter-spacing: 0.04em;">
+            Pagos recibidos / Payments received ({{ $payment->installments->count() }})
+        </div>
+        <table class="table-data" style="margin-top: 6px;">
             <thead>
                 <tr>
-                    <th style="width: 22%;">Fecha / Date</th>
-                    <th style="width: 30%;">Método / Method</th>
-                    <th style="width: 29%;">Referencia / Reference</th>
-                    <th style="width: 19%;" class="text-right">Recibido / Received</th>
+                    <th style="width: 6%;">#</th>
+                    <th style="width: 18%;" class="text-right">Monto / Amount</th>
+                    <th style="width: 20%;">Fecha de pago / Payment date</th>
+                    <th style="width: 28%;">Método / Method</th>
+                    <th style="width: 28%;">Referencia / Reference</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach($payment->installments as $installment)
                     <tr>
+                        <td>{{ $loop->iteration }}</td>
+                        <td class="text-right" style="font-weight: bold;">${{ number_format($installment->amount, 2) }}</td>
                         <td>{{ $installment->paid_on->format('m/d/Y') }}</td>
                         <td>{{ $installment->methodLabel() }}</td>
                         <td>{{ $installment->reference ?: '—' }}</td>
-                        <td class="text-right" style="font-weight: bold;">${{ number_format($installment->amount, 2) }}</td>
                     </tr>
                 @endforeach
                 <tr class="total-row">
-                    <td colspan="3" class="text-right">TOTAL RECIBIDO / TOTAL RECEIVED (USD):</td>
+                    <td colspan="4" class="text-right">TOTAL RECIBIDO / TOTAL RECEIVED (USD):</td>
                     <td class="text-right" style="color: #047857;">${{ number_format($payment->amountPaid(), 2) }}</td>
                 </tr>
                 <tr class="total-row">
-                    <td colspan="3" class="text-right">SALDO PENDIENTE / BALANCE DUE (USD):</td>
+                    <td colspan="4" class="text-right">SALDO PENDIENTE / BALANCE DUE (USD):</td>
                     <td class="text-right" style="color: {{ $payment->balanceDue() > 0 ? '#b91c1c' : '#047857' }};">${{ number_format($payment->balanceDue(), 2) }}</td>
                 </tr>
             </tbody>

@@ -58,6 +58,8 @@ class ReceiptService
                     'amount' => $payment->totalAmount(),
                     'status' => $payment->status,
                     'hash' => $payment->verificationHash(),
+                    'paid' => $payment->amountPaid(),
+                    'installments' => $payment->installments->count(),
                 ],
             ]
         );
@@ -81,7 +83,9 @@ class ReceiptService
 
         return round((float) ($snapshot['amount'] ?? -1), 2) !== round($payment->totalAmount(), 2)
             || ($snapshot['status'] ?? null) !== $payment->status
-            || ($snapshot['hash'] ?? null) !== $payment->verificationHash();
+            || ($snapshot['hash'] ?? null) !== $payment->verificationHash()
+            || round((float) ($snapshot['paid'] ?? -1), 2) !== round($payment->amountPaid(), 2)
+            || (int) ($snapshot['installments'] ?? -1) !== $payment->installments->count();
     }
 
     /**
@@ -90,6 +94,7 @@ class ReceiptService
     public function download(Payment $payment, bool $inline = true): BinaryFileResponse|Response
     {
         $path = $payment->receipt_path;
+        $payment->load('installments');
 
         if (! $path || ! Storage::disk('local')->exists($path) || $this->isOutdated($payment, $path)) {
             $path = $this->generate($payment, true);

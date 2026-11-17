@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\Document;
 use App\Models\Lease;
 use App\Models\Payment;
 use App\Models\Property;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\PaymentReceivedNotification;
+use App\Services\ReceiptService;
 use App\Services\TenantAccountSummary;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -369,5 +371,41 @@ class PaymentInstallmentsTest extends TestCase
 
         $this->assertSame('0.00', $charge->fresh()->late_fee_applied);
         $this->assertSame('paid', $charge->fresh()->status);
+    }
+
+    public function test_receipt_lists_each_payment_like_the_form(): void
+    {
+        $payment = $this->charge();
+        $payment->addInstallment(700, '2026-11-10', 'bank_transfer', 'ACH-88231');
+        $payment->addInstallment(500, '2026-11-12', 'zelle', 'ZL-5521');
+
+        $html = view('documents.receipt', [
+            'payment' => $payment->fresh()->load('lease.property.user', 'lease.tenant', 'installments'),
+            'qrBase64' => '',
+            'verificationUrl' => 'https://example.com',
+            'generated_at' => now(),
+        ])->render();
+
+        $this->assertStringContainsString('Pagos recibidos / Payments received (2)', $html);
+        $this->assertStringContainsString('Transferencia bancaria / Bank transfer + Zelle', $html);
+        $this->assertStringContainsString('ACH-88231', $html);
+        $this->assertStringContainsString('ZL-5521', $html);
+        $this->assertStringContainsString('$700.00', $html);
+        $this->assertStringContainsString('$500.00', $html);
+    }
+
+    public function test_receipt_is_rebuilt_when_another_payment_is_added(): void
+    {
+        $payment = $this->charge();
+        $payment->addInstallment(300, '2026-11-10', 'cash');
+        app(ReceiptService::class)->generate($payment->fresh(), true);
+
+        $payment->addInstallment(200, '2026-11-12', 'zelle');
+
+        $this->actingAs($this->landlord)->get(route('payments.receipt', $payment))->assertOk();
+
+        $snapshot = Document::where('lease_id', $this->lease->id)->where('type', 'receipt')->value('data');
+        $this->assertSame(2, $snapshot['installments']);
+        $this->assertEquals(500, $snapshot['paid']);
     }
 }
