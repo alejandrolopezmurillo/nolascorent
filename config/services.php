@@ -41,6 +41,12 @@ return [
             'en' => env('KAPSO_TEMPLATE_LANGUAGE_EN', 'en_US'),
         ],
         /*
+         * Automatic receipts only go out for charges due on or after this date, so loading
+         * past months does not send old invoices. Manual "Send receipt" always works.
+         */
+        'receipts_automatic_from' => env('RECEIPTS_AUTOMATIC_FROM', '2026-12-01'),
+
+        /*
          * When true, the owner's company name is sent as the last variable of every template
          * (rent_due {{5}}, past_due {{6}}, payment_received {{5}}). Turn on once the templates include it.
          */
