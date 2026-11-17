@@ -203,7 +203,7 @@
                                         <option value="paid" x-text="t('status_paid')">Pagados (Paid)</option>
                                         <option value="pending" x-text="t('status_pending')">Pendientes (Pending)</option>
                                         <option value="partial" x-text="t('status_partial')">Parciales (Partial)</option>
-                                        <option value="overdue" x-text="t('dash_status_overdue')">Pagos Vencidos (Overdue)</option>
+                                        <option value="overdue" x-text="t('dash_status_overdue')">Pagos vencidos</option>
                                         <option value="available" x-text="t('dash_status_available')">Disponibles (Available)</option>
                                         <option value="occupied" x-text="t('dash_status_occupied')">Ocupadas (Occupied)</option>
                                     </select>

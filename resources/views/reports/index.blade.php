@@ -286,7 +286,7 @@
 
                                 <td>
                                     <span class="badge bg-light text-dark border small text-capitalize">
-                                        {{ $rpt->period_type }}
+                                        <x-tr :es="['monthly' => 'Mensual', 'yearly' => 'Anual', 'custom' => 'Rango'][$rpt->period_type] ?? $rpt->period_type" :en="['monthly' => 'Monthly', 'yearly' => 'Yearly', 'custom' => 'Custom range'][$rpt->period_type] ?? $rpt->period_type" />
                                     </span>
                                 </td>
 

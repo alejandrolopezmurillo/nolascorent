@@ -30,7 +30,7 @@
                     dash_status_all: 'Todos los registros',
                     dash_status_available: 'Disponibles (Available)',
                     dash_status_occupied: 'Ocupadas (Occupied)',
-                    dash_status_overdue: 'Pagos Vencidos (Overdue)',
+                    dash_status_overdue: 'Pagos vencidos',
                     dash_filter_date: 'Rango de Fecha',
                     dash_date_placeholder: 'Selecciona una fecha',
                     dash_filter_apply: 'Aplicar',
