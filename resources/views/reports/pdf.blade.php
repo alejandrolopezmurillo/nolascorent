@@ -239,6 +239,44 @@
         </tr>
     </table>
 
+    <!-- One line per tenant -->
+    @if(($byTenant ?? collect())->isNotEmpty())
+        <h3 class="section-heading">{{ $isEs ? 'Resumen por Inquilino' : 'Summary by Tenant' }}</h3>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width: 22%;">{{ $isEs ? 'Inquilino' : 'Tenant' }}</th>
+                    <th style="width: 24%;">{{ $isEs ? 'Inmueble' : 'Property' }}</th>
+                    <th class="text-right" style="width: 11%;">{{ $isEs ? 'Renta' : 'Rent' }}</th>
+                    <th class="text-right" style="width: 11%;">{{ $isEs ? 'Cobrado' : 'Charged' }}</th>
+                    <th class="text-right" style="width: 11%;">{{ $isEs ? 'Pagado' : 'Paid' }}</th>
+                    <th class="text-right" style="width: 10%;">{{ $isEs ? 'Mora' : 'Late fees' }}</th>
+                    <th class="text-right" style="width: 11%;">{{ $isEs ? 'Saldo' : 'Balance' }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($byTenant as $row)
+                    <tr>
+                        <td><strong>{{ $row['tenant'] }}</strong></td>
+                        <td>{{ $row['property'] }}</td>
+                        <td class="text-right">${{ number_format($row['rent'], 2) }}</td>
+                        <td class="text-right">${{ number_format($row['charged'], 2) }}</td>
+                        <td class="text-right">${{ number_format($row['paid'], 2) }}</td>
+                        <td class="text-right">${{ number_format($row['lateFees'], 2) }}</td>
+                        <td class="text-right" style="font-weight: bold; color: {{ $row['owed'] > 0 ? '#b91c1c' : '#047857' }};">${{ number_format($row['owed'], 2) }}</td>
+                    </tr>
+                @endforeach
+                <tr>
+                    <td colspan="3" class="text-right"><strong>{{ $isEs ? 'Totales' : 'Totals' }}</strong></td>
+                    <td class="text-right"><strong>${{ number_format($byTenant->sum('charged'), 2) }}</strong></td>
+                    <td class="text-right"><strong>${{ number_format($byTenant->sum('paid'), 2) }}</strong></td>
+                    <td class="text-right"><strong>${{ number_format($byTenant->sum('lateFees'), 2) }}</strong></td>
+                    <td class="text-right"><strong>${{ number_format($byTenant->sum('owed'), 2) }}</strong></td>
+                </tr>
+            </tbody>
+        </table>
+    @endif
+
     <!-- Payments Ledger -->
     <h3 class="section-heading">{{ $isEs ? 'Libro Mayor de Pagos y Recaudación' : 'Payments & Revenue Ledger' }}</h3>
     <table class="data-table">

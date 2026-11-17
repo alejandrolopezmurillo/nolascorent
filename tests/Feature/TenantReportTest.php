@@ -121,4 +121,26 @@ class TenantReportTest extends TestCase
             ->assertSee('<option value="'.$this->ana->id.'" selected>Ana Perez</option>', false)
             ->assertSee('Luis Gomez');
     }
+
+    public function test_general_report_lists_every_tenant_with_their_totals(): void
+    {
+        $data = app(ReportService::class)->gatherData($this->landlord, 'monthly', '11', 2026);
+
+        $this->assertSame(['Ana Perez', 'Luis Gomez'], $data['byTenant']->pluck('tenant')->all());
+        $this->assertEquals(1000, $data['byTenant'][0]['paid']);
+        $this->assertEquals(0, $data['byTenant'][0]['owed']);
+
+        $this->assertStringContainsString('Resumen por Inquilino', view('reports.pdf', $data)->render());
+        $this->assertStringContainsString('Por Inquilino', app(ReportService::class)->generateExcel($data));
+    }
+
+    public function test_reports_page_lists_each_tenant_with_download_buttons(): void
+    {
+        $this->actingAs($this->landlord)->get(route('reports.index'))
+            ->assertOk()
+            ->assertSee('Reportes por inquilino')
+            ->assertSee('Ana Perez')
+            ->assertSee('Luis Gomez')
+            ->assertSee('name="tenant_id" value="'.$this->ana->id.'"', false);
+    }
 }

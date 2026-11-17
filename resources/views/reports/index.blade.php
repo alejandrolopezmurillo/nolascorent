@@ -186,6 +186,61 @@
             </div>
         </div>
 
+        <!-- Every tenant, with its own report one click away (current month) -->
+        <div class="bg-white rounded-4 border shadow-sm overflow-hidden mb-5">
+            <div class="p-4 border-bottom">
+                <h5 class="heading-font fw-bold text-dark mb-1 d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-users text-indigo-600"></i> <x-tr es="Reportes por inquilino" en="Reports by tenant" />
+                </h5>
+                <p class="small text-muted mb-0"><x-tr es="Mes actual. Descargue el estado de cuenta de cada inquilino; para otro período use el generador de arriba." en="Current month. Download each tenant's statement; for another period use the generator above." /></p>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 nr-stack">
+                    <thead class="table-light">
+                        <tr class="small text-muted">
+                            <th class="ps-4"><x-tr es="Inquilino" en="Tenant" /></th>
+                            <th><x-tr es="Inmueble" en="Property" /></th>
+                            <th class="text-end"><x-tr es="Cobrado" en="Charged" /></th>
+                            <th class="text-end"><x-tr es="Pagado" en="Paid" /></th>
+                            <th class="text-end"><x-tr es="Mora" en="Late fees" /></th>
+                            <th class="text-end"><x-tr es="Saldo" en="Balance" /></th>
+                            <th class="text-end pe-4"><x-tr es="Reporte" en="Report" /></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($previewData['byTenant'] as $row)
+                            <tr>
+                                <td class="ps-4 fw-semibold text-dark">{{ $row['tenant'] }}</td>
+                                <td class="small text-muted">{{ $row['property'] }}</td>
+                                <td class="text-end">${{ number_format($row['charged'], 2) }}</td>
+                                <td class="text-end text-success">${{ number_format($row['paid'], 2) }}</td>
+                                <td class="text-end">${{ number_format($row['lateFees'], 2) }}</td>
+                                <td class="text-end fw-bold {{ $row['owed'] > 0 ? 'text-danger' : 'text-success' }}">${{ number_format($row['owed'], 2) }}</td>
+                                <td class="text-end pe-4">
+                                    <div class="d-inline-flex gap-1.5">
+                                        @foreach(['pdf' => 'fa-file-pdf', 'excel' => 'fa-file-excel'] as $rowFormat => $rowIcon)
+                                            <form method="POST" action="{{ route('reports.generate') }}" class="d-inline">
+                                                @csrf
+                                                <input type="hidden" name="period_type" value="monthly">
+                                                <input type="hidden" name="month" value="{{ $currentMonth }}">
+                                                <input type="hidden" name="year" value="{{ $currentYear }}">
+                                                <input type="hidden" name="tenant_id" value="{{ $row['tenantId'] }}">
+                                                <input type="hidden" name="format" value="{{ $rowFormat }}">
+                                                <input type="hidden" name="language" :value="localStorage.getItem('nolascorent_lang') || 'es'">
+                                                <button type="submit" class="nr-icon-btn" title="{{ strtoupper($rowFormat) }}" aria-label="{{ strtoupper($rowFormat) }} — {{ $row['tenant'] }}"><i class="fa-solid {{ $rowIcon }}" aria-hidden="true"></i></button>
+                                            </form>
+                                        @endforeach
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="7" class="text-center text-muted py-4"><x-tr es="No hay inquilinos con contrato este mes." en="No tenants with a lease this month." /></td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
         <!-- Generated Reports History / Archive -->
         <div class="bg-white rounded-4 border shadow-sm overflow-hidden mb-4">
             <div class="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
