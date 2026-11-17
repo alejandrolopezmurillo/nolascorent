@@ -529,13 +529,16 @@
         .lang-toggle-btn { border-color: var(--lpx-line) !important; }
         .lang-option.active { background: var(--lpx-ink) !important; color: #fff !important; }
 
-        /* Hero */
-        .lpx-hero { padding: clamp(40px, 7vw, 96px) 0 clamp(56px, 8vw, 112px); }
-        .lpx-display { font-weight: 800; font-size: clamp(2.7rem, 6.2vw, 5.4rem); line-height: 0.98; letter-spacing: -0.02em; color: var(--lpx-ink); margin: 0 0 22px; max-width: 15ch; }
-        .lpx-hero-sub { font-size: clamp(1.05rem, 1.5vw, 1.25rem); line-height: 1.55; color: var(--lpx-muted); max-width: 46ch; margin: 0 0 34px; }
+        /* Hero: full-bleed photo with a dark overlay from the left so the text stays readable */
+        .lpx-hero { position: relative; background-color: var(--lpx-ink); background-size: cover; background-position: center; padding: clamp(64px, 10vw, 140px) 0 clamp(72px, 10vw, 140px); min-height: min(86vh, 760px); display: flex; align-items: center; isolation: isolate; }
+        .lpx-hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(12, 38, 44, .94) 0%, rgba(12, 38, 44, .82) 42%, rgba(12, 38, 44, .35) 75%, rgba(12, 38, 44, .15) 100%); }
+        .lpx-hero .container { width: 100%; }
+        .lpx-hero-copy { max-width: 640px; }
+        .lpx-display { font-weight: 800; font-size: clamp(2.7rem, 6.2vw, 5.4rem); line-height: 0.98; letter-spacing: -0.02em; color: #fff; margin: 0 0 22px; max-width: 15ch; }
+        .lpx-hero-sub { font-size: clamp(1.05rem, 1.5vw, 1.25rem); line-height: 1.55; color: rgba(255, 255, 255, .85); max-width: 46ch; margin: 0 0 34px; }
 
-        /* The key: a brass tag with a ring hole, holding the tenant ID field */
-        .lpx-key { position: relative; display: flex; align-items: stretch; max-width: 580px; background: var(--lpx-paper); border: 1.5px solid var(--lpx-ink); border-radius: 18px 14px 14px 18px; box-shadow: 6px 6px 0 var(--lpx-brass); }
+        /* Tenant ID field */
+        .lpx-key { position: relative; display: flex; align-items: stretch; max-width: 580px; background: var(--lpx-paper); border: 1.5px solid var(--lpx-paper); border-radius: 16px; box-shadow: 6px 6px 0 var(--lpx-brass); }
         .lpx-key-ring { flex: 0 0 64px; display: flex; align-items: center; justify-content: center; border-right: 1.5px dashed var(--lpx-line); }
         .lpx-key-ring i { font-size: 1.35rem; color: var(--lpx-brass); transform: rotate(-35deg); }
         .lpx-key-body { flex: 1; padding: 14px 14px 14px 18px; min-width: 0; }
@@ -544,15 +547,14 @@
         .lpx-key-row input { flex: 1; min-width: 0; border: 0; background: transparent; font-size: 1.35rem; font-weight: 650; letter-spacing: 0.04em; color: var(--lpx-ink); padding: 6px 0; }
         .lpx-key-row input::placeholder { color: #9aa6a9; font-weight: 500; letter-spacing: 0; font-size: 1.05rem; }
         .lpx-key-row input:focus { outline: none; }
-        .lpx-key:focus-within { box-shadow: 6px 6px 0 var(--lpx-brass), 0 0 0 4px rgba(194, 144, 47, .25); }
-        .lpx-key-help { margin: 18px 0 0; font-size: 0.92rem; color: var(--lpx-muted); }
+        .lpx-key:focus-within { box-shadow: 6px 6px 0 var(--lpx-brass), 0 0 0 4px rgba(194, 144, 47, .35); }
+        .lpx-key-help { margin: 18px 0 0; font-size: 0.92rem; color: rgba(255, 255, 255, .75); }
 
-        /* The doorway: the photo cut as an arch, with an address plate */
-        .lpx-door { position: relative; margin: 0 auto; max-width: 440px; aspect-ratio: 4 / 5; border-radius: 999px 999px 18px 18px; overflow: hidden; border: 10px solid var(--lpx-paper); outline: 1.5px solid var(--lpx-line); background: var(--lpx-ink); }
-        .lpx-door img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .lpx-plate { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--lpx-brass); color: #1d1405; border-radius: 8px; padding: 8px 16px; text-align: center; white-space: nowrap; box-shadow: inset 0 0 0 2px rgba(29, 20, 5, .25); }
-        .lpx-plate strong { display: block; font-size: 1.6rem; line-height: 1; font-weight: 800; }
-        .lpx-plate span { font-size: 0.78rem; font-weight: 650; }
+        /* Available homes plate, bottom right of the photo */
+        .lpx-plate { position: absolute; right: 12px; bottom: -40px; background: var(--lpx-brass); color: #1d1405; border-radius: 10px; padding: 10px 18px; text-align: center; text-decoration: none; box-shadow: inset 0 0 0 2px rgba(29, 20, 5, .25); }
+        .lpx-plate:hover { background: #d3a043; color: #1d1405; }
+        .lpx-plate strong { display: block; font-size: 1.8rem; line-height: 1; font-weight: 800; }
+        .lpx-plate span { font-size: 0.8rem; font-weight: 650; }
 
         /* One orchestrated load reveal for the hero only */
         @media (prefers-reduced-motion: no-preference) {
@@ -560,7 +562,6 @@
             .lpx-hero .lpx-reveal:nth-child(2) { animation-delay: .08s; }
             .lpx-hero .lpx-reveal:nth-child(3) { animation-delay: .16s; }
             .lpx-hero .lpx-reveal:nth-child(4) { animation-delay: .22s; }
-            .lpx-door.lpx-reveal { animation-delay: .12s; }
         }
         @keyframes lpx-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
@@ -589,7 +590,7 @@
         /* Homes */
         .lpx-homes-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 32px; }
         .lpx-filters { display: flex; gap: 10px; flex-wrap: nowrap; align-items: center; }
-        .lpx-filters .form-select { min-width: 210px; flex-shrink: 0; border-radius: 10px; border-color: var(--lpx-line); font-weight: 550; }
+        .lpx-filters .form-select { width: auto; min-width: 210px; flex-shrink: 0; border-radius: 10px; border-color: var(--lpx-line); font-weight: 550; }
         .lpx-home { height: 100%; display: flex; flex-direction: column; background: var(--lpx-paper); border: 1px solid var(--lpx-line); border-radius: 16px; overflow: hidden; }
         .lpx-home-photo { position: relative; aspect-ratio: 4 / 3; background: var(--lpx-stone); }
         .lpx-home-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -633,7 +634,7 @@
         @media (max-width: 991.98px) {
             .lpx-display { max-width: none; }
             .lpx-filters { flex-wrap: wrap; }
-            .lpx-door { max-width: 360px; }
+            .lpx-hero::before { background: linear-gradient(180deg, rgba(12, 38, 44, .9) 0%, rgba(12, 38, 44, .8) 100%); }
             .lpx-steps { grid-template-columns: 1fr; }
             .lpx-steps li, .lpx-steps li + li { padding: 20px 0; border-left: 0; border-bottom: 1px solid var(--lpx-line); }
             .lpx-footer-top { grid-template-columns: 1fr; }
@@ -645,7 +646,7 @@
             .lpx-key-row .lpx-btn { width: 100%; }
             .lpx-filters, .lpx-filters .form-select { width: 100%; }
             .lpx-owner-link { display: none; }
-            .lpx-door { aspect-ratio: 1 / 1; border-radius: 999px 999px 16px 16px; max-width: 300px; }
+            .lpx-plate { position: static; display: inline-block; margin-top: 28px; }
         }
     </style>
 </head>
@@ -684,39 +685,32 @@
         </div>
     </nav>
 
-    <!-- Hero: a doorway and a key -->
-    <header id="hero" class="lpx-hero">
-        <div class="container">
-            <div class="row align-items-center g-5">
-                <div class="col-lg-7">
-                    <h1 class="lpx-display lpx-reveal" x-text="t('lp_hero_title')">Tu casa, tus pagos y tus recibos en un solo lugar.</h1>
-                    <p class="lpx-hero-sub lpx-reveal" x-text="t('lp_hero_sub')">Entra con el ID que te dio tu arrendador. Sin contraseñas.</p>
+    <!-- Hero: the apartment photo fills the background; the tenant ID field is the one action -->
+    <header id="hero" class="lpx-hero" style="background-image: url('/images/apartment_interior_bg.jpg');">
+        <div class="container position-relative">
+            <div class="lpx-hero-copy">
+                <h1 class="lpx-display lpx-reveal" x-text="t('lp_hero_title')">Tu casa, tus pagos y tus recibos en un solo lugar.</h1>
+                <p class="lpx-hero-sub lpx-reveal" x-text="t('lp_hero_sub')">Entra con el ID que te dio tu arrendador. Sin contraseñas.</p>
 
-                    <form @submit.prevent="accessTenantPortal()" class="lpx-key lpx-reveal" aria-labelledby="lpx-key-label">
-                        <span class="lpx-key-ring" aria-hidden="true"><i class="fa-solid fa-key"></i></span>
-                        <div class="lpx-key-body">
-                            <label id="lpx-key-label" for="hero-tenant-id" class="lpx-key-label" x-text="t('lp_key_label')">ID de inquilino</label>
-                            <div class="lpx-key-row">
-                                <input id="hero-tenant-id" type="text" x-model="tenantTokenInput" required autocomplete="off" inputmode="text" :placeholder="t('modal_token_placeholder')">
-                                <button type="submit" class="lpx-btn is-ink">
-                                    <span x-text="t('lp_key_btn')">Abrir mi portal</span>
-                                </button>
-                            </div>
+                <form @submit.prevent="accessTenantPortal()" class="lpx-key lpx-reveal" aria-labelledby="lpx-key-label">
+                    <span class="lpx-key-ring" aria-hidden="true"><i class="fa-solid fa-key"></i></span>
+                    <div class="lpx-key-body">
+                        <label id="lpx-key-label" for="hero-tenant-id" class="lpx-key-label" x-text="t('lp_key_label')">ID de inquilino</label>
+                        <div class="lpx-key-row">
+                            <input id="hero-tenant-id" type="text" x-model="tenantTokenInput" required autocomplete="off" inputmode="text" :placeholder="t('modal_token_placeholder')">
+                            <button type="submit" class="lpx-btn is-ink">
+                                <span x-text="t('lp_key_btn')">Abrir mi portal</span>
+                            </button>
                         </div>
-                    </form>
-                    <p class="lpx-key-help lpx-reveal" x-text="t('lp_key_help')">¿No tienes tu ID? Pídelo a tu arrendador o escríbenos por WhatsApp.</p>
-                </div>
-
-                <div class="col-lg-5">
-                    <figure class="lpx-door lpx-reveal" aria-hidden="true">
-                        <img src="/images/apartment_interior_bg.jpg" alt="" loading="eager">
-                        <figcaption class="lpx-plate">
-                            <strong>{{ $properties->count() }}</strong>
-                            <span x-text="t('units_registered')">unidades disponibles</span>
-                        </figcaption>
-                    </figure>
-                </div>
+                    </div>
+                </form>
+                <p class="lpx-key-help lpx-reveal" x-text="t('lp_key_help')">¿No tienes tu ID? Pídelo a tu arrendador o escríbenos por WhatsApp.</p>
             </div>
+
+            <a href="#portfolio" class="lpx-plate">
+                <strong>{{ $properties->count() }}</strong>
+                <span x-text="t('units_registered')">unidades disponibles</span>
+            </a>
         </div>
     </header>
 
