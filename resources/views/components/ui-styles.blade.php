@@ -504,6 +504,16 @@
     .nr-app main h5.heading-font > div > i { color: var(--nr-brand) !important; }
     .nr-app main h5.heading-font > div[style*="background"] { background: var(--nr-brand-tint) !important; }
 
+    /* Month summary on the record payment form */
+    .nr-pay-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); border: 1px solid var(--nr-line); border-radius: 12px; overflow: hidden; }
+    .nr-pay-summary > div { padding: 10px 14px; background: #f8fafc; border-right: 1px solid var(--nr-line); display: flex; flex-direction: column; gap: 2px; }
+    .nr-pay-summary > div:last-child { border-right: 0; }
+    .nr-pay-summary span { font-size: 0.76rem; color: var(--nr-muted); }
+    .nr-pay-summary strong { font-size: 1.02rem; color: var(--nr-text); }
+    .nr-pay-summary .is-fee strong { color: #b91c1c; }
+    .nr-pay-summary .is-result.is-owed { background: #fef2f2; } .nr-pay-summary .is-result.is-owed strong { color: #b91c1c; }
+    .nr-pay-summary .is-result.is-paid { background: #ecfdf5; } .nr-pay-summary .is-result.is-paid strong { color: #047857; }
+
     /* Choosing which month a payment is for. */
     .nr-step { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 999px; background: #4f46e5; color: #fff; font-size: 0.74rem; margin-right: 6px; }
     .nr-charge-option { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--nr-line); border-radius: 12px; cursor: pointer; background: #fff; margin: 0; }

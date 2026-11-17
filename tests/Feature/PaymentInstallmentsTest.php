@@ -235,8 +235,9 @@ class PaymentInstallmentsTest extends TestCase
         $this->actingAs($this->landlord)->get(route('payments.create', ['lease_id' => $this->lease->id]))
             ->assertOk()
             ->assertSee('Registrar pago')
-            ->assertSee('Monto pagado')
-            ->assertSee('Fecha de pago')
+            ->assertSee('Vencimiento (según el contrato)')
+            ->assertSee('Pagos recibidos')
+            ->assertSee('Agregar otro pago')
             ->assertDontSee('Día del mes')
             ->assertViewHas('openCharges', fn ($charges) => $charges[$this->lease->id]->first()->balanceDue() === 1000.0)
             ->assertViewHas('selectedLeaseId', $this->lease->id);
@@ -314,5 +315,59 @@ class PaymentInstallmentsTest extends TestCase
             ->assertOk()
             ->assertSee('window.nrUsDateInputs', false)
             ->assertSee('mm/dd/yyyy');
+    }
+
+    public function test_due_date_always_follows_the_lease_due_day(): void
+    {
+        $this->lease->update(['due_day' => 6]);
+
+        $this->actingAs($this->landlord)->post(route('payments.store'), [
+            'lease_id' => $this->lease->id,
+            'amount' => 1200,
+            'status' => 'partial',
+            'due_date' => '2026-12-20',
+            'installments' => [['amount' => 500, 'paid_on' => '2026-12-02', 'method' => 'cash']],
+        ]);
+
+        $this->assertSame('2026-12-06', Payment::sole()->due_date->format('Y-m-d'));
+    }
+
+    public function test_paying_after_the_lease_due_day_adds_the_late_fee(): void
+    {
+        $this->lease->update(['due_day' => 6, 'late_fee_type' => 'fixed', 'late_fee_amount' => 35, 'grace_period_days' => 0, 'late_fee_rules' => [['type' => 'fixed', 'amount' => 35, 'grace_period_days' => 0]]]);
+        $charge = Payment::factory()->create(['lease_id' => $this->lease->id, 'amount' => 1200, 'late_fee_applied' => 0, 'due_date' => '2026-12-06', 'status' => 'pending', 'payment_date' => null]);
+
+        $this->actingAs($this->landlord)->post(route('payments.store'), [
+            'lease_id' => $this->lease->id,
+            'amount' => 1200,
+            'status' => 'partial',
+            'due_date' => '2026-12-06',
+            'installments' => [
+                ['amount' => 600, 'paid_on' => '2026-12-04', 'method' => 'check'],
+                ['amount' => 635, 'paid_on' => '2026-12-09', 'method' => 'cash'],
+            ],
+        ]);
+
+        $charge->refresh();
+        $this->assertSame('35.00', $charge->late_fee_applied);
+        $this->assertSame(2, $charge->installments()->count());
+        $this->assertSame('paid', $charge->status);
+    }
+
+    public function test_paying_on_time_adds_no_late_fee(): void
+    {
+        $this->lease->update(['due_day' => 6, 'late_fee_rules' => [['type' => 'fixed', 'amount' => 35, 'grace_period_days' => 0]]]);
+        $charge = Payment::factory()->create(['lease_id' => $this->lease->id, 'amount' => 1200, 'late_fee_applied' => 0, 'due_date' => '2026-12-06', 'status' => 'pending', 'payment_date' => null]);
+
+        $this->actingAs($this->landlord)->post(route('payments.store'), [
+            'lease_id' => $this->lease->id,
+            'amount' => 1200,
+            'status' => 'partial',
+            'due_date' => '2026-12-06',
+            'installments' => [['amount' => 1200, 'paid_on' => '2026-12-05', 'method' => 'zelle']],
+        ]);
+
+        $this->assertSame('0.00', $charge->fresh()->late_fee_applied);
+        $this->assertSame('paid', $charge->fresh()->status);
     }
 }

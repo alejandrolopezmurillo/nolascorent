@@ -120,6 +120,12 @@ class PaymentController extends Controller
         }
         unset($validated['due_day'], $validated['due_month'], $validated['due_year']);
 
+        // Payments always count toward the lease's own due date for that month (e.g. the 6th), never a typed day.
+        if ($installments->isNotEmpty() && $lease->due_day) {
+            $month = Carbon::parse($validated['due_date']);
+            $validated['due_date'] = Lease::dueDateFor($month->year, $month->month, (int) $lease->due_day)->format('Y-m-d');
+        }
+
         $validated['late_fee_applied'] ??= 0;
         $isFullyPaid = $validated['status'] === 'paid';
 
@@ -375,6 +381,17 @@ class PaymentController extends Controller
         if (filled($validated['notes'] ?? null)) {
             $payment->notes = trim(($payment->notes ? $payment->notes."\n" : '').$validated['notes']);
             $payment->save();
+        }
+
+        // A payment that arrives after the due date (plus grace) owes the lease's late fee.
+        if ($installments->isNotEmpty()) {
+            $payment->loadMissing('lease');
+            $fee = app(LateFeeService::class)->calculate($payment->lease, $payment->due_date->copy(), Carbon::parse($installments->max('paid_on')));
+
+            if ($fee > (float) $payment->late_fee_applied) {
+                $payment->late_fee_applied = $fee;
+                $payment->save();
+            }
         }
 
         $alreadySettled = $installments->isEmpty() && $payment->balanceDue() <= 0;
