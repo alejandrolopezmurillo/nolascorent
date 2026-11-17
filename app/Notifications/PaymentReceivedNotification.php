@@ -112,6 +112,7 @@ class PaymentReceivedNotification extends Notification
             ],
             documentUrl: $this->receiptUrl(),
             documentFilename: 'recibo_'.$this->payment->receiptReference().'.pdf',
+            company: $brand,
         );
     }
 

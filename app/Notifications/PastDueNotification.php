@@ -84,6 +84,7 @@ class PastDueNotification extends Notification
                 'es' => [$name, $property, $amount, $dueDate, $total],
                 'en' => [$name, $property, $amount, $dueDateUs, $total],
             ],
+            company: $brand,
         );
     }
 

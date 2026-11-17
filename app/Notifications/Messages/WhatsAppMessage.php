@@ -13,6 +13,7 @@ class WhatsAppMessage
      * @param  array<string, list<string>>  $parameters  Template variables for each language ('es' and 'en'), in order.
      * @param  string|null  $documentUrl  Public link to a PDF sent along with the message (e.g. the payment receipt).
      * @param  string|null  $documentFilename  Name the tenant sees for that PDF.
+     * @param  string|null  $company  The owner's company, added as the last template variable when templates include it.
      */
     public function __construct(
         public string $text,
@@ -20,5 +21,6 @@ class WhatsAppMessage
         public array $parameters = [],
         public ?string $documentUrl = null,
         public ?string $documentFilename = null,
+        public ?string $company = null,
     ) {}
 }

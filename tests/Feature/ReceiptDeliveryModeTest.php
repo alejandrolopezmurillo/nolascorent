@@ -175,4 +175,25 @@ class ReceiptDeliveryModeTest extends TestCase
             && $request['template']['components'][0]['type'] === 'body');
         Http::assertSentCount(2);
     }
+
+    public function test_templates_get_the_company_as_their_last_variable_when_enabled(): void
+    {
+        Http::fake(['api.kapso.ai/*' => Http::response(['messages' => [['id' => 'wamid.1']]])]);
+        $this->landlord->update(['company_name' => 'Rivera Rentals LLC']);
+        config([
+            'services.kapso.template_company' => true,
+            'services.kapso.templates.payment_received' => ['es' => 'pago_recibido_es', 'en' => 'pago_recibido_en'],
+            'services.kapso.template_languages' => ['es' => 'es', 'en' => 'en_US'],
+            'services.kapso.template_documents.payment_received' => ['es' => false, 'en' => false],
+        ]);
+        $payment = Payment::factory()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'status' => 'paid', 'due_date' => '2026-11-05', 'payment_date' => '2026-11-05']);
+
+        $this->tenant->notify(new PaymentReceivedNotification($this->lease->fresh(), $payment, 0, 1000));
+
+        Http::assertSent(function (Request $request): bool {
+            $values = array_column($request['template']['components'][0]['parameters'], 'text');
+
+            return count($values) === 5 && end($values) === 'Rivera Rentals LLC';
+        });
+    }
 }

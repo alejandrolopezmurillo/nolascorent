@@ -41,6 +41,12 @@ return [
             'en' => env('KAPSO_TEMPLATE_LANGUAGE_EN', 'en_US'),
         ],
         /*
+         * When true, the owner's company name is sent as the last variable of every template
+         * (rent_due {{5}}, past_due {{6}}, payment_received {{5}}). Turn on once the templates include it.
+         */
+        'template_company' => (bool) env('KAPSO_TEMPLATE_COMPANY', false),
+
+        /*
          * Templates whose header is a document (the receipt PDF). Only the Spanish one by default,
          * so the tenant receives the PDF once even though both languages are sent.
          */
