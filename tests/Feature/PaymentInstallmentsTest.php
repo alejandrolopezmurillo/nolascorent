@@ -226,4 +226,65 @@ class PaymentInstallmentsTest extends TestCase
         $this->assertSame('1200.00', $installment->amount);
         $this->assertSame('check', $installment->method);
     }
+
+    public function test_record_payment_form_lists_the_clients_open_months(): void
+    {
+        $payment = $this->charge('overdue');
+        $payment->addInstallment(200, '2026-11-10', 'cash');
+
+        $this->actingAs($this->landlord)->get(route('payments.create', ['lease_id' => $this->lease->id]))
+            ->assertOk()
+            ->assertSee('Registrar pago')
+            ->assertSee('¿Qué mes paga?')
+            ->assertDontSee('name="due_date"', false)
+            ->assertViewHas('openCharges', fn ($charges) => $charges[$this->lease->id]->first()->balanceDue() === 1000.0)
+            ->assertViewHas('selectedLeaseId', $this->lease->id);
+    }
+
+    public function test_paying_an_open_month_only_adds_the_payment(): void
+    {
+        $payment = $this->charge('overdue');
+
+        $this->actingAs($this->landlord)->post(route('payments.store'), [
+            'lease_id' => $this->lease->id,
+            'payment_id' => $payment->id,
+            'amount' => 1200,
+            'status' => 'partial',
+            'installments' => [['amount' => 700, 'paid_on' => '2026-11-17', 'method' => 'check', 'reference' => 'CHK-9']],
+        ])->assertRedirect(route('payments.show', $payment));
+
+        $payment->refresh();
+        $this->assertSame(1, Payment::count());
+        $this->assertSame('1200.00', $payment->amount);
+        $this->assertSame('partial', $payment->status);
+        $this->assertSame(500.0, $payment->balanceDue());
+    }
+
+    public function test_paying_another_landlords_charge_is_not_allowed(): void
+    {
+        $payment = $this->charge();
+        $otherLease = Lease::factory()->create(['property_id' => Property::factory()->create(['user_id' => $this->landlord->id])->id]);
+
+        $this->actingAs($this->landlord)->post(route('payments.store'), [
+            'lease_id' => $otherLease->id,
+            'payment_id' => $payment->id,
+            'amount' => 1200,
+            'status' => 'partial',
+            'installments' => [['amount' => 100, 'method' => 'cash']],
+        ])->assertNotFound();
+    }
+
+    public function test_paying_without_an_amount_is_rejected(): void
+    {
+        $payment = $this->charge();
+
+        $this->actingAs($this->landlord)->post(route('payments.store'), [
+            'lease_id' => $this->lease->id,
+            'payment_id' => $payment->id,
+            'amount' => 1200,
+            'status' => 'partial',
+        ])->assertSessionHasErrors('installments');
+
+        $this->assertSame(0, $payment->installments()->count());
+    }
 }

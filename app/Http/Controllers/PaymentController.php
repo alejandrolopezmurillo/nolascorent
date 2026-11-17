@@ -54,13 +54,25 @@ class PaymentController extends Controller
         return view('payments.index', compact('payments', 'totalCollected', 'totalPending', 'totalLateFees', 'overduePaymentsCount'));
     }
 
-    public function create(Request $request): View
+    public function create(Request $request, LateFeeService $lateFeeService): View
     {
+        $lateFeeService->syncDuePayments($request->user()->id);
+
         $leases = Lease::with(['property', 'tenant'])
             ->whereHas('property', fn ($q) => $q->where('user_id', $request->user()->id))
+            ->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")
             ->get();
 
-        return view('payments.create', compact('leases'));
+        $openCharges = Payment::with('installments')
+            ->whereIn('lease_id', $leases->pluck('id'))
+            ->whereIn('status', ['pending', 'partial', 'overdue'])
+            ->orderBy('due_date')
+            ->get()
+            ->groupBy('lease_id');
+
+        $selectedLeaseId = (int) $request->query('lease_id', 0);
+
+        return view('payments.create', compact('leases', 'openCharges', 'selectedLeaseId'));
     }
 
     public function store(Request $request, LateFeeService $lateFeeService): RedirectResponse
@@ -87,6 +99,17 @@ class PaymentController extends Controller
         $lease = Lease::with('property')->findOrFail($validated['lease_id']);
         if ($lease->property->user_id !== $request->user()->id) {
             abort(403);
+        }
+
+        // Paying an existing charge: only the money received is recorded.
+        if ($request->filled('payment_id')) {
+            $charge = Payment::where('lease_id', $lease->id)->findOrFail((int) $request->input('payment_id'));
+
+            if ($installments->isEmpty()) {
+                return back()->withInput()->withErrors(['installments' => 'Agregue al menos un pago con su monto. / Add at least one payment with its amount.']);
+            }
+
+            return $this->addMoneyToCharge($request->user(), $charge, $installments, ['status' => 'partial', 'notes' => $validated['notes'] ?? null]);
         }
 
         if (empty($validated['due_date'])) {
