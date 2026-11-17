@@ -5,7 +5,9 @@ namespace App\Notifications;
 use App\Models\Lease;
 use App\Models\Payment;
 use App\Models\Tenant;
+use App\Notifications\Channels\WhatsAppChannel;
 use App\Notifications\Concerns\SignsWithOwnerCompany;
+use App\Notifications\Messages\WhatsAppMessage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -18,7 +20,40 @@ class LateFeeAppliedNotification extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['mail', 'database'];
+        $channels = ['mail', 'database'];
+
+        if (WhatsAppChannel::isAvailableFor($notifiable)) {
+            $channels[] = WhatsAppChannel::class;
+        }
+
+        return $channels;
+    }
+
+    /**
+     * The tenant hears about the late fee on WhatsApp too, with the new total due.
+     * Outside the 24-hour window it goes out as the approved past-due template.
+     */
+    public function toWhatsApp(object $notifiable): WhatsAppMessage
+    {
+        $brand = $this->brandName();
+        $money = fn (float $value): string => number_format($value, 2);
+
+        $name = $notifiable->first_name ?? 'inquilino';
+        $property = $this->lease->property->name ?? 'su vivienda';
+        $dueDate = $this->payment->due_date->format('m/d/Y');
+        $this->payment->loadMissing('installments');
+        $total = $this->payment->balanceDue() > 0 ? $this->payment->balanceDue() : $this->payment->totalAmount();
+
+        return new WhatsAppMessage(
+            text: "Hola {$name}, se aplicó un recargo por mora de \${$money($this->lateFee)} a su renta de {$property} que venció el {$dueDate}. Total a pagar: \${$money($total)}.\n\n"
+                ."Hello {$name}, a late fee of \${$money($this->lateFee)} was added to your rent for {$property}, due on {$dueDate}. Total due: \${$money($total)}."."\n\n— {$brand}",
+            template: 'past_due',
+            parameters: [
+                'es' => [$name, $property, $money((float) $this->payment->amount), $dueDate, $money($total)],
+                'en' => [$name, $property, $money((float) $this->payment->amount), $dueDate, $money($total)],
+            ],
+            company: $brand,
+        );
     }
 
     public function toMail(object $notifiable): MailMessage

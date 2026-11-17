@@ -102,7 +102,7 @@ class SendRentReminders extends Command
         $overduePayments = Payment::with(['lease.property.landlord', 'lease.tenant'])
             ->when($userId, fn ($q) => $q->whereHas('lease.property', $ownedBy))
             ->whereIn('status', ['pending', 'partial', 'overdue'])
-            ->where('due_date', '<', $today)
+            ->whereDate('due_date', '<=', $today)
             ->get();
 
         $pastDueCount = 0;
