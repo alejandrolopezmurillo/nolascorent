@@ -17,6 +17,7 @@ class ReceiptService
     public function generate(Payment $payment, bool $force = false): string
     {
         $payment->loadMissing(['lease.property.user', 'lease.tenant']);
+        $payment->load('installments');
 
         $filename = sprintf('receipt_%d.pdf', $payment->id);
         $relativePath = 'documents/receipts/'.$filename;

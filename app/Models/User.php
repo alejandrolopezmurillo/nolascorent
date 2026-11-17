@@ -22,6 +22,10 @@ class User extends Authenticatable
 
     public const ROLE_OWNER = 'owner';
 
+    public const RECEIPT_DELIVERY_AUTOMATIC = 'automatic';
+
+    public const RECEIPT_DELIVERY_MANUAL = 'manual';
+
     /**
      * New accounts are active owners unless said otherwise.
      *
@@ -30,6 +34,7 @@ class User extends Authenticatable
     protected $attributes = [
         'role' => self::ROLE_OWNER,
         'is_active' => true,
+        'receipt_delivery' => self::RECEIPT_DELIVERY_AUTOMATIC,
     ];
 
     /**
@@ -78,6 +83,14 @@ class User extends Authenticatable
                 $user->password_changed_at = now();
             }
         });
+    }
+
+    /**
+     * Whether receipts go to the tenant as soon as a payment is recorded as paid.
+     */
+    public function sendsReceiptsAutomatically(): bool
+    {
+        return $this->receipt_delivery !== self::RECEIPT_DELIVERY_MANUAL;
     }
 
     /**

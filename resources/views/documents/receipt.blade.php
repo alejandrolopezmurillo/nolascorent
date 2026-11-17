@@ -280,7 +280,7 @@
                     <div style="font-weight: bold; color: #0f172a;">Renta Mensual</div>
                     <div class="item-sub">Monthly Rental Charge · Período {{ $payment->due_date->format('F Y') }}</div>
                     <div style="font-size: 8.5px; color: #64748b; margin-top: 3px;">
-                        Método / Payment Method: <strong>{{ $payment->method ?: 'Transferencia / Electronic Transfer' }}</strong>
+                        Método / Payment Method: <strong>{{ $payment->installments->last()?->methodLabel() ?? ($payment->method ?: '—') }}</strong>
                     </div>
                 </td>
                 <td>{{ $payment->due_date->format('m/d/Y') }}</td>
@@ -312,7 +312,7 @@
 
             <tr class="total-row">
                 <td colspan="3" class="text-right" style="padding-top: 10px; padding-bottom: 10px;">
-                    TOTAL CONCILIADO / TOTAL SETTLED (USD):
+                    TOTAL DEL MES / MONTH TOTAL (USD):
                 </td>
                 <td class="text-right" style="color: #4f46e5; font-size: 13px; padding-top: 10px; padding-bottom: 10px;">
                     ${{ number_format($payment->totalAmount(), 2) }}
@@ -320,6 +320,38 @@
             </tr>
         </tbody>
     </table>
+
+    @if($payment->installments->isNotEmpty())
+        <!-- Payments received toward this charge -->
+        <table class="table-data" style="margin-top: 10px;">
+            <thead>
+                <tr>
+                    <th style="width: 22%;">Fecha / Date</th>
+                    <th style="width: 30%;">Método / Method</th>
+                    <th style="width: 29%;">Referencia / Reference</th>
+                    <th style="width: 19%;" class="text-right">Recibido / Received</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($payment->installments as $installment)
+                    <tr>
+                        <td>{{ $installment->paid_on->format('m/d/Y') }}</td>
+                        <td>{{ $installment->methodLabel() }}</td>
+                        <td>{{ $installment->reference ?: '—' }}</td>
+                        <td class="text-right" style="font-weight: bold;">${{ number_format($installment->amount, 2) }}</td>
+                    </tr>
+                @endforeach
+                <tr class="total-row">
+                    <td colspan="3" class="text-right">TOTAL RECIBIDO / TOTAL RECEIVED (USD):</td>
+                    <td class="text-right" style="color: #047857;">${{ number_format($payment->amountPaid(), 2) }}</td>
+                </tr>
+                <tr class="total-row">
+                    <td colspan="3" class="text-right">SALDO PENDIENTE / BALANCE DUE (USD):</td>
+                    <td class="text-right" style="color: {{ $payment->balanceDue() > 0 ? '#b91c1c' : '#047857' }};">${{ number_format($payment->balanceDue(), 2) }}</td>
+                </tr>
+            </tbody>
+        </table>
+    @endif
 
     <!-- QR Code Validation Box -->
     <div class="qr-section">

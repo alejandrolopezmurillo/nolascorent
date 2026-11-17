@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Lease;
 use App\Models\Payment;
+use App\Models\PaymentInstallment;
 use App\Models\User;
+use App\Notifications\Channels\WhatsAppChannel;
 use App\Notifications\PastDueNotification;
 use App\Notifications\PaymentReceivedNotification;
 use App\Notifications\RentDueNotification;
@@ -15,8 +17,11 @@ use App\Services\TenantAccountSummary;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,20 +32,17 @@ class PaymentController extends Controller
     {
         $lateFeeService->syncDuePayments($request->user()->id);
 
-        $payments = Payment::with(['lease.property', 'lease.tenant'])
+        $payments = Payment::with(['lease.property', 'lease.tenant', 'installments'])
             ->whereHas('lease.property', fn ($q) => $q->where('user_id', $request->user()->id))
             ->latest()
             ->paginate(20);
 
-        $totalCollected = (float) (Payment::whereHas('lease.property', fn ($q) => $q->where('user_id', $request->user()->id))
-            ->where('status', 'paid')
-            ->selectRaw('SUM(amount + COALESCE(late_fee_applied, 0)) as total')
-            ->value('total') ?? 0);
+        $allPayments = Payment::with('installments')
+            ->whereHas('lease.property', fn ($q) => $q->where('user_id', $request->user()->id))
+            ->get(['id', 'amount', 'late_fee_applied', 'status']);
 
-        $totalPending = (float) (Payment::whereHas('lease.property', fn ($q) => $q->where('user_id', $request->user()->id))
-            ->whereIn('status', ['pending', 'overdue'])
-            ->selectRaw('SUM(amount + COALESCE(late_fee_applied, 0)) as total')
-            ->value('total') ?? 0);
+        $totalCollected = round($allPayments->sum(fn (Payment $payment): float => $payment->amountPaid()), 2);
+        $totalPending = round($allPayments->whereIn('status', ['pending', 'overdue', 'partial'])->sum(fn (Payment $payment): float => $payment->balanceDue()), 2);
 
         $totalLateFees = (float) (Payment::whereHas('lease.property', fn ($q) => $q->where('user_id', $request->user()->id))
             ->sum('late_fee_applied') ?? 0);
@@ -75,7 +77,12 @@ class PaymentController extends Controller
             'method' => ['nullable', 'string', 'max:50'],
             'notes' => ['nullable', 'string'],
             'late_fee_applied' => ['nullable', 'numeric', 'min:0'],
+            ...$this->installmentRules('installments.*.'),
+            'installments' => ['nullable', 'array', 'max:50'],
         ]);
+
+        $installments = $this->filledInstallments($validated['installments'] ?? []);
+        unset($validated['installments']);
 
         $lease = Lease::with('property')->findOrFail($validated['lease_id']);
         if ($lease->property->user_id !== $request->user()->id) {
@@ -91,16 +98,39 @@ class PaymentController extends Controller
         unset($validated['due_day'], $validated['due_month'], $validated['due_year']);
 
         $validated['late_fee_applied'] ??= 0;
-        if ($validated['status'] === 'paid' && empty($validated['payment_date'])) {
+        $isFullyPaid = $validated['status'] === 'paid';
+
+        if ($isFullyPaid && empty($validated['payment_date'])) {
             $validated['payment_date'] = Carbon::today()->format('Y-m-d');
+        }
+
+        // Money for a month that already has a charge goes onto that charge, so it adds up instead of duplicating it.
+        if ($installments->isNotEmpty() || $isFullyPaid) {
+            $dueDate = Carbon::parse($validated['due_date']);
+            $existing = Payment::where('lease_id', $lease->id)
+                ->whereYear('due_date', $dueDate->year)
+                ->whereMonth('due_date', $dueDate->month)
+                ->oldest('id')
+                ->first();
+
+            if ($existing) {
+                return $this->addMoneyToCharge($request->user(), $existing, $installments, $validated);
+            }
+        }
+
+        if ($installments->isNotEmpty()) {
+            $validated['status'] = 'pending';
+            $validated['payment_date'] = null;
         }
 
         $payment = Payment::create($validated);
 
         // Auto calculate late fee if payment is paid, overdue, or due_date has arrived/passed
-        $effectivePaymentDate = ($validated['status'] === 'paid' && ! empty($validated['payment_date']))
-            ? Carbon::parse($validated['payment_date'])
-            : Carbon::now();
+        $effectivePaymentDate = match (true) {
+            $installments->isNotEmpty() => Carbon::parse($installments->max('paid_on')),
+            $isFullyPaid && ! empty($validated['payment_date']) => Carbon::parse($validated['payment_date']),
+            default => Carbon::now(),
+        };
 
         $providedLateFee = (float) $validated['late_fee_applied'];
 
@@ -116,11 +146,13 @@ class PaymentController extends Controller
             $payment->save();
         }
 
+        $received = $this->recordMoney($payment, $installments, $isFullyPaid, $validated);
+
         // Generate bilingual receipt PDF with QR code
         app(ReceiptService::class)->generate($payment, true);
 
-        if ($payment->status === 'paid') {
-            $this->notifyPaymentReceived($payment);
+        if ($received > 0) {
+            return redirect()->route('payments.index')->with('success', $this->receiptOnPaid($request->user(), $payment, 'Pago registrado. / Payment recorded.', $received));
         }
 
         return redirect()->route('payments.index')->with('success', 'Payment recorded.');
@@ -132,7 +164,7 @@ class PaymentController extends Controller
             abort(403);
         }
 
-        $payment->loadMissing(['lease.property.user', 'lease.tenant']);
+        $payment->loadMissing(['lease.property.user', 'lease.tenant', 'installments']);
         $verificationUrl = QrCodeService::verificationUrl($payment);
         $qrDataUri = QrCodeService::dataUri($verificationUrl, 160, 1);
 
@@ -191,32 +223,239 @@ class PaymentController extends Controller
         }
         $payment->save();
 
+        $received = 0.0;
+        $payment->load('installments');
+
+        if ($payment->installments->isNotEmpty()) {
+            $payment->syncStatusWithInstallments();
+        } elseif (! $wasAlreadyPaid && $payment->status === 'paid') {
+            $received = $this->recordMoney($payment, collect(), true, $validated);
+        }
+
         // Regenerate bilingual receipt with QR
         app(ReceiptService::class)->generate($payment, true);
 
-        if (! $wasAlreadyPaid && $payment->status === 'paid') {
-            $this->notifyPaymentReceived($payment);
+        if ($received > 0) {
+            return redirect()->route('payments.index')->with('success', $this->receiptOnPaid($request->user(), $payment, 'Pago actualizado. / Payment updated.', $received));
         }
 
         return redirect()->route('payments.index')->with('success', 'Payment updated.');
     }
 
     /**
-     * Tell the tenant their payment was recorded and whether anything is still owed.
+     * Validation rules for one installment, under the given key prefix.
+     *
+     * @return array<string, list<mixed>>
      */
-    private function notifyPaymentReceived(Payment $payment): void
+    public static function installmentRules(string $prefix = ''): array
     {
-        $lease = Lease::with(['property', 'tenant', 'payments'])->find($payment->lease_id);
+        return [
+            $prefix.'amount' => ['nullable', 'numeric', 'min:0.01', 'max:1000000'],
+            $prefix.'paid_on' => ['nullable', 'date'],
+            $prefix.'method' => ['nullable', Rule::in(array_keys(PaymentInstallment::METHODS))],
+            $prefix.'reference' => ['nullable', 'string', 'max:255'],
+        ];
+    }
 
-        if (! $lease?->tenant) {
-            return;
+    /**
+     * The installment rows the landlord actually filled in.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return Collection<int, array{amount: float, paid_on: string, method: ?string, reference: ?string}>
+     */
+    private function filledInstallments(array $rows): Collection
+    {
+        return collect($rows)
+            ->filter(fn ($row): bool => is_array($row) && (float) ($row['amount'] ?? 0) > 0)
+            ->map(fn (array $row): array => [
+                'amount' => round((float) $row['amount'], 2),
+                'paid_on' => filled($row['paid_on'] ?? null) ? (string) $row['paid_on'] : Carbon::today()->format('Y-m-d'),
+                'method' => $row['method'] ?? null,
+                'reference' => filled($row['reference'] ?? null) ? (string) $row['reference'] : null,
+            ])
+            ->values();
+    }
+
+    /**
+     * Record the money received for a charge: each installment given, or the whole balance when it was just marked paid.
+     *
+     * @param  Collection<int, array{amount: float, paid_on: string, method: ?string, reference: ?string}>  $installments
+     * @param  array<string, mixed>  $validated
+     * @return float the amount recorded
+     */
+    private function recordMoney(Payment $payment, Collection $installments, bool $markedPaid, array $validated): float
+    {
+        if ($installments->isNotEmpty()) {
+            foreach ($installments as $installment) {
+                $payment->addInstallment($installment['amount'], $installment['paid_on'], $installment['method'], $installment['reference']);
+            }
+
+            return round((float) $installments->sum('amount'), 2);
         }
 
-        $lease->tenant->notify(new PaymentReceivedNotification(
+        if (! $markedPaid) {
+            return 0.0;
+        }
+
+        $remaining = $payment->balanceDue();
+
+        if ($remaining <= 0) {
+            $payment->load('installments');
+            $remaining = $payment->installments->isEmpty() ? $payment->totalAmount() : 0.0;
+        }
+
+        if ($remaining > 0) {
+            $payment->addInstallment(
+                $remaining,
+                $validated['payment_date'] ?? Carbon::today(),
+                $this->methodKey($validated['method'] ?? null),
+                null,
+            );
+        }
+
+        return $remaining;
+    }
+
+    /**
+     * Map a free-text method from older forms onto a known method, keeping the text when it does not match.
+     */
+    private function methodKey(?string $method): ?string
+    {
+        if (blank($method)) {
+            return null;
+        }
+
+        if (array_key_exists($method, PaymentInstallment::METHODS)) {
+            return $method;
+        }
+
+        $text = Str::lower($method);
+
+        return match (true) {
+            str_contains($text, 'cheque') || str_contains($text, 'check') => 'check',
+            str_contains($text, 'efectivo') || str_contains($text, 'cash') => 'cash',
+            str_contains($text, 'zelle') => 'zelle',
+            str_contains($text, 'tarjeta') || str_contains($text, 'card') => 'card',
+            str_contains($text, 'transfer') || str_contains($text, 'ach') || str_contains($text, 'banc') || str_contains($text, 'bank') => 'bank_transfer',
+            default => Str::limit($method, 30, ''),
+        };
+    }
+
+    /**
+     * Add money to a charge that already exists for the month, then send the receipt if the landlord uses automatic mode.
+     *
+     * @param  Collection<int, array{amount: float, paid_on: string, method: ?string, reference: ?string}>  $installments
+     * @param  array<string, mixed>  $validated
+     */
+    private function addMoneyToCharge(User $landlord, Payment $payment, Collection $installments, array $validated): RedirectResponse
+    {
+        if (filled($validated['notes'] ?? null)) {
+            $payment->notes = trim(($payment->notes ? $payment->notes."\n" : '').$validated['notes']);
+            $payment->save();
+        }
+
+        $alreadySettled = $installments->isEmpty() && $payment->balanceDue() <= 0;
+        $received = $alreadySettled ? 0.0 : $this->recordMoney($payment, $installments, $validated['status'] === 'paid', $validated);
+        app(ReceiptService::class)->generate($payment, true);
+
+        $prefix = $received > 0
+            ? 'Se sumó $'.number_format($received, 2).' al cobro de '.$payment->due_date->format('m/Y').'. / $'.number_format($received, 2).' was added to the '.$payment->due_date->format('m/Y').' charge.'
+            : 'Este cobro ya estaba pagado. / This charge was already paid.';
+
+        return redirect()->route('payments.show', $payment)->with('success', $received > 0
+            ? $this->receiptOnPaid($landlord, $payment, $prefix, $received)
+            : $prefix);
+    }
+
+    /**
+     * After an installment is added from the payment page: send the receipt in automatic mode and say what happened.
+     */
+    public function receiptAfterInstallment(User $landlord, Payment $payment, string $prefix, float $amountReceived): string
+    {
+        return $this->receiptOnPaid($landlord, $payment, $prefix, $amountReceived);
+    }
+
+    /**
+     * Send the receipt by email and WhatsApp when the landlord uses automatic delivery, and say what happened.
+     */
+    private function receiptOnPaid(User $landlord, Payment $payment, string $prefix, ?float $amountReceived = null): string
+    {
+        if (! $landlord->sendsReceiptsAutomatically()) {
+            return $prefix.' Modo manual: la factura no se envió; use "Enviar factura". / Manual mode: the receipt was not sent; use "Send receipt".';
+        }
+
+        $channels = $this->sendReceipt($payment, $amountReceived);
+
+        return $channels === []
+            ? $prefix.' No se envió la factura: el inquilino no tiene correo ni WhatsApp. / The receipt was not sent: the tenant has no email or WhatsApp.'
+            : $prefix.' Factura enviada por / Receipt sent by '.implode(' + ', $channels).'.';
+    }
+
+    /**
+     * Send the tenant the receipt for this payment and whether anything is still owed.
+     *
+     * @return list<string> the channels it went out on, as shown to the landlord
+     */
+    private function sendReceipt(Payment $payment, ?float $amountReceived = null): array
+    {
+        $lease = Lease::with(['property', 'tenant', 'payments'])->find($payment->lease_id);
+        $tenant = $lease?->tenant;
+
+        if (! $tenant) {
+            return [];
+        }
+
+        $notification = new PaymentReceivedNotification(
             $lease,
             $payment,
             app(TenantAccountSummary::class)->outstandingBalance($lease),
-        ));
+            $amountReceived,
+        );
+        $channels = $notification->via($tenant);
+
+        $tenant->notify($notification);
+
+        return array_values(array_filter([
+            in_array('mail', $channels, true) ? 'correo/email ('.$tenant->email.')' : null,
+            in_array(WhatsAppChannel::class, $channels, true) && $tenant->routeNotificationForWhatsapp() ? 'WhatsApp' : null,
+        ]));
+    }
+
+    /**
+     * Send (or resend) the receipt of a paid payment on demand. This is how receipts go out in manual mode.
+     */
+    public function sendReceiptNow(Request $request, Payment $payment): RedirectResponse
+    {
+        if ($payment->lease->property->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        if (! in_array($payment->status, ['paid', 'partial'], true)) {
+            return back()->with('error', 'Solo se puede enviar la factura de un pago con dinero recibido. / A receipt can only be sent once money was received.');
+        }
+
+        app(ReceiptService::class)->generate($payment, true);
+        $channels = $this->sendReceipt($payment);
+
+        return $channels === []
+            ? back()->with('error', 'No se envió la factura: el inquilino no tiene correo ni WhatsApp. / The receipt was not sent: the tenant has no email or WhatsApp.')
+            : back()->with('success', 'Factura enviada por / Receipt sent by '.implode(' + ', $channels).'.');
+    }
+
+    /**
+     * Choose whether receipts go out automatically when a payment is recorded as paid, or only with the send button.
+     */
+    public function updateReceiptDelivery(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'receipt_delivery' => ['required', 'in:'.User::RECEIPT_DELIVERY_AUTOMATIC.','.User::RECEIPT_DELIVERY_MANUAL],
+        ]);
+
+        $request->user()->forceFill(['receipt_delivery' => $validated['receipt_delivery']])->save();
+
+        return back()->with('success', $validated['receipt_delivery'] === User::RECEIPT_DELIVERY_AUTOMATIC
+            ? 'Modo automático activado: la factura se enviará por correo y WhatsApp al registrar cada pago. / Automatic mode on: the receipt goes out by email and WhatsApp every time a payment is recorded.'
+            : 'Modo manual activado: envíe cada factura con el botón "Enviar factura". / Manual mode on: send each receipt with the "Send receipt" button.');
     }
 
     public function destroy(Request $request, Payment $payment): RedirectResponse

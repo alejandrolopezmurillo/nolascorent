@@ -9,6 +9,7 @@ use App\Http\Controllers\KapsoWebhookController;
 use App\Http\Controllers\LeaseController;
 use App\Http\Controllers\MaintenanceRequestController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PaymentInstallmentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\ReportController;
@@ -45,8 +46,12 @@ Route::middleware(['auth', 'active', 'verified'])->group(function (): void {
     Route::resource('tenants', TenantController::class);
     Route::post('/tenants/{tenant}/regenerate', [TenantController::class, 'regenerateLink'])->name('tenants.regenerate');
     Route::resource('leases', LeaseController::class);
+    Route::patch('/payments/receipt-delivery', [PaymentController::class, 'updateReceiptDelivery'])->name('payments.receiptDelivery');
     Route::resource('payments', PaymentController::class);
     Route::post('/payments/generate-monthly', [PaymentController::class, 'generateMonthlyCharges'])->name('payments.generateMonthly');
+    Route::post('/payments/{payment}/send-receipt', [PaymentController::class, 'sendReceiptNow'])->name('payments.sendReceipt');
+    Route::post('/payments/{payment}/installments', [PaymentInstallmentController::class, 'store'])->name('payments.installments.store');
+    Route::delete('/payments/{payment}/installments/{installment}', [PaymentInstallmentController::class, 'destroy'])->name('payments.installments.destroy');
     Route::post('/rent/send-reminders', [PaymentController::class, 'sendReminders'])->name('rent.sendReminders');
     Route::post('/payments/{payment}/send-reminder', [PaymentController::class, 'sendPaymentReminder'])->name('payments.sendReminder');
 

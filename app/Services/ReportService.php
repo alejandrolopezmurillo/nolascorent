@@ -72,13 +72,13 @@ class ReportService
             ->whereDate('due_date', '>=', $startDate)
             ->whereDate('due_date', '<=', $endDate)
             ->when($tenant, fn ($q) => $q->whereHas('lease', fn ($lease) => $lease->where('tenant_id', $tenant->id)))
-            ->with(['lease.property', 'lease.tenant'])
+            ->with(['lease.property', 'lease.tenant', 'installments'])
             ->orderBy('due_date', 'asc')
             ->get();
 
         $totalDue = $payments->sum('amount');
-        $totalCollected = $payments->where('status', 'paid')->sum('amount');
-        $totalPending = $payments->whereIn('status', ['pending', 'partial'])->sum('amount');
+        $totalCollected = $payments->sum(fn (Payment $payment): float => min((float) $payment->amount, $payment->amountPaid()));
+        $totalPending = $payments->whereIn('status', ['pending', 'partial'])->sum(fn (Payment $payment): float => max(0.0, (float) $payment->amount - $payment->amountPaid()));
         $totalOverdue = $payments->where('status', 'overdue')->sum('amount');
         $totalLateFees = $payments->sum('late_fee_applied');
         $netLiquidation = $totalCollected + $totalLateFees;

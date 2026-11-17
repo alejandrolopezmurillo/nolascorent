@@ -159,6 +159,12 @@
     }
     .nr-icon-btn:hover { color: var(--nr-brand); border-color: #c9cdf7; background: var(--nr-brand-tint); }
     button.nr-icon-btn { padding: 0; cursor: pointer; }
+    .nr-icon-btn.is-success:hover { color: var(--nr-good, #047857); border-color: #a7f3d0; background: #ecfdf5; }
+    .nr-receipt-mode { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 14px 18px; }
+    .nr-receipt-mode-text { flex: 1 1 280px; min-width: 0; }
+    .nr-receipt-mode-switch { display: inline-flex; padding: 4px; border-radius: 999px; background: #f1f5f9; border: 1px solid var(--nr-line); }
+    .nr-receipt-mode-switch button { border: 0; background: transparent; border-radius: 999px; padding: 7px 16px; font-size: 0.84rem; font-weight: 600; color: #475569; cursor: pointer; }
+    .nr-receipt-mode-switch button.is-active { background: #4f46e5; color: #fff; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3); }
     .nr-icon-btn.is-danger:hover { color: var(--nr-bad); border-color: #f4c4c8; background: var(--nr-bad-tint); }
 
     /* Dashboard: collection summary band */
@@ -497,6 +503,18 @@
     .nr-app main h5.heading-font > i,
     .nr-app main h5.heading-font > div > i { color: var(--nr-brand) !important; }
     .nr-app main h5.heading-font > div[style*="background"] { background: var(--nr-brand-tint) !important; }
+
+    /* Payments received toward one monthly charge. */
+    .nr-installments { border: 1px solid var(--nr-line); border-radius: 12px; padding: 14px; background: #f8fafc; }
+    .nr-installment-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; padding: 10px; margin-bottom: 8px; border: 1px solid var(--nr-line); border-radius: 10px; background: #fff; }
+    .nr-installment-field { flex: 1 1 120px; min-width: 0; }
+    .nr-installment-row > .nr-icon-btn, .nr-installment-row > .btn { flex: 0 0 auto; }
+    .nr-installment-field.is-wide { flex: 2 1 170px; }
+    .nr-installments-total { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: flex-end; padding-top: 8px; border-top: 1px dashed var(--nr-line); font-size: 0.88rem; }
+    .nr-installment-list { width: 100%; font-size: 0.88rem; }
+    .nr-installment-list td, .nr-installment-list th { padding: 8px 10px; border-bottom: 1px solid var(--nr-line); vertical-align: middle; }
+    .nr-installment-list th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--nr-muted); font-weight: 600; }
+    @media (max-width: 767.98px) { .nr-installments { padding: 10px; } .nr-installment-list { font-size: 0.8rem; } .nr-installment-list td, .nr-installment-list th { padding: 7px 4px; } }
 
     /* Reminder to change the password, shown above every page until it is changed. */
     .nr-password-notice { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 16px 16px 0; padding: 12px 16px; border: 1px solid #fcd34d; border-radius: 12px; background: #fffbeb; color: #78350f; font-size: 0.88rem; }
