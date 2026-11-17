@@ -8,6 +8,7 @@ use App\Models\Tenant;
 use App\Notifications\Channels\WhatsAppChannel;
 use App\Notifications\Concerns\SignsWithOwnerCompany;
 use App\Notifications\Messages\WhatsAppMessage;
+use App\Services\TenantAccountSummary;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -17,6 +18,26 @@ class PastDueNotification extends Notification
     use Queueable, SignsWithOwnerCompany;
 
     public function __construct(public Lease $lease, public Payment $payment) {}
+
+    /**
+     * Rent, late fee as of today, what was already paid and what is still owed for this charge.
+     *
+     * @return array{rent: float, lateFee: float, paid: float, owed: float, dueToday: bool}
+     */
+    private function amounts(): array
+    {
+        $this->payment->loadMissing('installments');
+        $owed = app(TenantAccountSummary::class)->amountOwed($this->lease, $this->payment);
+        $paid = $this->payment->installments->isNotEmpty() ? $this->payment->amountPaid() : 0.0;
+
+        return [
+            'rent' => (float) $this->payment->amount,
+            'lateFee' => max(0.0, round($owed + $paid - (float) $this->payment->amount, 2)),
+            'paid' => $paid,
+            'owed' => $owed,
+            'dueToday' => $this->payment->due_date->isToday(),
+        ];
+    }
 
     public function via(object $notifiable): array
     {
@@ -56,10 +77,13 @@ class PastDueNotification extends Notification
 
         return (new MailMessage)
             ->from(...$this->mailSender())
-            ->subject('Past Due Notice: Rent Has Not Been Paid / Aviso de Pago Vencido: No ha Pagado — '.$brand.' ('.$propertyName.')')
+            ->subject($this->payment->due_date->isToday()
+                ? 'Rent Due Today / Su renta vence hoy — '.$brand.' ('.$propertyName.')'
+                : 'Past Due Notice: Rent Has Not Been Paid / Aviso de Pago Vencido: No ha Pagado — '.$brand.' ('.$propertyName.')')
             ->greeting('Hello / Estimado(a) '.$recipientName.',')
             ->line('Overdue Payment Notice: Our records indicate you have not paid. Your payment of $'.$formattedAmount.' due on '.$dueDateUs.' for '.$propertyName.' is past due. Late fees may apply per lease terms (grace period: '.$graceDays.' days). Please settle this balance promptly.')
             ->line('Aviso de Cobro: Su pago de $'.$formattedAmount.' con fecha límite '.$dueDateLatam.' para '.$propertyName.' no ha sido recibido y no ha pagado a la fecha, encontrándose su renta en estado vencido. Le solicitamos realizar su abono a la mayor brevedad.')
+            ->line('Vencimiento / Due date: '.$dueDateUs.' · Recargo por mora / Late fee: $'.number_format($this->amounts()['lateFee'], 2).' · Total a pagar / Total due: $'.number_format($this->amounts()['owed'], 2))
             ->action('View Portal / Ver Portal ('.$brand.')', url('/tenant/'.$this->lease->tenant->access_token))
             ->line('Thank you for your prompt attention. / Agradecemos su pronta atención y regularización en '.$brand.'.')
             ->salutation($brand);
@@ -68,21 +92,33 @@ class PastDueNotification extends Notification
     public function toWhatsApp(object $notifiable): WhatsAppMessage
     {
         $brand = $this->brandName();
+        $money = fn (float $value): string => number_format($value, 2);
 
         $name = $notifiable->first_name ?? 'inquilino';
         $property = $this->lease->property->name ?? 'su vivienda';
-        $amount = number_format((float) $this->payment->amount, 2);
         $dueDate = $this->payment->due_date->format('m/d/Y');
-        $dueDateUs = $this->payment->due_date->format('m/d/Y');
-        $total = number_format($this->payment->totalAmount(), 2);
+        $a = $this->amounts();
+
+        [$es, $en] = $a['dueToday']
+            ? ["Hola {$name}, su renta de {$property} por \${$money($a['rent'])} vence hoy {$dueDate}.", "Hello {$name}, your rent for {$property} of \${$money($a['rent'])} is due today {$dueDate}."]
+            : ["Hola {$name}, su renta de {$property} por \${$money($a['rent'])} venció el {$dueDate} y aún no registramos su pago.", "Hello {$name}, your rent for {$property} of \${$money($a['rent'])} was due on {$dueDate} and we have not recorded your payment."];
+
+        if ($a['lateFee'] > 0) {
+            $es .= " Recargo por mora: \${$money($a['lateFee'])}.";
+            $en .= " Late fee: \${$money($a['lateFee'])}.";
+        }
+        if ($a['paid'] > 0) {
+            $es .= " Ya abonó \${$money($a['paid'])}.";
+            $en .= " Already paid: \${$money($a['paid'])}.";
+        }
 
         return new WhatsAppMessage(
-            text: "Hola {$name}, su renta de {$property} por \${$amount} venció el {$dueDate} y aún no registramos su pago. Total a pagar: \${$total}. Si ya pagó, responda a este mensaje y lo verificamos.\n\n"
-                ."Hello {$name}, your rent for {$property} of \${$amount} was due on {$dueDateUs} and we have not recorded your payment. Total due: \${$total}. If you already paid, reply to this message and we will check."."\n\n— {$brand}",
+            text: "{$es} Total a pagar: \${$money($a['owed'])}. Si ya pagó, responda a este mensaje y lo verificamos.\n\n"
+                ."{$en} Total due: \${$money($a['owed'])}. If you already paid, reply to this message and we will check."."\n\n— {$brand}",
             template: 'past_due',
             parameters: [
-                'es' => [$name, $property, $amount, $dueDate, $total],
-                'en' => [$name, $property, $amount, $dueDateUs, $total],
+                'es' => [$name, $property, $money($a['rent']), $dueDate, $money($a['owed'])],
+                'en' => [$name, $property, $money($a['rent']), $dueDate, $money($a['owed'])],
             ],
             company: $brand,
         );

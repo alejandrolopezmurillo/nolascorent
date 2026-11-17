@@ -7,6 +7,7 @@ use App\Models\Payment;
 use App\Models\Property;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Notifications\LateFeeAppliedNotification;
 use App\Notifications\PaymentReceivedNotification;
 use App\Services\WhatsAppService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -289,5 +290,44 @@ class WhatsAppRemindersTest extends TestCase
         $this->assertSame('12012207641', $whatsApp->normalizePhone('201-220-7641'));
         $this->assertNull($whatsApp->normalizePhone('555-12'));
         $this->assertNull($whatsApp->normalizePhone(null));
+    }
+
+    public function test_reminder_goes_out_on_the_due_day_itself(): void
+    {
+        $this->enableKapso();
+        Http::fake(['api.kapso.ai/*' => Http::response(['messages' => [['id' => 'wamid.1']]])]);
+        Payment::factory()->pending()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'due_date' => '2026-11-10']);
+
+        $this->artisan('rent:send-reminders')->assertExitCode(0);
+
+        Http::assertSent(fn (Request $request): bool => str_contains($request['text']['body'] ?? '', 'vence hoy 11/10/2026')
+            && str_contains($request['text']['body'], 'is due today 11/10/2026'));
+    }
+
+    public function test_daily_overdue_reminder_states_the_late_fee_and_total(): void
+    {
+        $this->enableKapso();
+        Http::fake(['api.kapso.ai/*' => Http::response(['messages' => [['id' => 'wamid.1']]])]);
+        $this->lease->update(['late_fee_rules' => [['type' => 'fixed', 'amount' => 35, 'grace_period_days' => 0]]]);
+        Payment::factory()->pending()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'due_date' => '2026-11-06', 'late_fee_applied' => 0]);
+
+        $this->artisan('rent:send-reminders')->assertExitCode(0);
+
+        Http::assertSent(fn (Request $request): bool => str_contains($request['text']['body'] ?? '', 'venció el 11/06/2026')
+            && str_contains($request['text']['body'], 'Recargo por mora: $35.00')
+            && str_contains($request['text']['body'], 'Total a pagar: $1,035.00')
+            && str_contains($request['text']['body'], 'Late fee: $35.00'));
+    }
+
+    public function test_late_fee_notice_also_goes_by_whatsapp(): void
+    {
+        $this->enableKapso();
+        Http::fake(['api.kapso.ai/*' => Http::response(['messages' => [['id' => 'wamid.1']]])]);
+        $payment = Payment::factory()->create(['lease_id' => $this->lease->id, 'amount' => 1000, 'due_date' => '2026-11-06', 'status' => 'overdue', 'late_fee_applied' => 35]);
+
+        $this->tenant->notify(new LateFeeAppliedNotification($this->lease, $payment, 35));
+
+        Http::assertSent(fn (Request $request): bool => str_contains($request['text']['body'] ?? '', 'se aplicó un recargo por mora de $35.00')
+            && str_contains($request['text']['body'], 'Total a pagar: $1,035.00'));
     }
 }
