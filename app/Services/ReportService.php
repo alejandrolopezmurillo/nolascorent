@@ -96,6 +96,26 @@ class ReportService
         $resolvedMaintenance = $maintenanceRequests->whereIn('status', ['completed', 'closed'])->count();
         $pendingMaintenance = $totalMaintenance - $resolvedMaintenance;
 
+        // One line per tenant: what was charged in the period, what they paid, what they still owe.
+        $byTenant = $activeLeases
+            ->filter(fn (Lease $lease) => $lease->tenant)
+            ->map(function (Lease $lease) use ($payments): array {
+                $leasePayments = $payments->where('lease_id', $lease->id);
+
+                return [
+                    'tenantId' => $lease->tenant->id,
+                    'tenant' => $lease->tenant->full_name,
+                    'property' => trim(($lease->property->name ?? '—').' '.($lease->unit_number ?? '')),
+                    'rent' => (float) $lease->monthly_rent,
+                    'charged' => round($leasePayments->sum(fn (Payment $payment): float => $payment->totalAmount()), 2),
+                    'paid' => round($leasePayments->sum(fn (Payment $payment): float => $payment->amountPaid()), 2),
+                    'lateFees' => round((float) $leasePayments->sum('late_fee_applied'), 2),
+                    'owed' => round($leasePayments->sum(fn (Payment $payment): float => $payment->balanceDue()), 2),
+                ];
+            })
+            ->sortBy('tenant', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
+
         $title = $tenant
             ? ($lang === 'es' ? 'Estado de Cuenta del Inquilino — ' : 'Tenant Statement — ').$tenant->full_name.' — '.$periodLabel
             : ($lang === 'es' ? 'Informe Financiero y Operativo — ' : 'Financial & Operational Report — ').$periodLabel;
@@ -136,6 +156,7 @@ class ReportService
                 'items' => $maintenanceRequests,
             ],
             'payments' => $payments,
+            'byTenant' => $byTenant,
         ];
     }
 
@@ -265,6 +286,27 @@ class ReportService
             $xml .= '   </Row>'."\n";
         }
 
+        $xml .= '  </Table>'."\n";
+        $xml .= ' </Worksheet>'."\n";
+        // Worksheet 3: one line per tenant
+        $xml .= ' <Worksheet ss:Name="'.($isEs ? 'Por Inquilino' : 'By Tenant').'">'."\n";
+        $xml .= '  <Table ss:DefaultColumnWidth="110">'."\n";
+        $xml .= '   <Column ss:Width="170"/>'."\n";
+        $xml .= '   <Column ss:Width="190"/>'."\n";
+        $xml .= '   <Row ss:Height="24">'."\n";
+        foreach ($isEs ? ['Inquilino', 'Inmueble', 'Renta Mensual', 'Cobrado', 'Pagado', 'Mora', 'Saldo Pendiente'] : ['Tenant', 'Property', 'Monthly Rent', 'Charged', 'Paid', 'Late Fees', 'Balance Due'] as $heading) {
+            $xml .= '    <Cell ss:StyleID="HeaderRow"><Data ss:Type="String">'.$heading.'</Data></Cell>'."\n";
+        }
+        $xml .= '   </Row>'."\n";
+        foreach ($data['byTenant'] ?? [] as $row) {
+            $xml .= '   <Row>'."\n";
+            $xml .= '    <Cell><Data ss:Type="String">'.htmlspecialchars($row['tenant'], ENT_XML1, 'UTF-8').'</Data></Cell>'."\n";
+            $xml .= '    <Cell><Data ss:Type="String">'.htmlspecialchars($row['property'], ENT_XML1, 'UTF-8').'</Data></Cell>'."\n";
+            foreach (['rent', 'charged', 'paid', 'lateFees', 'owed'] as $key) {
+                $xml .= '    <Cell ss:StyleID="Currency"><Data ss:Type="Number">'.$row[$key].'</Data></Cell>'."\n";
+            }
+            $xml .= '   </Row>'."\n";
+        }
         $xml .= '  </Table>'."\n";
         $xml .= ' </Worksheet>'."\n";
         $xml .= '</Workbook>'."\n";
