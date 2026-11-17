@@ -159,6 +159,12 @@
     }
     .nr-icon-btn:hover { color: var(--nr-brand); border-color: #c9cdf7; background: var(--nr-brand-tint); }
     button.nr-icon-btn { padding: 0; cursor: pointer; }
+    .nr-icon-btn.is-success:hover { color: var(--nr-good, #047857); border-color: #a7f3d0; background: #ecfdf5; }
+    .nr-receipt-mode { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 14px 18px; }
+    .nr-receipt-mode-text { flex: 1 1 280px; min-width: 0; }
+    .nr-receipt-mode-switch { display: inline-flex; padding: 4px; border-radius: 999px; background: #f1f5f9; border: 1px solid var(--nr-line); }
+    .nr-receipt-mode-switch button { border: 0; background: transparent; border-radius: 999px; padding: 7px 16px; font-size: 0.84rem; font-weight: 600; color: #475569; cursor: pointer; }
+    .nr-receipt-mode-switch button.is-active { background: #4f46e5; color: #fff; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3); }
     .nr-icon-btn.is-danger:hover { color: var(--nr-bad); border-color: #f4c4c8; background: var(--nr-bad-tint); }
 
     /* Dashboard: collection summary band */

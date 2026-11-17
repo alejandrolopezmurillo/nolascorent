@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Lease;
 use App\Models\Payment;
 use App\Models\User;
+use App\Notifications\Channels\WhatsAppChannel;
 use App\Notifications\PastDueNotification;
 use App\Notifications\PaymentReceivedNotification;
 use App\Notifications\RentDueNotification;
@@ -120,7 +121,7 @@ class PaymentController extends Controller
         app(ReceiptService::class)->generate($payment, true);
 
         if ($payment->status === 'paid') {
-            $this->notifyPaymentReceived($payment);
+            return redirect()->route('payments.index')->with('success', $this->receiptOnPaid($request->user(), $payment, 'Pago registrado.'));
         }
 
         return redirect()->route('payments.index')->with('success', 'Payment recorded.');
@@ -195,28 +196,92 @@ class PaymentController extends Controller
         app(ReceiptService::class)->generate($payment, true);
 
         if (! $wasAlreadyPaid && $payment->status === 'paid') {
-            $this->notifyPaymentReceived($payment);
+            return redirect()->route('payments.index')->with('success', $this->receiptOnPaid($request->user(), $payment, 'Pago actualizado.'));
         }
 
         return redirect()->route('payments.index')->with('success', 'Payment updated.');
     }
 
     /**
-     * Tell the tenant their payment was recorded and whether anything is still owed.
+     * Send the receipt by email and WhatsApp when the landlord uses automatic delivery, and say what happened.
      */
-    private function notifyPaymentReceived(Payment $payment): void
+    private function receiptOnPaid(User $landlord, Payment $payment, string $prefix): string
     {
-        $lease = Lease::with(['property', 'tenant', 'payments'])->find($payment->lease_id);
-
-        if (! $lease?->tenant) {
-            return;
+        if (! $landlord->sendsReceiptsAutomatically()) {
+            return $prefix.' Modo manual: la factura no se envió. Use "Enviar factura" cuando quiera enviarla al inquilino.';
         }
 
-        $lease->tenant->notify(new PaymentReceivedNotification(
+        $channels = $this->sendReceipt($payment);
+
+        return $channels === []
+            ? $prefix.' No se envió la factura: el inquilino no tiene correo ni WhatsApp registrados.'
+            : $prefix.' Factura enviada automáticamente por '.implode(' y ', $channels).'.';
+    }
+
+    /**
+     * Send the tenant the receipt for this payment and whether anything is still owed.
+     *
+     * @return list<string> the channels it went out on, as shown to the landlord
+     */
+    private function sendReceipt(Payment $payment): array
+    {
+        $lease = Lease::with(['property', 'tenant', 'payments'])->find($payment->lease_id);
+        $tenant = $lease?->tenant;
+
+        if (! $tenant) {
+            return [];
+        }
+
+        $notification = new PaymentReceivedNotification(
             $lease,
             $payment,
             app(TenantAccountSummary::class)->outstandingBalance($lease),
-        ));
+        );
+        $channels = $notification->via($tenant);
+
+        $tenant->notify($notification);
+
+        return array_values(array_filter([
+            in_array('mail', $channels, true) ? 'correo ('.$tenant->email.')' : null,
+            in_array(WhatsAppChannel::class, $channels, true) && $tenant->routeNotificationForWhatsapp() ? 'WhatsApp' : null,
+        ]));
+    }
+
+    /**
+     * Send (or resend) the receipt of a paid payment on demand. This is how receipts go out in manual mode.
+     */
+    public function sendReceiptNow(Request $request, Payment $payment): RedirectResponse
+    {
+        if ($payment->lease->property->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        if ($payment->status !== 'paid') {
+            return back()->with('error', 'Solo se puede enviar la factura de un pago marcado como pagado.');
+        }
+
+        app(ReceiptService::class)->generate($payment, true);
+        $channels = $this->sendReceipt($payment);
+
+        return $channels === []
+            ? back()->with('error', 'No se envió la factura: el inquilino no tiene correo ni WhatsApp registrados.')
+            : back()->with('success', 'Factura enviada por '.implode(' y ', $channels).'.');
+    }
+
+    /**
+     * Choose whether receipts go out automatically when a payment is recorded as paid, or only with the send button.
+     */
+    public function updateReceiptDelivery(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'receipt_delivery' => ['required', 'in:'.User::RECEIPT_DELIVERY_AUTOMATIC.','.User::RECEIPT_DELIVERY_MANUAL],
+        ]);
+
+        $request->user()->forceFill(['receipt_delivery' => $validated['receipt_delivery']])->save();
+
+        return back()->with('success', $validated['receipt_delivery'] === User::RECEIPT_DELIVERY_AUTOMATIC
+            ? 'Modo automático activado: la factura se enviará por correo y WhatsApp al registrar cada pago.'
+            : 'Modo manual activado: envíe cada factura con el botón "Enviar factura".');
     }
 
     public function destroy(Request $request, Payment $payment): RedirectResponse

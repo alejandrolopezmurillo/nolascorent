@@ -45,8 +45,10 @@ Route::middleware(['auth', 'active', 'verified'])->group(function (): void {
     Route::resource('tenants', TenantController::class);
     Route::post('/tenants/{tenant}/regenerate', [TenantController::class, 'regenerateLink'])->name('tenants.regenerate');
     Route::resource('leases', LeaseController::class);
+    Route::patch('/payments/receipt-delivery', [PaymentController::class, 'updateReceiptDelivery'])->name('payments.receiptDelivery');
     Route::resource('payments', PaymentController::class);
     Route::post('/payments/generate-monthly', [PaymentController::class, 'generateMonthlyCharges'])->name('payments.generateMonthly');
+    Route::post('/payments/{payment}/send-receipt', [PaymentController::class, 'sendReceiptNow'])->name('payments.sendReceipt');
     Route::post('/rent/send-reminders', [PaymentController::class, 'sendReminders'])->name('rent.sendReminders');
     Route::post('/payments/{payment}/send-reminder', [PaymentController::class, 'sendPaymentReminder'])->name('payments.sendReminder');
 

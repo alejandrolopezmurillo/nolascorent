@@ -36,6 +36,34 @@
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         @endif
+        @if(session('error'))
+            <div class="alert alert-warning alert-dismissible fade show rounded-3 shadow-2xs mb-4" role="alert">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i> {{ session('error') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
+        @php($sendsAutomatically = auth()->user()->sendsReceiptsAutomatically())
+        <div class="nr-card nr-receipt-mode mb-4">
+            <div class="nr-receipt-mode-text">
+                <div class="fw-bold text-dark"><i class="fa-solid fa-file-invoice-dollar text-indigo-600 me-1"></i> <span x-text="currentLang === 'es' ? 'Envío de facturas al inquilino' : 'Sending receipts to tenants'">Envío de facturas al inquilino</span></div>
+                @if($sendsAutomatically)
+                    <div class="small text-muted" x-text="currentLang === 'es' ? 'Automático: al registrar un pago como pagado, la factura en PDF se envía sola por correo y WhatsApp.' : 'Automatic: when a payment is recorded as paid, the PDF receipt goes out by email and WhatsApp on its own.'">Automático: al registrar un pago como pagado, la factura en PDF se envía sola por correo y WhatsApp.</div>
+                @else
+                    <div class="small text-muted" x-text="currentLang === 'es' ? 'Manual: la factura solo se envía cuando usted pulsa “Enviar factura” en el pago.' : 'Manual: the receipt is only sent when you press “Send receipt” on the payment.'">Manual: la factura solo se envía cuando usted pulsa “Enviar factura” en el pago.</div>
+                @endif
+            </div>
+            <form method="POST" action="{{ route('payments.receiptDelivery') }}" class="nr-receipt-mode-switch" role="radiogroup" :aria-label="currentLang === 'es' ? 'Modo de envío de facturas' : 'Receipt delivery mode'">
+                @csrf
+                @method('PATCH')
+                <button type="submit" name="receipt_delivery" value="automatic" class="{{ $sendsAutomatically ? 'is-active' : '' }}" role="radio" aria-checked="{{ $sendsAutomatically ? 'true' : 'false' }}">
+                    <i class="fa-solid fa-bolt me-1"></i><span x-text="currentLang === 'es' ? 'Automático' : 'Automatic'">Automático</span>
+                </button>
+                <button type="submit" name="receipt_delivery" value="manual" class="{{ $sendsAutomatically ? '' : 'is-active' }}" role="radio" aria-checked="{{ $sendsAutomatically ? 'false' : 'true' }}">
+                    <i class="fa-solid fa-hand-pointer me-1"></i><span x-text="currentLang === 'es' ? 'Manual' : 'Manual'">Manual</span>
+                </button>
+            </form>
+        </div>
 
         <!-- Revenue KPI Cards -->
         <div class="nr-card mb-4">
@@ -139,6 +167,11 @@
                                             <form method="POST" action="{{ route('payments.sendReminder', $p) }}" class="d-inline">
                                                 @csrf
                                                 <button type="submit" class="nr-icon-btn" title="Enviar recordatorio bilingüe Nolasco Rent al inquilino" aria-label="Recordar"><i class="fa-regular fa-bell" aria-hidden="true"></i></button>
+                                            </form>
+                                        @else
+                                            <form method="POST" action="{{ route('payments.sendReceipt', $p) }}" class="d-inline" onsubmit="return confirm('¿Enviar la factura al inquilino por correo y WhatsApp? / Send the receipt to the tenant by email and WhatsApp?')">
+                                                @csrf
+                                                <button type="submit" class="nr-icon-btn is-success" :title="currentLang === 'es' ? 'Enviar factura' : 'Send receipt'" aria-label="Enviar factura"><i class="fa-regular fa-paper-plane" aria-hidden="true"></i></button>
                                             </form>
                                         @endif
                                         <a href="{{ route('payments.show', $p) }}" class="nr-icon-btn" :title="currentLang === 'es' ? 'Ver' : 'View'" aria-label="Ver"><i class="fa-regular fa-eye" aria-hidden="true"></i></a>

@@ -15,6 +15,13 @@
                             <i class="fa-solid fa-bell me-1"></i> <span x-text="currentLang === 'es' ? 'Enviar Recordatorio al Inquilino' : 'Send Reminder to Tenant'">Enviar Recordatorio al Inquilino</span>
                         </button>
                     </form>
+                @else
+                    <form method="POST" action="{{ route('payments.sendReceipt', $payment) }}" class="d-inline" onsubmit="return confirm('¿Enviar la factura al inquilino por correo y WhatsApp? / Send the receipt to the tenant by email and WhatsApp?')">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 shadow-2xs fw-semibold">
+                            <i class="fa-regular fa-paper-plane me-1"></i> <span x-text="currentLang === 'es' ? 'Enviar factura' : 'Send receipt'">Enviar factura</span>
+                        </button>
+                    </form>
                 @endif
                 <a href="{{ route('payments.receipt', $payment) }}" target="_blank" class="btn btn-sm btn-primary rounded-pill px-3 shadow-2xs fw-semibold" style="background: #4f46e5; border-color: #4f46e5;">
                     <i class="fa-solid fa-file-pdf me-1"></i> <span x-text="currentLang === 'es' ? 'Descargar Recibo PDF (QR)' : 'Download PDF Receipt (QR)'">Descargar Recibo PDF (QR)</span>
@@ -33,6 +40,18 @@
     </x-slot>
 
     <div class="py-6 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        @if(session('success'))
+            <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-2xs mb-4" role="alert">
+                <i class="fa-solid fa-circle-check me-2"></i> {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+        @if(session('error'))
+            <div class="alert alert-warning alert-dismissible fade show rounded-3 shadow-2xs mb-4" role="alert">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i> {{ session('error') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
         <!-- Official Voucher Card -->
         <div class="bg-white rounded-4 border shadow-sm p-4 p-md-5">
             <!-- Voucher Header -->
